@@ -151,14 +151,14 @@ export function Footer({ clubName, socials, navLinks }: FooterProps) {
 						© {currentYear} {clubName || 'Williamstown SC'}. All rights reserved.
 					</p>
 					<p>
-						Developed by{' '}
+						Powered by{' '}
 						<a
-							href="https://dejan.vasic.com.au"
+							href="https://www.stadly.com.au"
 							target="_blank"
 							rel="noopener noreferrer"
 							className="hover:text-base-content font-medium transition-colors"
 						>
-							Dejan Vasic
+							Stadly
 						</a>
 					</p>
 				</div>
