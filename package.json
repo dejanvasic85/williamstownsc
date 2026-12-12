@@ -52,7 +52,7 @@
 		"react": "19.2.8",
 		"react-dom": "19.2.8",
 		"react-hook-form": "7.87.0",
-		"sanity": "6.11.0",
+		"sanity": "7.0.0",
 		"server-only": "0.0.1",
 		"styled-components": "6.5.3",
 		"zod": "4.5.4"
@@ -62,7 +62,7 @@
 		"@playwright/test": "1.65.2",
 		"@tailwindcss/postcss": "4.3.3",
 		"@trivago/prettier-plugin-sort-imports": "6.0.2",
-		"@types/node": "26.6.11",
+		"@types/node": "26.6.12",
 		"@types/react": "19.2.18",
 		"@types/react-dom": "19.2.5",
 		"commander": "15.0.0",
