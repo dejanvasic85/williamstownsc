@@ -668,10 +668,8 @@ const posts = await client.fetch<BlogPost[]>(query);
 ```typescript
 // lib/sanity/image.ts
 import imageUrlBuilder from '@sanity/image-url';
-
 // Usage:
 import { urlFor } from '@/lib/sanity/image';
-
 import { client } from './client';
 
 const builder = imageUrlBuilder(client);
