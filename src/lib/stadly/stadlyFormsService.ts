@@ -1,5 +1,4 @@
 import 'server-only';
-import { getStadlyConfig } from '@/lib/config';
 import logger from '@/lib/logger';
 import { type StadlyForm, stadlyFormsResponseSchema } from '@/lib/stadly/stadlyFormSchema';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -7,13 +6,13 @@ import { getOptionalTenantSecret } from '@/tenants/secrets/tenantSecrets';
 
 const log = logger.child({ module: 'stadly-forms' });
 
-const formsPath = '/api/forms';
+const formsUrl = 'https://www.stadly.com.au/api/forms';
 const requestTimeoutMs = 5000;
 // Matches the API's own private, max-age=60 and stays well under its 60 a minute limit.
 const formsRevalidateSeconds = 60;
 
-async function requestForms(apiUrl: string, apiKey: string, tenant: Tenant): Promise<StadlyForm[]> {
-	const response = await fetch(new URL(formsPath, apiUrl), {
+async function requestForms(apiKey: string, tenant: Tenant): Promise<StadlyForm[]> {
+	const response = await fetch(formsUrl, {
 		headers: { authorization: `Bearer ${apiKey}` },
 		signal: AbortSignal.timeout(requestTimeoutMs),
 		next: { revalidate: formsRevalidateSeconds }
@@ -45,7 +44,7 @@ export async function getOpenStadlyForms(tenant: Tenant): Promise<StadlyForm[]> 
 	}
 
 	try {
-		return await requestForms(getStadlyConfig().stadlyApiUrl, apiKey, tenant);
+		return await requestForms(apiKey, tenant);
 	} catch (error) {
 		log.error({ err: error, tenant: tenant.slug }, 'failed to load the stadly forms');
 		return [];
