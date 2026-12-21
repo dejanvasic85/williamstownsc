@@ -2,8 +2,8 @@ import type { PersonPhoto } from '@/types/team';
 
 export function resolvePersonPhoto(
 	rolePhoto: PersonPhoto | null | undefined,
-	personPhoto: PersonPhoto
-): PersonPhoto {
+	personPhoto: PersonPhoto | undefined
+): PersonPhoto | undefined {
 	return rolePhoto ?? personPhoto;
 }
 

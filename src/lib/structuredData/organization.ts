@@ -1,6 +1,6 @@
+import type { SiteSettingsData } from '@/lib/content/siteSettings';
 import { buildUrl } from '@/lib/url/buildUrl';
 import { type SanityImageProject, urlFor } from '@/sanity/lib/image';
-import type { SiteSettings } from '@/sanity/sanity.types';
 
 type OrganizationSchema = {
 	'@context': string;
@@ -26,7 +26,7 @@ type OrganizationSchema = {
 
 export function generateOrganizationSchema(
 	sanity: SanityImageProject,
-	siteSettings: SiteSettings | null
+	siteSettings: SiteSettingsData | undefined
 ): OrganizationSchema | null {
 	if (!siteSettings) return null;
 

@@ -22,19 +22,19 @@ export async function generateMetadata({ params }: TeamTablePageProps): Promise<
 	]);
 
 	if (!team) {
-		return { title: `Team Not Found | ${siteSettings.clubName}` };
+		return { title: `Team Not Found | ${siteSettings?.clubName}` };
 	}
 
 	const tableData = await getTableForTeam(tenant, slug);
 	const description = tableData
 		? `${team.name} league standings in the ${tableData.competition} ${tableData.season} season.`
-		: `League table for ${team.name} at ${siteSettings.clubName}.`;
+		: `League table for ${team.name} at ${siteSettings?.clubName}.`;
 
 	return {
-		title: `${team.name} - League Table | ${siteSettings.clubName}`,
+		title: `${team.name} - League Table | ${siteSettings?.clubName}`,
 		description,
 		openGraph: {
-			title: `${team.name} - League Table | ${siteSettings.clubName}`,
+			title: `${team.name} - League Table | ${siteSettings?.clubName}`,
 			description
 		}
 	};

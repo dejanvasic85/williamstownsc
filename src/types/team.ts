@@ -1,4 +1,11 @@
-import type { PortableTextBlock } from '@portabletext/types';
+import type {
+	SanityImageCrop,
+	SanityImageHotspot,
+	TeamDetailQueryResult
+} from '@/sanity/sanity.types';
+
+/** Portable Text as Sanity typegen describes a team's description and a player's intro. */
+export type RichText = NonNullable<NonNullable<TeamDetailQueryResult>['description']>;
 
 export type TeamBase = {
 	_id: string;
@@ -32,23 +39,19 @@ export type AgeGroup =
 export type TabCategory =
 	'seniors' | 'reserves' | 'juniorBoys' | 'juniorGirls' | 'masters' | 'metros';
 
-export type ImageCrop = { top: number; bottom: number; left: number; right: number };
-export type ImageHotspot = { x: number; y: number; width: number; height: number };
-
 export type PersonPhoto = {
-	asset: {
-		_ref: string;
-		url: string;
+	asset?: {
+		url?: string;
 	};
-	alt: string;
-	crop?: ImageCrop;
-	hotspot?: ImageHotspot;
+	alt?: string;
+	crop?: SanityImageCrop;
+	hotspot?: SanityImageHotspot;
 };
 
 export interface Person {
 	_id: string;
 	name: string;
-	photo: PersonPhoto;
+	photo?: PersonPhoto;
 	dateOfBirth?: string;
 }
 
@@ -66,26 +69,18 @@ export interface Player {
 	areaOfPitch?: 'goalkeeper' | 'defender' | 'midfielder' | 'forward';
 	isCaptain?: boolean;
 	isViceCaptain?: boolean;
-	intro?: PortableTextBlock[];
+	intro?: RichText;
 }
 
 export interface Team {
 	_id: string;
 	name: string;
 	slug: string;
-	photo?: {
-		asset: {
-			_ref: string;
-			url: string;
-		};
-		alt?: string;
-		crop?: ImageCrop;
-		hotspot?: ImageHotspot;
-	};
+	photo?: PersonPhoto;
 	gender?: 'male' | 'female' | 'mixed';
 	ageGroup: AgeGroup;
 	order: number;
-	description?: PortableTextBlock[];
+	description?: RichText;
 	coachingStaff: Coach[];
 	players?: Player[];
 	fixturesUrl?: string;

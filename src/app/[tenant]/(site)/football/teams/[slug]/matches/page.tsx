@@ -31,22 +31,22 @@ export async function generateMetadata({ params }: TeamMatchesPageProps): Promis
 
 	if (!team) {
 		return {
-			title: `Team Not Found | ${siteSettings.clubName}`
+			title: `Team Not Found | ${siteSettings?.clubName}`
 		};
 	}
 
 	const fixtureData = await getFixturesForTeam(tenant, slug);
 
 	return {
-		title: `${team.name} - Matches | ${siteSettings.clubName}`,
+		title: `${team.name} - Matches | ${siteSettings?.clubName}`,
 		description: fixtureData
 			? `View upcoming fixtures and match schedule for ${team.name} in the ${fixtureData.competition} ${fixtureData.season} season.`
-			: `View match information for ${team.name} at ${siteSettings.clubName}.`,
+			: `View match information for ${team.name} at ${siteSettings?.clubName}.`,
 		openGraph: {
-			title: `${team.name} - Matches | ${siteSettings.clubName}`,
+			title: `${team.name} - Matches | ${siteSettings?.clubName}`,
 			description: fixtureData
 				? `View upcoming fixtures and match schedule for ${team.name} in the ${fixtureData.competition} ${fixtureData.season} season.`
-				: `View match information for ${team.name} at ${siteSettings.clubName}.`
+				: `View match information for ${team.name} at ${siteSettings?.clubName}.`
 		}
 	};
 }

@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { PortableTextBlock } from '@portabletext/types';
 import { Calendar, Users } from 'lucide-react';
 import { TeamPhotoPlaceholder } from '@/components/teams/TeamPhotoPlaceholder';
 import { GradientBackground } from '@/components/ui';
@@ -8,13 +7,14 @@ import { getFeaturedPrograms } from '@/lib/content';
 import { getHomepageTeams } from '@/lib/content/homepageTeams';
 import { sanityImageLoader } from '@/lib/sanityImageLoader';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
+import type { RichText } from '@/types/team';
 
 function formatDate(dateString: string): string {
 	const date = new Date(dateString);
 	return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 }
 
-function extractTextFromPortableText(blocks: PortableTextBlock[]): string {
+function extractTextFromPortableText(blocks: RichText | undefined): string {
 	if (!blocks || blocks.length === 0) return '';
 
 	return blocks
@@ -141,9 +141,7 @@ export async function FootballSection({ tenant }: FootballSectionProps) {
 												</div>
 												{program.description && (
 													<p className="mt-3 line-clamp-2 text-sm text-white/90">
-														{extractTextFromPortableText(
-															program.description as PortableTextBlock[]
-														)}
+														{extractTextFromPortableText(program.description)}
 													</p>
 												)}
 											</div>

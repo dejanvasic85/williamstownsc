@@ -1,5 +1,7 @@
-import { groq } from 'next-sanity';
+import { defineQuery } from 'next-sanity';
+import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
+import type { PolicyDocumentsQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -22,24 +24,10 @@ export type PolicyDocumentsByCategory = {
 	documents: PolicyDocument[];
 };
 
-type RawPolicyDocument = {
-	_id: string;
-	title: string;
-	category: string;
-	file: {
-		asset: {
-			url: string;
-			size?: number;
-			extension?: string;
-		} | null;
-	} | null;
-	description?: string;
-	effectiveDate?: string;
-	order?: number | null;
-};
+type RawPolicyDocument = NullToUndefined<PolicyDocumentsQueryResult[number]>;
 
 function transformPolicyDocument(doc: RawPolicyDocument): PolicyDocument | null {
-	if (!doc.file?.asset?.url) {
+	if (!doc.title || !doc.category || !doc.file?.asset?.url) {
 		return null;
 	}
 
@@ -76,27 +64,30 @@ function groupByCategory(documents: PolicyDocument[]): PolicyDocumentsByCategory
 	}));
 }
 
-export async function getPolicyDocuments(tenant: Tenant): Promise<PolicyDocumentsByCategory[]> {
-	const policyDocumentsQuery = groq`*[_type == "policyDocument" && published == true] | order(category asc, order asc) {
-		_id,
-		title,
-		category,
-		file {
-			asset-> {
-				url,
-				size,
-				extension
-			}
-		},
-		description,
-		effectiveDate,
-		order
-	}`;
+const policyDocumentsQuery =
+	defineQuery(`*[_type == "policyDocument" && published == true] | order(category asc, order asc) {
+	_id,
+	title,
+	category,
+	file {
+		asset-> {
+			url,
+			size,
+			extension
+		}
+	},
+	description,
+	effectiveDate,
+	order
+}`);
 
-	const rawDocuments = await getSanityClient(tenant).fetch<RawPolicyDocument[]>(
-		policyDocumentsQuery,
-		{},
-		{ next: { tags: [buildTenantCacheTag(tenant, 'policyDocument')] } }
+export async function getPolicyDocuments(tenant: Tenant): Promise<PolicyDocumentsByCategory[]> {
+	const rawDocuments = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			policyDocumentsQuery,
+			{},
+			{ next: { tags: [buildTenantCacheTag(tenant, 'policyDocument')] } }
+		)
 	);
 
 	const documents = rawDocuments

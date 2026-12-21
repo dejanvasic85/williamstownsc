@@ -1,5 +1,7 @@
 import { format } from 'date-fns';
-import { groq } from 'next-sanity';
+import { defineQuery } from 'next-sanity';
+import { filterPresent } from '@/lib/transformers/listTransformer';
+import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
 import { urlFor } from '@/sanity/lib/image';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
@@ -10,6 +12,20 @@ export type KeyDateItem = {
 	date: string;
 	description?: string;
 };
+
+type KeyDateRow = {
+	title?: string;
+	date?: string;
+	description?: string;
+};
+
+function toKeyDateItem(row: KeyDateRow | undefined): KeyDateItem | null {
+	if (!row?.title || !row.date) {
+		return null;
+	}
+
+	return { title: row.title, date: row.date, description: row.description };
+}
 
 type KeyDatesPageData = {
 	heading?: string;
@@ -34,55 +50,64 @@ type KeyDatesPageData = {
 	};
 };
 
+const nextKeyDateQuery =
+	defineQuery(`*[_type == "keyDatesPage" && _id == "keyDatesPage"][0].keyDates[date >= $today] | order(date asc)[0]{
+	title,
+	date,
+	description
+}`);
+
+const keyDatesPageQuery = defineQuery(`*[_type == "keyDatesPage" && _id == "keyDatesPage"][0]{
+	heading,
+	introduction,
+	body,
+	featuredImage {
+		...,
+		alt
+	},
+	keyDates[] | order(date asc) {
+		title,
+		date,
+		description
+	},
+	seo {
+		...,
+		ogImage {
+			...,
+			alt
+		}
+	}
+}`);
+
 export async function getNextKeyDate(tenant: Tenant): Promise<KeyDateItem | null> {
 	const today = format(new Date(), 'yyyy-MM-dd');
 
-	const data = await getSanityClient(tenant).fetch<KeyDateItem | null>(
-		groq`*[_type == "keyDatesPage" && _id == "keyDatesPage"][0].keyDates[date >= $today] | order(date asc)[0]{
-			title,
-			date,
-			description
-		}`,
-		{ today },
-		{
-			next: {
-				tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'keyDatesPage')]
+	const data = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			nextKeyDateQuery,
+			{ today },
+			{
+				next: {
+					tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'keyDatesPage')]
+				}
 			}
-		}
+		)
 	);
 
-	return data;
+	return toKeyDateItem(data);
 }
 
 export async function getKeyDatesPageData(tenant: Tenant): Promise<KeyDatesPageData | null> {
-	const data = await getSanityClient(tenant).fetch<KeyDatesPageData>(
-		groq`*[_type == "keyDatesPage" && _id == "keyDatesPage"][0]{
-			heading,
-			introduction,
-			body,
-			featuredImage {
-				...,
-				alt
-			},
-			keyDates[] | order(date asc) {
-				title,
-				date,
-				description
-			},
-			seo {
-				...,
-				ogImage {
-					...,
-					alt
+	const data = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			keyDatesPageQuery,
+			{},
+			{
+				next: {
+					tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'keyDatesPage')]
 				}
 			}
-		}`,
-		{},
-		{
-			next: {
-				tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'keyDatesPage')]
-			}
-		}
+		)
 	);
 
 	if (!data) {
@@ -99,7 +124,7 @@ export async function getKeyDatesPageData(tenant: Tenant): Promise<KeyDatesPageD
 					alt: data.featuredImage.alt || ''
 				}
 			: undefined,
-		keyDates: data.keyDates,
+		keyDates: filterPresent((data.keyDates ?? []).map(toKeyDateItem)),
 		seo: data.seo
 			? {
 					metaTitle: data.seo.metaTitle || undefined,

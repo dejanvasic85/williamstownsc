@@ -1,7 +1,9 @@
 import { cache } from 'react';
 import * as Sentry from '@sentry/nextjs';
-import { groq } from 'next-sanity';
+import { defineQuery } from 'next-sanity';
 import logger from '@/lib/logger';
+import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
+import { toTeam } from '@/lib/transformers/teamTransformer';
 import { getSanityClient } from '@/sanity/lib/client';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -9,7 +11,7 @@ import type { Team } from '@/types/team';
 
 const log = logger.child({ module: 'team-detail' });
 
-export const teamDetailQuery = groq`
+export const teamDetailQuery = defineQuery(`
   *[_type == "team" && slug.current == $slug][0] {
     _id,
     name,
@@ -25,6 +27,7 @@ export const teamDetailQuery = groq`
     },
     gender,
     ageGroup,
+    order,
     fixturesUrl,
     matchday,
     description,
@@ -80,15 +83,18 @@ export const teamDetailQuery = groq`
       intro
     }
   }
-`;
+`);
 
 export async function getTeamBySlug(tenant: Tenant, slug: string): Promise<Team | null> {
 	try {
-		return await getSanityClient(tenant).fetch<Team>(
-			teamDetailQuery,
-			{ slug },
-			{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+		const row = nullToUndefined(
+			await getSanityClient(tenant).fetch(
+				teamDetailQuery,
+				{ slug },
+				{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+			)
 		);
+		return row ? toTeam(row) : null;
 	} catch (error) {
 		Sentry.captureException(error);
 		log.error({ err: error, slug }, 'error fetching team');
@@ -96,9 +102,9 @@ export async function getTeamBySlug(tenant: Tenant, slug: string): Promise<Team 
 	}
 }
 
-const teamLeagueIdQuery = groq`
+const teamLeagueIdQuery = defineQuery(`
   *[_type == "team" && slug.current == $slug][0].matchday.leagueId
-`;
+`);
 
 /** Throws rather than returning null on failure: a Sanity outage must not read as "no leagueId"
  * and silently fall back to a matchday-backed team's stale local JSON. */
@@ -106,10 +112,12 @@ export const getTeamLeagueId = cache(async function getTeamLeagueId(
 	tenant: Tenant,
 	slug: string
 ): Promise<string | null> {
-	const leagueId = await getSanityClient(tenant).fetch<string | null>(
-		teamLeagueIdQuery,
-		{ slug },
-		{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+	const leagueId = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			teamLeagueIdQuery,
+			{ slug },
+			{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+		)
 	);
 	return leagueId ?? null;
 });

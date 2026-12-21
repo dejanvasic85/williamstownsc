@@ -31,16 +31,16 @@ export async function generateMetadata({ params }: TeamDetailPageProps): Promise
 
 	if (!team) {
 		return {
-			title: `Team Not Found | ${siteSettings.clubName}`
+			title: `Team Not Found | ${siteSettings?.clubName}`
 		};
 	}
 
 	return {
-		title: `${team.name} | ${siteSettings.clubName}`,
-		description: `Meet the ${team.name} squad, coaching staff, and players at ${siteSettings.clubName}.`,
+		title: `${team.name} | ${siteSettings?.clubName}`,
+		description: `Meet the ${team.name} squad, coaching staff, and players at ${siteSettings?.clubName}.`,
 		openGraph: {
-			title: `${team.name} | ${siteSettings.clubName}`,
-			description: `Meet the ${team.name} squad, coaching staff, and players at ${siteSettings.clubName}.`,
+			title: `${team.name} | ${siteSettings?.clubName}`,
+			description: `Meet the ${team.name} squad, coaching staff, and players at ${siteSettings?.clubName}.`,
 			images: team.photo?.asset?.url ? [{ url: team.photo.asset.url }] : []
 		}
 	};
