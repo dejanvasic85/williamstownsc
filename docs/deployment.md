@@ -44,4 +44,4 @@ The prefix decides who can read it:
 | `SANITY_AUTH_TOKEN`                                             | Secret   | Deploying the standalone Studio |
 | `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_STUDIO_SITE_URL` | Variable | Building the standalone Studio  |
 
-To replace `SANITY_AUTH_TOKEN`, create a token with the "Deploy studio" permission in the [Sanity project settings](https://sanity.io/manage/project/1ougwkz1/api/tokens).
+To replace `SANITY_AUTH_TOKEN`, create a token with the "Deploy studio" permission in the [Sanity project settings](https://sanity.io/manage/project/1ougwkz1/api/tokens). Save it as the `SANITY_AUTH_TOKEN` repository secret in GitHub, run the deploy workflow to check it works, then delete the old token.

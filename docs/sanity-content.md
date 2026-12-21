@@ -36,7 +36,7 @@ How they link:
 1. Edit the type in `src/sanity/schema/`. Register a new type in `index.ts`.
 2. Run `pnpm run type:gen`. It writes `src/sanity/sanity.types.ts`, which git ignores. If it says the schema file already exists, delete `src/sanity/schema.json` and run it again.
 3. Update the query and transformer that use the field.
-4. For a new type, add it to `allowedContentTypes` in `src/app/api/revalidate/route.ts`. Otherwise publishing it does not clear the cache.
+4. For a new type, add it to `allowedContentTypes` in `src/app/api/revalidate/route.ts`. Otherwise publishing it does not clear the cache. A query that reads another type through a reference needs that type's cache tag too.
 
 Existing documents do not change when the schema does. Expect a new field to be empty on old documents, even if it is required in Studio.
 

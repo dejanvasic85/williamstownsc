@@ -27,4 +27,4 @@ To test another address, set `PLAYWRIGHT_TEST_BASE_URL`.
 - `search.spec.ts`, "opens search modal with keyboard shortcut", fails on Linux because the Meta key does not come through. It passes in CI.
 - If clicks do nothing, look at the failure screenshot for something covering the page. Then check for a component that reads the time or a random number on first render, which makes the server and browser disagree.
 
-`pnpm run test:e2e:report` opens the last local report. In CI, a failed run uploads it as `playwright-report`.
+`pnpm run test:e2e:report` opens the last local report. CI makes no report, so read the job log instead.
