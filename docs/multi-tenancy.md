@@ -15,15 +15,10 @@ since these sites are an addon to Stadly rather than a Williamstown product.
 
 ## Decisions
 
-| Decision          | Choice                                                | Why                                                                                              |
-| ----------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Hosting           | One Vercel project, every club domain attached        | One deploy, one build, one set of shared secrets                                                 |
-| Content isolation | One Sanity project per club                           | Hard data separation, per-club billing and roles, a club can leave with its own project          |
-| Tenant resolution | `proxy.ts` maps `Host` to a tenant slug               | Runs before the cache, so pages stay static per tenant                                           |
-| Route shape       | `app/[tenant]` is the root layout                     | The tenant becomes a root parameter, readable anywhere on the server without going dynamic       |
-| Tenant registry   | Typed config module in the repo, one file per club    | Simple and type-safe at 2-5 clubs. Adding a club is a code change, on purpose                    |
-| Theme             | Server-only tokens per club, emitted as one `<style>` | Colours sit beside the club's config, never reach a JS bundle, and stay readable from the server |
-| Secrets           | Per-club manifest declaring where each value lives    | Reviewable, verifiable in CI, and the store can change per club without touching call sites      |
+The main choices and the reasons for them are in two decision records:
+
+- [0001: One codebase and one deployment for every club](decisions/0001-one-codebase-for-every-club.md)
+- [0002: Each club's config says where its secrets live](decisions/0002-club-secrets-in-a-manifest.md)
 
 ## How a request flows
 
