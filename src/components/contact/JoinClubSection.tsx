@@ -12,7 +12,7 @@ type FormGridProps = {
 	forms: StadlyForm[];
 };
 
-const headingId = 'join-the-club-heading';
+const sectionLabel = 'Open registrations';
 
 function FormGrid({ forms }: FormGridProps) {
 	const accents = toFormAccents(forms);
@@ -54,9 +54,9 @@ function OpenForms({ forms }: FormGridProps) {
 		<div className="space-y-6">
 			{groups.map((group) => (
 				<div key={group.kind}>
-					<h3 className="text-base-content/70 mb-3 text-xs font-bold tracking-wider uppercase">
+					<h2 className="text-base-content/70 mb-3 text-xs font-bold tracking-wider uppercase">
 						{group.heading}
-					</h3>
+					</h2>
 					<FormGrid forms={group.forms} />
 				</div>
 			))}
@@ -68,25 +68,16 @@ export function JoinClubSection({ forms }: JoinClubSectionProps) {
 	const hasForms = forms.length > 0;
 
 	return (
-		<section id={joinClubSectionId} aria-labelledby={headingId} className="scroll-mt-32">
-			<div className="mb-1 flex items-center gap-3">
-				<h2 id={headingId} className="text-xl font-bold lg:text-2xl">
-					Join the club
-				</h2>
-				{hasForms && (
+		<section id={joinClubSectionId} aria-label={sectionLabel} className="scroll-mt-32">
+			{hasForms && (
+				<p className="text-base-content/80 mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
 					<span className="bg-secondary text-secondary-content rounded-full px-2.5 py-0.5 text-xs font-bold">
 						{forms.length} open
 					</span>
-				)}
-			</div>
-			{hasForms && (
-				<p className="text-base-content/80 mb-4">
 					Pick the one that fits. Each opens our secure registration form.
 				</p>
 			)}
-			<div className={hasForms ? undefined : 'mt-4'}>
-				{hasForms ? <OpenForms forms={forms} /> : <NoOpenForms />}
-			</div>
+			{hasForms ? <OpenForms forms={forms} /> : <NoOpenForms />}
 		</section>
 	);
 }

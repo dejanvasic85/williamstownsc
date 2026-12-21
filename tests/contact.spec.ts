@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Contact page', () => {
-	test('shows the join the club section and the three message types', async ({ page }) => {
+	test('shows open registrations and the three message types', async ({ page }) => {
 		await page.goto('/contact');
 
-		await expect(page.getByRole('heading', { name: 'Join the club', level: 2 })).toBeVisible();
+		await expect(page.getByRole('region', { name: 'Open registrations' })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Send us a message', level: 2 })).toBeVisible();
 
 		const tabs = page.getByRole('tab');
