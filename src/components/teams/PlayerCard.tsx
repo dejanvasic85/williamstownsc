@@ -1,6 +1,6 @@
-import type { PortableTextBlock } from '@portabletext/types';
 import clsx from 'clsx';
 import { PersonCard } from '@/components/PersonCard';
+import type { RichText } from '@/types/team';
 
 type PlayerCardProps = {
 	firstName: string;
@@ -11,16 +11,16 @@ type PlayerCardProps = {
 	photoAlt: string;
 	isCaptain?: boolean;
 	isViceCaptain?: boolean;
-	intro?: PortableTextBlock[];
+	intro?: RichText;
 };
 
-function extractIntroText(intro?: PortableTextBlock[]): string | null {
+function extractIntroText(intro?: RichText): string | null {
 	if (!intro || intro.length === 0) return null;
 
 	return intro
 		.map((block) => {
 			if (block._type === 'block' && block.children) {
-				return block.children.map((child) => child.text).join('');
+				return block.children.map((child) => child.text ?? '').join('');
 			}
 			return '';
 		})

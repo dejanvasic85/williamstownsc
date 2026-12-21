@@ -1,6 +1,9 @@
 import * as Sentry from '@sentry/nextjs';
-import { groq } from 'next-sanity';
+import { defineQuery } from 'next-sanity';
 import logger from '@/lib/logger';
+import { filterPresent } from '@/lib/transformers/listTransformer';
+import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
+import { toTeamBase } from '@/lib/transformers/teamTransformer';
 import { getSanityClient } from '@/sanity/lib/client';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -8,7 +11,7 @@ import type { TeamBase } from '@/types/team';
 
 const log = logger.child({ module: 'teams-content' });
 
-export const teamsDirectoryQuery = groq`
+export const teamsDirectoryQuery = defineQuery(`
   *[_type == "team"] | order(ageGroup asc, order asc) {
     _id,
     name,
@@ -17,70 +20,19 @@ export const teamsDirectoryQuery = groq`
     gender,
     order
   }
-`;
-
-export const teamsQuery = groq`
-  *[_type == "team"] | order(ageGroup asc, order asc) {
-    _id,
-    name,
-    "slug": slug.current,
-    photo {
-      asset-> {
-        _ref,
-        url
-      },
-      alt
-    },
-    gender,
-    ageGroup,
-    order,
-    description,
-    coachingStaff[] {
-      person-> {
-        _id,
-        name,
-        photo {
-          asset-> {
-            _ref,
-            url
-          },
-          alt
-        },
-        dateOfBirth
-      },
-      title
-    },
-    players[] {
-      person-> {
-        _id,
-        name,
-        photo {
-          asset-> {
-            _ref,
-            url
-          },
-          alt
-        },
-        dateOfBirth
-      },
-      shirtNumber,
-      position,
-      areaOfPitch,
-      isCaptain,
-      isViceCaptain
-    },
-    fixturesUrl
-  }
-`;
+`);
 
 /** The team directory. Returns an empty list on failure so the page still renders. */
 export async function getTeamsDirectory(tenant: Tenant): Promise<TeamBase[]> {
 	try {
-		return await getSanityClient(tenant).fetch<TeamBase[]>(
-			teamsDirectoryQuery,
-			{},
-			{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+		const rows = nullToUndefined(
+			await getSanityClient(tenant).fetch(
+				teamsDirectoryQuery,
+				{},
+				{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+			)
 		);
+		return filterPresent(rows.map(toTeamBase));
 	} catch (error) {
 		Sentry.captureException(error);
 		log.error({ err: error }, 'error fetching teams');
@@ -88,17 +40,19 @@ export async function getTeamsDirectory(tenant: Tenant): Promise<TeamBase[]> {
 	}
 }
 
-export async function getAllTeamsForSitemap(tenant: Tenant) {
-	const allTeamsQuery = groq`
-		*[_type == "team"] {
-			"slug": slug.current
-		}
-	`;
+const allTeamsQuery = defineQuery(`
+	*[_type == "team" && defined(slug.current) && defined(name) && defined(ageGroup)] {
+		"slug": slug.current
+	}
+`);
 
-	const teams = await getSanityClient(tenant).fetch<Array<{ slug: string }>>(
-		allTeamsQuery,
-		{},
-		{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+export async function getAllTeamsForSitemap(tenant: Tenant) {
+	const teams = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			allTeamsQuery,
+			{},
+			{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+		)
 	);
 
 	return teams

@@ -16,7 +16,7 @@ export default async function ClubLocationsPage() {
 	const tenant = await getCurrentTenant();
 	const pageData = await getPageData(tenant, 'locationsPage');
 	const siteSettings = await getSiteSettings(tenant);
-	const locations = siteSettings.locations ?? [];
+	const locations = siteSettings?.locations ?? [];
 
 	if (!pageData || locations.length === 0) {
 		throw new Error('Locations page is missing critical content');

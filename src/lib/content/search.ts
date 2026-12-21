@@ -1,5 +1,6 @@
-import { groq } from 'next-sanity';
+import { defineQuery } from 'next-sanity';
 import { contentTypeRoutes } from '@/lib/routes';
+import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -17,71 +18,58 @@ function sanitizeSearchTerm(term: string): string {
 	return term.replace(/[*\[\]{}()\\]/g, '\\$&').trim();
 }
 
+const searchQuery = defineQuery(`
+	*[
+		_type in ["newsArticle", "team", "program", "aboutPage", "accessibilityPage", "committeePage", "contactPage", "keyDatesPage", "locationsPage", "merchandisePage", "newsPage", "policiesPage", "privacyPage", "programsPage", "sponsorsPage", "teamsPage", "termsPage"]
+		&& (_type != "newsArticle" || (publishedAt <= now() && (!defined(expiryDate) || expiryDate > now())))
+		&& (
+			title match $searchTerm ||
+			name match $searchTerm ||
+			heading match $searchTerm ||
+			excerpt match $searchTerm ||
+			pt::text(description) match $searchTerm ||
+			pt::text(content) match $searchTerm ||
+			pt::text(body) match $searchTerm ||
+			pt::text(introduction) match $searchTerm
+		)
+	] | score(
+		boost(title match $searchTerm, 3),
+		boost(name match $searchTerm, 3),
+		boost(heading match $searchTerm, 3),
+		boost(featured == true, 2),
+		boost(_type == "newsArticle", 1),
+		title match $searchTerm,
+		name match $searchTerm,
+		heading match $searchTerm,
+		excerpt match $searchTerm,
+		pt::text(description) match $searchTerm,
+		pt::text(content) match $searchTerm,
+		pt::text(body) match $searchTerm,
+		pt::text(introduction) match $searchTerm
+	) | order(_score desc) [0...20] {
+		_id,
+		_type,
+		_score,
+		title,
+		name,
+		heading,
+		excerpt,
+		"slug": slug.current,
+		description,
+		content,
+		body,
+		introduction
+	}
+`);
+
 export async function searchContent(tenant: Tenant, searchTerm: string): Promise<SearchResult[]> {
 	const sanitizedTerm = sanitizeSearchTerm(searchTerm);
-	const searchQuery = groq`
-		*[
-			_type in ["newsArticle", "team", "program", "aboutPage", "accessibilityPage", "committeePage", "contactPage", "keyDatesPage", "locationsPage", "merchandisePage", "newsPage", "policiesPage", "privacyPage", "programsPage", "sponsorsPage", "teamsPage", "termsPage"]
-			&& (_type != "newsArticle" || (publishedAt <= now() && (!defined(expiryDate) || expiryDate > now())))
-			&& (
-				title match $searchTerm ||
-				name match $searchTerm ||
-				heading match $searchTerm ||
-				excerpt match $searchTerm ||
-				pt::text(description) match $searchTerm ||
-				pt::text(content) match $searchTerm ||
-				pt::text(body) match $searchTerm ||
-				pt::text(introduction) match $searchTerm
-			)
-		] | score(
-			boost(title match $searchTerm, 3),
-			boost(name match $searchTerm, 3),
-			boost(heading match $searchTerm, 3),
-			boost(featured == true, 2),
-			boost(_type == "newsArticle", 1),
-			title match $searchTerm,
-			name match $searchTerm,
-			heading match $searchTerm,
-			excerpt match $searchTerm,
-			pt::text(description) match $searchTerm,
-			pt::text(content) match $searchTerm,
-			pt::text(body) match $searchTerm,
-			pt::text(introduction) match $searchTerm
-		) | order(_score desc) [0...20] {
-			_id,
-			_type,
-			_score,
-			title,
-			name,
-			heading,
-			excerpt,
-			"slug": slug.current,
-			description,
-			content,
-			body,
-			introduction
-		}
-	`;
-
-	const results = await getSanityClient(tenant).fetch<
-		Array<{
-			_id: string;
-			_type: string;
-			_score: number;
-			title?: string;
-			name?: string;
-			heading?: string;
-			excerpt?: string;
-			slug?: string;
-			description?: unknown;
-			content?: unknown;
-			body?: unknown;
-			introduction?: unknown;
-		}>
-	>(
-		searchQuery,
-		{ searchTerm: sanitizedTerm },
-		{ next: { tags: [buildTenantCacheTag(tenant, 'search')] } }
+	const results = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			searchQuery,
+			{ searchTerm: sanitizedTerm },
+			{ next: { tags: [buildTenantCacheTag(tenant, 'search')] } }
+		)
 	);
 
 	return results.map((result) => {

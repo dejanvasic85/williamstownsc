@@ -36,7 +36,7 @@ function escapeHtml(text: string): string {
 
 async function sendConfirmationEmail(name: string, email: string, from: string, tenant: Tenant) {
 	const siteSettings = await getSiteSettings(tenant);
-	const clubName = siteSettings.clubName ?? '';
+	const clubName = siteSettings?.clubName ?? '';
 	const subject = `Thank you for contacting ${clubName}`;
 
 	const bodyHtml = `<!DOCTYPE html>

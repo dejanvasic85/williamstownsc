@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import type { SanityImageSource } from '@sanity/image-url';
+import { defineQuery } from 'next-sanity';
 import { buildMetadata } from '@/lib/metadata/buildMetadata';
+import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
 import { type SanityImageProject, urlFor } from '@/sanity/lib/image';
-import type { SiteSettings } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-import { getSiteSettings } from './siteSettings';
+import { type SiteSettingsData, getSiteSettings } from './siteSettings';
 
 export type PageName =
 	| 'aboutPage'
@@ -51,32 +52,60 @@ export type EditablePageData = PageData & {
 	lastUpdated?: string;
 };
 
+const editablePageQuery = defineQuery(`*[_type == $pageName && _id == $pageId][0]{
+	heading,
+	introduction,
+	body,
+	featuredImage {
+		...,
+		alt
+	},
+	seo {
+		...,
+		ogImage {
+			...,
+			alt
+		}
+	},
+	lastUpdated
+}`);
+
+const contactPageQuery = defineQuery(`*[_type == "contactPage" && _id == "contactPage"][0]{
+	heading,
+	seo {
+		...,
+		ogImage { ..., alt }
+	}
+}`);
+
+const pageSeoQuery = defineQuery(`*[_type == $pageName && _id == $pageId][0]{
+	seo {
+		...,
+		ogImage { ..., alt }
+	}
+}`);
+
+const editablePageMetadataQuery = defineQuery(`*[_type == $pageName && _id == $pageId][0]{
+	heading,
+	featuredImage { ..., alt },
+	seo {
+		...,
+		ogImage { ..., alt }
+	}
+}`);
+
 export async function getPageData(
 	tenant: Tenant,
 	pageName: PageName
 ): Promise<EditablePageData | null> {
-	const query = `*[_type == $pageName && _id == $pageId][0]{
-		heading,
-		introduction,
-		body,
-		featuredImage {
-			...,
-			alt
-		},
-		seo {
-			...,
-			ogImage {
-				...,
-				alt
+	const data = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			editablePageQuery,
+			{ pageName, pageId: pageName },
+			{
+				next: { tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, pageName)] }
 			}
-		},
-		lastUpdated
-	}`;
-
-	const data = await getSanityClient(tenant).fetch<EditablePageData>(
-		query,
-		{ pageName, pageId: pageName },
-		{ next: { tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, pageName)] } }
+		)
 	);
 
 	if (!data) {
@@ -108,22 +137,16 @@ export async function getPageData(
 }
 
 export async function getContactPageData(tenant: Tenant) {
-	const query = `*[_type == "contactPage" && _id == "contactPage"][0]{
-		heading,
-		seo {
-			...,
-			ogImage { ..., alt }
-		}
-	}`;
-
-	const data = await getSanityClient(tenant).fetch(
-		query,
-		{},
-		{
-			next: {
-				tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'contactPage')]
+	const data = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			contactPageQuery,
+			{},
+			{
+				next: {
+					tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'contactPage')]
+				}
 			}
-		}
+		)
 	);
 
 	if (!data) {
@@ -145,20 +168,27 @@ function processImage(
 	};
 }
 
-function processSeoWithOgImage(sanity: SanityImageProject, seo: PageData['seo']): PageData['seo'] {
-	if (!seo?.ogImage) {
-		return seo;
+type SeoSource = Omit<NonNullable<PageData['seo']>, 'ogImage'> & {
+	ogImage?: SanityImageSource & { alt?: string };
+};
+
+function processSeoWithOgImage(
+	sanity: SanityImageProject,
+	seo: SeoSource | undefined
+): PageData['seo'] {
+	if (!seo) {
+		return undefined;
 	}
 
 	return {
 		...seo,
-		ogImage: processImage(sanity, seo.ogImage, 1200, 630)
+		ogImage: seo.ogImage ? processImage(sanity, seo.ogImage, 1200, 630) : undefined
 	};
 }
 
 function buildPageMetadata(
 	pageData: PageData | EditablePageData | null,
-	siteSettings: SiteSettings | null,
+	siteSettings: SiteSettingsData | undefined,
 	pageName: PageName,
 	sanity: SanityImageProject
 ): Metadata {
@@ -202,15 +232,10 @@ function buildPageMetadata(
 }
 
 export async function getPageMetadata(tenant: Tenant, pageName: PageName): Promise<Metadata> {
-	const pageDataQuery = `*[_type == $pageName && _id == $pageId][0]{
-		seo {
-			...,
-			ogImage { ..., alt }
-		}
-	}`;
-
 	const [pageData, siteSettings] = await Promise.all([
-		getSanityClient(tenant).fetch<PageData>(pageDataQuery, { pageName, pageId: pageName }),
+		getSanityClient(tenant)
+			.fetch(pageSeoQuery, { pageName, pageId: pageName })
+			.then(nullToUndefined),
 		getSiteSettings(tenant)
 	]);
 
@@ -225,25 +250,18 @@ export async function getEditablePageMetadata(
 	tenant: Tenant,
 	pageName: PageName
 ): Promise<Metadata> {
-	const pageDataQuery = `*[_type == $pageName && _id == $pageId][0]{
-		heading,
-		featuredImage { ..., alt },
-		seo {
-			...,
-			ogImage { ..., alt }
-		}
-	}`;
-
 	const [pageData, siteSettings] = await Promise.all([
-		getSanityClient(tenant).fetch<EditablePageData>(
-			pageDataQuery,
-			{ pageName, pageId: pageName },
-			{
-				next: {
-					tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, pageName)]
+		getSanityClient(tenant)
+			.fetch(
+				editablePageMetadataQuery,
+				{ pageName, pageId: pageName },
+				{
+					next: {
+						tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, pageName)]
+					}
 				}
-			}
-		),
+			)
+			.then(nullToUndefined),
 		getSiteSettings(tenant)
 	]);
 

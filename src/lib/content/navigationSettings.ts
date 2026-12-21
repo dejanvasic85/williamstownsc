@@ -1,5 +1,6 @@
+import { defineQuery } from 'next-sanity';
+import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
-import { NavigationSettings } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -15,21 +16,25 @@ export interface NavigationVisibility {
 	keyDates: boolean;
 }
 
+const navigationSettingsQuery = defineQuery(`*[_type == "navigationSettings"][0]{
+	programs,
+	merchandise,
+	about,
+	committee,
+	policies,
+	locations,
+	sponsors,
+	contact,
+	keyDates
+}`);
+
 export async function getNavigationVisibility(tenant: Tenant): Promise<NavigationVisibility> {
-	const settings = await getSanityClient(tenant).fetch<NavigationSettings>(
-		`*[_type == "navigationSettings"][0]{
-			programs,
-			merchandise,
-			about,
-			committee,
-			policies,
-			locations,
-			sponsors,
-			contact,
-			keyDates
-		}`,
-		{},
-		{ next: { tags: [buildTenantCacheTag(tenant, 'navigationSettings')] } }
+	const settings = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			navigationSettingsQuery,
+			{},
+			{ next: { tags: [buildTenantCacheTag(tenant, 'navigationSettings')] } }
+		)
 	);
 
 	// Default all to true if settings don't exist yet

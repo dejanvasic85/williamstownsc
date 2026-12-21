@@ -1,6 +1,10 @@
-import { groq } from 'next-sanity';
+import { defineQuery } from 'next-sanity';
+import { filterPresent } from '@/lib/transformers/listTransformer';
+import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
+import { toPerson } from '@/lib/transformers/teamTransformer';
 import { getSanityClient } from '@/sanity/lib/client';
 import { urlFor } from '@/sanity/lib/image';
+import type { CommitteePageQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import type { CommitteeMember } from '@/types/committee';
@@ -29,56 +33,78 @@ type CommitteePageData = {
 	lastUpdated?: string;
 };
 
-export async function getCommitteePageData(tenant: Tenant): Promise<CommitteePageData | null> {
-	const committeePageQuery = groq`*[_type == "committeePage" && _id == "committeePage"][0]{
-		heading,
-		introduction,
-		body,
-		featuredImage {
-			...,
-			alt
+const committeePageQuery = defineQuery(`*[_type == "committeePage" && _id == "committeePage"][0]{
+	heading,
+	introduction,
+	body,
+	featuredImage {
+		...,
+		alt
+	},
+	committeeMembers[] {
+		photo {
+			asset-> { _ref, url },
+			alt,
+			crop,
+			hotspot
 		},
-		committeeMembers[] {
+		person-> {
+			_id,
+			name,
 			photo {
-				asset-> { _ref, url },
+				asset-> {
+					_ref,
+					url
+				},
 				alt,
 				crop,
 				hotspot
-			},
-			person-> {
-				_id,
-				name,
-				photo {
-					asset-> {
-						_ref,
-						url
-					},
-					alt,
-					crop,
-					hotspot
-				}
-			},
-			title,
-			order
+			}
 		},
-		seo {
+		title,
+		order
+	},
+	seo {
+		...,
+		ogImage {
 			...,
-			ogImage {
-				...,
-				alt
-			}
-		},
-		lastUpdated
-	}`;
-
-	const data = await getSanityClient(tenant).fetch<CommitteePageData>(
-		committeePageQuery,
-		{},
-		{
-			next: {
-				tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'committeePage')]
-			}
+			alt
 		}
+	},
+	lastUpdated
+}`);
+
+type CommitteeMemberRow = NonNullable<
+	NonNullable<NullToUndefined<CommitteePageQueryResult>>['committeeMembers']
+>[number];
+
+const defaultMemberOrder = 0;
+
+function toCommitteeMember(member: CommitteeMemberRow): CommitteeMember | null {
+	const person = toPerson(member.person);
+	if (!person) {
+		return null;
+	}
+
+	return {
+		person,
+		photo: member.photo,
+		title: member.title ?? '',
+		order: member.order ?? defaultMemberOrder
+	};
+}
+
+export async function getCommitteePageData(tenant: Tenant): Promise<CommitteePageData | null> {
+	const data = nullToUndefined(
+		await getSanityClient(tenant).fetch(
+			committeePageQuery,
+			{},
+			{
+				next: {
+					tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'committeePage')]
+				}
+			}
+		)
 	);
 
 	if (!data) {
@@ -95,7 +121,7 @@ export async function getCommitteePageData(tenant: Tenant): Promise<CommitteePag
 					alt: data.featuredImage.alt || ''
 				}
 			: undefined,
-		committeeMembers: data.committeeMembers,
+		committeeMembers: filterPresent((data.committeeMembers ?? []).map(toCommitteeMember)),
 		seo: data.seo
 			? {
 					metaTitle: data.seo.metaTitle || undefined,

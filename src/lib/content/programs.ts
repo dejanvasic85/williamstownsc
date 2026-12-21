@@ -1,43 +1,53 @@
+import { defineQuery } from 'next-sanity';
+import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
-import type { Program } from '@/sanity/sanity.types';
+import type { ActiveProgramsQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
-export interface ProgramWithImage extends Omit<Program, 'image'> {
-	imageUrl?: string;
-	imageAlt?: string;
-}
+export type ProgramWithImage = NullToUndefined<ActiveProgramsQueryResult[number]>;
 
 const defaultFeaturedProgramLimitValue = 3;
 
-function buildProgramsQuery(limit?: number): string {
-	const limitClause = limit ? ` [0...$limit]` : '';
+const programFields = `
+	_id,
+	name,
+	slug,
+	startDate,
+	endDate,
+	minAge,
+	maxAge,
+	description,
+	"imageUrl": image.asset->url,
+	"imageAlt": image.alt,
+	active
+`;
 
-	return `*[_type == "program" && active == true] | order(startDate asc)${limitClause} {
-		_id,
-		name,
-		slug,
-		startDate,
-		endDate,
-		minAge,
-		maxAge,
-		description,
-		"imageUrl": image.asset->url,
-		"imageAlt": image.alt,
-		active
-	}`;
+const activeProgramsQuery =
+	defineQuery(`*[_type == "program" && active == true] | order(startDate asc) {
+	${programFields}
+}`);
+
+const limitedActiveProgramsQuery =
+	defineQuery(`*[_type == "program" && active == true] | order(startDate asc) [0...$limit] {
+	${programFields}
+}`);
+
+function buildFetchOptions(tenant: Tenant) {
+	return { next: { tags: [buildTenantCacheTag(tenant, 'program')] } };
 }
 
 export async function getActivePrograms(
 	tenant: Tenant,
 	limit?: number
 ): Promise<ProgramWithImage[]> {
-	const query = buildProgramsQuery(limit);
-	const params = limit ? { limit } : {};
+	const client = getSanityClient(tenant);
 
-	return getSanityClient(tenant).fetch(query, params, {
-		next: { tags: [buildTenantCacheTag(tenant, 'program')] }
-	});
+	const programs = limit
+		? await client.fetch(limitedActiveProgramsQuery, { limit }, buildFetchOptions(tenant))
+		: await client.fetch(activeProgramsQuery, {}, buildFetchOptions(tenant));
+
+	return nullToUndefined(programs);
 }
 
 export async function getFeaturedPrograms(

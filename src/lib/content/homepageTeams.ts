@@ -1,14 +1,16 @@
-import type { PortableTextBlock } from '@portabletext/types';
 import * as Sentry from '@sentry/nextjs';
-import { groq } from 'next-sanity';
+import { defineQuery } from 'next-sanity';
 import logger from '@/lib/logger';
+import { filterPresent } from '@/lib/transformers/listTransformer';
+import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
+import type { HomepageTeamsQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
 const log = logger.child({ module: 'homepage-teams' });
 
-export const homepageTeamsQuery = groq`
+export const homepageTeamsQuery = defineQuery(`
   *[_type == "team" && showOnHomepage == true] | order(order asc) {
     _id,
     name,
@@ -22,30 +24,34 @@ export const homepageTeamsQuery = groq`
     },
     description
   }
-`;
+`);
 
-export type HomepageTeam = {
-	_id: string;
+type HomepageTeamRow = NullToUndefined<HomepageTeamsQueryResult[number]>;
+
+export type HomepageTeam = Omit<HomepageTeamRow, 'name' | 'slug'> & {
 	name: string;
 	slug: string;
-	photo?: {
-		asset: {
-			_ref: string;
-			url: string;
-		};
-		alt?: string;
-	};
-	description: PortableTextBlock[];
 };
+
+function toHomepageTeam(row: HomepageTeamRow): HomepageTeam | null {
+	if (!row.name || !row.slug) {
+		return null;
+	}
+
+	return { ...row, name: row.name, slug: row.slug };
+}
 
 /** Teams shown in the homepage football section. Returns an empty list on failure. */
 export async function getHomepageTeams(tenant: Tenant): Promise<HomepageTeam[]> {
 	try {
-		return await getSanityClient(tenant).fetch<HomepageTeam[]>(
-			homepageTeamsQuery,
-			{},
-			{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+		const rows = nullToUndefined(
+			await getSanityClient(tenant).fetch(
+				homepageTeamsQuery,
+				{},
+				{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
+			)
 		);
+		return filterPresent(rows.map(toHomepageTeam));
 	} catch (error) {
 		Sentry.captureException(error);
 		log.error({ err: error }, 'error fetching homepage teams');

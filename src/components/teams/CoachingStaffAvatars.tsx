@@ -28,15 +28,17 @@ export function CoachingStaffAvatars({ coaches }: CoachingStaffAvatarsProps) {
 				{coaches.map((coach) => (
 					<div key={coach.person._id} className="flex items-center gap-4">
 						<div className="avatar">
-							<div className="h-12 w-12 rounded-full">
-								<Image
-									loader={sanityImageLoader}
-									src={coach.person.photo.asset.url}
-									alt={coach.person.photo.alt || coach.person.name}
-									width={48}
-									height={48}
-									className="object-cover"
-								/>
+							<div className="bg-base-300 h-12 w-12 rounded-full">
+								{coach.person.photo?.asset?.url && (
+									<Image
+										loader={sanityImageLoader}
+										src={coach.person.photo.asset.url}
+										alt={coach.person.photo.alt || coach.person.name}
+										width={48}
+										height={48}
+										className="object-cover"
+									/>
+								)}
 							</div>
 						</div>
 						<div className="flex flex-col">
