@@ -1,85 +1,97 @@
-# Environment & Commands
+# AGENTS Guide
 
-- **IMPORTANT**: Dev server runs on port 3003 (not 3000)
-- Node version pinned in `.nvmrc` / `package.json` engines (24.12.0)
-- TypeScript path aliases: `@/*` (src), `@data/*` (data)
-- Required env vars: see .env.example (Sanity, AWS SES, reCAPTCHA)
-- Sanity Studio: separate at /studio path
-- Prettier line width: 100 chars (not default 80)
+The rules for the whole repo are in this file. The docs below hold the detail for one area each. Read the one that matches your task before you start.
 
-## Key Commands (see package.json for full list)
+| Doc                                                              | Read it when                                                                    |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [docs/sanity-content.md](docs/sanity-content.md)                 | Changing a Sanity schema, a query, or how content reaches a page.               |
+| [docs/cache-invalidation.md](docs/cache-invalidation.md)         | Changing a cache tag or a revalidation webhook, or content looks out of date.   |
+| [docs/multi-tenancy.md](docs/multi-tenancy.md)                   | Touching `src/tenants`, `src/proxy.ts`, club secrets, or anything set per club. |
+| [docs/deployment.md](docs/deployment.md)                         | Adding an env var, or changing CI, a deploy workflow, or a redirect.            |
+| [docs/e2e.md](docs/e2e.md)                                       | Writing, running, or fixing a Playwright test.                                  |
+| [docs/facebook-access-tokens.md](docs/facebook-access-tokens.md) | Facebook or Instagram publishing fails, or its token needs replacing.           |
 
-- `pnpm run dev` - Dev server on port 3003
-- `pnpm run test:e2e[:ui|:debug|:report]` - Playwright E2E tests
-- `pnpm run type:gen` - Regenerate Sanity types after schema changes
+## Commands
 
-# Testing
+See `package.json` for the full list. The Node version is pinned in `.nvmrc`.
 
-- Vitest for unit tests: `pnpm run test`. Tests live beside the code as `src/**/*.test.ts`
-- Playwright for end-to-end: `pnpm run test:e2e`, against http://localhost:3003
-- Prefer a unit test when the logic is a pure function. Reach for Playwright when the test needs a
-  browser, a real request, or a rendered page
+- `pnpm run dev`: dev server on port **3003**, not 3000. Sanity Studio is at `/studio`
+- `pnpm run test`: Vitest unit tests
+- `pnpm run test:e2e[:ui|:debug|:report]`: Playwright tests
+- `pnpm run type:gen`: regenerate the Sanity types
 
-# Technical Requirements
+## Writing
 
-- SEO friendly titles, descriptions and meta tags for search performance
-- Light and dark themes need to be considered
-- Ensure website can be installed and used as a PWA
-- Accessibility (a11y) AA compliant
-- Responsive design (mobile-first)
+These rules cover everything a person reads: chat, code comments, commits, issues, PRs and docs.
 
-# Code Style
+- **Never use em dashes.** Use a comma, full stop, colon or brackets
+- **MUST** use plain language (ISO 24495-1:2023): main point first, common words, short and direct sentences, verbs over nouns ("decide", not "make a decision")
+- **Use conventional PR titles**: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:` or `test:`, then a short plain summary
 
-- **NEVER** create "helpers" or "utils" - use services, mappers, transformers etc
-- Always prefer alias imports over relative imports
-- **MUST**: All Sanity CMS queries defined in `lib/content` modules, not inline in components or actions
-- Follow DRY principle - extract repeated code into functions or constants
-- **IMPORTANT**: Never duplicate code blocks or logic. If copying same pattern (nested ternaries, object transformations, processing logic) across multiple functions, IMMEDIATELY extract into a private helper function
-- Prefer functional coding style: extract logic into small, named functions rather than inline code
-- Use switch statements instead of long if/else chains when branching on a single value
-- Never use SCREAMING_CASE for constants, always use camelCase instead (e.g. `contactTypes` not `CONTACT_TYPES`)
-- Constant values that are objects should be suffixed with 'Value' (e.g. `defaultConfigValue`)
-- Only write code comments when code is not clear and keep concise, avoid commenting out code
-- Avoid magic numbers and strings, use constants instead
-- Typescript files should be camelCase e.g. myService.ts
-- Application env variables should be declared in config using a zod schema for validation
+## Where logic lives
 
-# React & Components
+- **`src/app`**: routes are glue. Resolve the club, call a content function or service, pass the result to components
+- **`src/components`**: render props. No data fetching rules or business logic
+- **`src/lib/content`**: fetches from Sanity. **MUST** hold every Sanity query, never a component or action
+- **`src/lib/transformers`**: turn fetched data into the shapes the app uses
+- **Services** (`src/lib/**/*Service.ts`): business logic and calls to other systems, such as Matchday
+- **`src/tenants`**: decides which club a request is for, and holds each club's config
+- **`src/sanity`**: schema, Studio setup and Sanity clients
 
-- Always use Next.js Image component `<Image />` instead of `<img />`
-- **MUST**: All `<Image />` components that render external URLs (club logos, fixture images) MUST include `unoptimized` prop to avoid Vercel image transformation charges
-- **MUST**: All `<Image />` components that render Sanity CDN images MUST use `loader={sanityImageLoader}` from `@/lib/sanityImageLoader` — never rely on Next.js to transform Sanity images
-- Each Component should declare its own prop types using TypeScript within the same file
-- **NEVER** use inline TypeScript types in function parameters - always declare a separate type or interface (e.g., `type MyProps = {...}` not `function MyComponent({ prop }: { prop: string })`)
-- Component files should have constants declared outside the component function
-- Avoid use of inline styles, prefer Tailwind CSS classes
-- Event handlers should be named with the `handle` prefix (e.g. `handleClick`)
-- Try to limit components and modules up to 200 lines and split into different components to manage complexity
+**NEVER** create "helpers" or "utils". Name the module for what it does: a service, mapper or transformer.
 
-# Workflow
+## Product requirements
 
-All changes MUST follow the following workflow
+- SEO friendly titles, descriptions and meta tags
+- Works in light and dark themes
+- Can be installed and used as a PWA
+- Meets accessibility (a11y) level AA
+- Responsive, mobile first
 
-- After finishing code changes and **before every push**, run all checks in order:
-  1. `pnpm run format`
-  2. `pnpm run lint`
-  3. `pnpm run type:check`
-  4. `pnpm run build`
-  5. `pnpm run test:e2e` only when there are changes to the application
-  6. Run /caveman-review skill and address issues that you agree are worth fixing
-- Never push without running these checks — commit any formatting changes before pushing
-- Pre-commit hooks auto-run: Husky runs lint-staged (prettier + eslint)
-- Update any plan files with progress to help with issue tracking
+## Code style
 
-# Dependency Management
+- Prefer alias imports over relative ones: `@/*` for `src`, `@data/*` for `data`
+- Name TypeScript files in camelCase, such as `myService.ts`
+- Prefer a functional style: small, named functions over inline code
+- **IMPORTANT**: never duplicate logic. When a pattern repeats (nested ternaries, object mapping), extract it straight away
+- Use `switch` over long if/else chains when branching on one value
+- Use constants, not magic numbers or strings. Name them in camelCase (`contactTypes`), never SCREAMING_CASE, and end object constants with `Value` (`defaultConfigValue`)
+- **NEVER** write inline types in function parameters. Declare a named type
+- Comment only when the code is not clear, and keep it short. Do not comment out code
+- Validate env vars with a zod schema in `src/lib/config.ts`
+- Keep components and modules under about 200 lines
 
-- Ensure to find the latest version of a package before adding it
-- Avoid using deprecated packages or APIs
+## React and components
 
-# Communication
+- Always use the Next.js `<Image />`, never `<img />`
+- **MUST** add `unoptimized` to any `<Image />` with an external URL (club logos, fixture images), to avoid Vercel image charges
+- **MUST** use `loader={sanityImageLoader}` from `@/lib/sanityImageLoader` on any `<Image />` from the Sanity CDN
+- Declare prop types in the component's own file, and constants outside the component function
+- Use Tailwind CSS classes, not inline styles
+- Start event handler names with `handle`, such as `handleClick`
 
-- All writing shown to a person — chat responses, code comments, commit messages, PR descriptions — MUST follow ISO 24495-1:2023 plain language principles: use common words, keep sentences short and direct, put the main point first, avoid jargon and nominalizations (prefer "decide" over "make a decision"), organize content so the reader finds what they need on first read
-- This applies only to human-facing writing, not to internal reasoning/thinking or code logic itself
+## Testing
+
+- Prefer a unit test when the logic is a pure function. Put it beside the code as `<name>.test.ts`
+- Use Playwright when the test needs a browser, a real request or a rendered page
+
+## Workflow
+
+**MUST** run these in order after code changes and **before every push**. Commit any formatting changes first.
+
+1. `pnpm run format`
+2. `pnpm run lint`
+3. `pnpm run type:check`
+4. `pnpm run build`
+5. `pnpm run test:e2e`, only when the application changed
+6. The `/caveman-review` skill. Fix the issues you agree with
+
+Husky runs prettier and eslint on commit. If the work has a plan file, update its progress.
+
+## Dependencies
+
+- Look up the latest version of a package before adding it
+- Avoid deprecated packages and APIs
 
 <!-- BEGIN:nextjs-agent-rules -->
 
