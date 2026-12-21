@@ -44,6 +44,11 @@ const matchdayWebhookConfigSchema = z.object({
 	matchdayWebhookSecret: z.string().min(1, 'Matchday webhook secret is required')
 });
 
+// Server-only stadly API config. The key is per club, in the tenant manifest.
+const stadlyConfigSchema = z.object({
+	stadlyApiUrl: z.url('Stadly API URL must be a URL').default('https://www.stadly.com.au')
+});
+
 export type ClubConfig = {
 	wscClubName: string;
 };
@@ -54,6 +59,7 @@ export type AwsConfig = z.infer<typeof awsConfigSchema>;
 export type RecaptchaConfig = z.infer<typeof recaptchaConfigSchema>;
 export type SocialPublishConfig = z.infer<typeof socialPublishConfigSchema>;
 export type MatchdayConfig = z.infer<typeof matchdayConfigSchema>;
+export type StadlyConfig = z.infer<typeof stadlyConfigSchema>;
 export type MatchdayWebhookConfig = z.infer<typeof matchdayWebhookConfigSchema>;
 
 /**
@@ -154,5 +160,11 @@ export function getMatchdayConfig(): MatchdayConfig {
 export function getMatchdayWebhookConfig(): MatchdayWebhookConfig {
 	return matchdayWebhookConfigSchema.parse({
 		matchdayWebhookSecret: process.env.MATCHDAY_WEBHOOK_SECRET
+	});
+}
+
+export function getStadlyConfig(): StadlyConfig {
+	return stadlyConfigSchema.parse({
+		stadlyApiUrl: process.env.STADLY_API_URL || undefined
 	});
 }

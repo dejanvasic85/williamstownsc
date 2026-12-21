@@ -110,37 +110,6 @@ export async function getPageData(
 export async function getContactPageData(tenant: Tenant) {
 	const query = `*[_type == "contactPage" && _id == "contactPage"][0]{
 		heading,
-		introduction,
-		playerContent {
-			heading,
-			introduction,
-			image { ..., alt },
-			ctaText
-		},
-		coachContent {
-			heading,
-			introduction,
-			image { ..., alt },
-			ctaText
-		},
-		sponsorContent {
-			heading,
-			introduction,
-			image { ..., alt },
-			ctaText
-		},
-		programContent {
-			heading,
-			introduction,
-			image { ..., alt },
-			ctaText
-		},
-		generalContent {
-			heading,
-			introduction,
-			image { ..., alt },
-			ctaText
-		},
 		seo {
 			...,
 			ogImage { ..., alt }

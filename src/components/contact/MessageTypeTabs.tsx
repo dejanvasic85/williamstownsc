@@ -1,21 +1,19 @@
 'use client';
 
-import { ContactType } from '@/lib/contact/contactEmail';
+import type { MessageType } from '@/lib/contact/messageType';
 
-type ContactTypeTabsProps = {
-	activeType: ContactType;
-	onChange: (type: ContactType) => void;
+type MessageTypeTabsProps = {
+	activeType: MessageType;
+	onChange: (type: MessageType) => void;
 };
 
-const contactTypes: { value: ContactType; label: string }[] = [
+const contactTypes: { value: MessageType; label: string }[] = [
 	{ value: 'general', label: 'General' },
-	{ value: 'player', label: 'Player' },
-	{ value: 'coach', label: 'Coach' },
 	{ value: 'sponsor', label: 'Sponsor' },
 	{ value: 'program', label: 'Program' }
 ];
 
-export function ContactTypeTabs({ activeType, onChange }: ContactTypeTabsProps) {
+export function MessageTypeTabs({ activeType, onChange }: MessageTypeTabsProps) {
 	const handleKeyDown = (event: React.KeyboardEvent, currentIndex: number) => {
 		let newIndex = currentIndex;
 
@@ -46,15 +44,15 @@ export function ContactTypeTabs({ activeType, onChange }: ContactTypeTabsProps) 
 	return (
 		<>
 			{/* Mobile select dropdown */}
-			<div className="mb-8 md:hidden">
+			<div className="mb-4 md:hidden">
 				<label htmlFor="enquiry-type-select" className="label">
-					<span className="label-text">Select enquiry type</span>
+					<span className="label-text">Message type</span>
 				</label>
 				<select
 					id="enquiry-type-select"
 					className="select select-bordered w-full"
 					value={activeType}
-					onChange={(e) => onChange(e.target.value as ContactType)}
+					onChange={(e) => onChange(e.target.value as MessageType)}
 				>
 					{contactTypes.map((type) => (
 						<option key={type.value} value={type.value}>
@@ -65,7 +63,10 @@ export function ContactTypeTabs({ activeType, onChange }: ContactTypeTabsProps) 
 			</div>
 
 			{/* Desktop tabs */}
-			<div role="tablist" className="tabs tabs-border mb-8 hidden gap-2 md:flex">
+			<div
+				role="tablist"
+				className="tabs tabs-border border-base-300 mb-6 hidden gap-2 border-b md:flex"
+			>
 				{contactTypes.map((type, index) => (
 					<button
 						key={type.value}
@@ -73,7 +74,7 @@ export function ContactTypeTabs({ activeType, onChange }: ContactTypeTabsProps) 
 						role="tab"
 						type="button"
 						tabIndex={activeType === type.value ? 0 : -1}
-						className={`tab text-sm font-semibold transition-colors lg:text-lg ${
+						className={`tab text-sm font-semibold transition-colors lg:text-base ${
 							activeType === type.value ? 'tab-active' : ''
 						}`}
 						onClick={() => onChange(type.value)}
