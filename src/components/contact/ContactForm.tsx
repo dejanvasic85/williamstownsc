@@ -3,32 +3,18 @@
 import { useActionState, useEffect, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { ReCaptcha, executeReCaptcha } from '@/components/ReCaptcha';
-import { PortableTextContent } from '@/components/content/PortableTextContent';
-import { ContactType } from '@/lib/contact/contactEmail';
+import type { MessageType } from '@/lib/contact/messageType';
 import { useConfig } from '@/lib/hooks/useConfig';
 import { recaptchaAction } from '@/lib/recaptcha/constants';
-import type { SanityImageProject } from '@/sanity/lib/image';
-import { ContactTypeTabs } from './ContactTypeTabs';
+import { MessageTypeTabs } from './MessageTypeTabs';
 import { FormState, submitContactForm } from './actions';
 
-type TypeContent = {
-	heading: string;
-	introduction?: unknown[];
-	ctaText?: string;
-};
+const submitLabel = 'Send message';
 
 type ContactFormProps = {
-	initialType?: ContactType;
+	initialType?: MessageType;
 	initialProgramName?: string;
 	programs?: { _id: string; name: string }[];
-	sanity: SanityImageProject;
-	typeContentMap: {
-		player?: TypeContent;
-		coach?: TypeContent;
-		sponsor?: TypeContent;
-		program?: TypeContent;
-		general?: TypeContent;
-	};
 };
 
 type ContactFormData = {
@@ -36,11 +22,6 @@ type ContactFormData = {
 	email: string;
 	phone?: string;
 	message: string;
-	ageGroup?: string;
-	experience?: string;
-	position?: string;
-	qualifications?: string;
-	ageGroupsInterest?: string;
 	organization?: string;
 	sponsorshipTier?: string;
 	programId?: string;
@@ -51,12 +32,10 @@ type ContactFormData = {
 export function ContactForm({
 	initialType = 'general',
 	initialProgramName,
-	programs = [],
-	sanity,
-	typeContentMap
+	programs = []
 }: ContactFormProps) {
 	const { recaptchaSiteKey } = useConfig();
-	const [contactType, setContactType] = useState<ContactType>(initialType);
+	const [contactType, setContactType] = useState<MessageType>(initialType);
 	const [isPending, startTransition] = useTransition();
 	const [state, formAction] = useActionState<FormState | null, FormData>(submitContactForm, null);
 
@@ -92,7 +71,7 @@ export function ContactForm({
 		}
 	}, [state?.success, reset]);
 
-	const handleTypeChange = (newType: ContactType) => {
+	const handleTypeChange = (newType: MessageType) => {
 		setContactType(newType);
 	};
 
@@ -119,14 +98,11 @@ export function ContactForm({
 		});
 	});
 
-	const typeContent = typeContentMap[contactType];
-	const ctaText = typeContent?.ctaText || 'Submit Enquiry';
-
 	return (
 		<div className="flex flex-col items-center">
 			<ReCaptcha />
-			<div className="w-full space-y-8">
-				<ContactTypeTabs activeType={contactType} onChange={handleTypeChange} />
+			<div className="w-full">
+				<MessageTypeTabs activeType={contactType} onChange={handleTypeChange} />
 
 				<div
 					id={`tabpanel-${contactType}`}
@@ -134,15 +110,6 @@ export function ContactForm({
 					aria-labelledby={`tab-${contactType}`}
 					tabIndex={0}
 				>
-					{typeContent && (
-						<div className="mb-6">
-							<h2 className="mb-4 text-lg font-bold">{typeContent.heading}</h2>
-							{typeContent.introduction && (
-								<PortableTextContent blocks={typeContent.introduction} sanity={sanity} />
-							)}
-						</div>
-					)}
-
 					{/* Success Message */}
 					{state?.success ? (
 						<div className="alert alert-success">
@@ -165,10 +132,7 @@ export function ContactForm({
 							</div>
 						</div>
 					) : (
-						<form
-							onSubmit={onSubmit}
-							className="bg-base-200 space-y-4 rounded-lg p-6 shadow-xl lg:p-8"
-						>
+						<form onSubmit={onSubmit} className="bg-base-200 space-y-4 rounded-2xl p-5 lg:p-8">
 							{/* Hidden contact type field */}
 							<input type="hidden" name="contactType" value={contactType} />
 
@@ -244,104 +208,6 @@ export function ContactForm({
 									</label>
 								)}
 							</div>
-
-							{/* Player-specific fields */}
-							{contactType === 'player' && (
-								<>
-									<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-										<div className="form-control w-full">
-											<label className="label">
-												<span className="label-text">Age Group</span>
-											</label>
-											<input
-												type="text"
-												{...register('ageGroup')}
-												className="input input-bordered w-full"
-												placeholder="e.g., Under 12"
-												disabled={isPending}
-											/>
-										</div>
-
-										<div className="form-control w-full">
-											<label className="label">
-												<span className="label-text">Experience Level</span>
-											</label>
-											<select
-												{...register('experience')}
-												className="select select-bordered w-full"
-												disabled={isPending}
-											>
-												<option value="">Select...</option>
-												<option value="beginner">Beginner</option>
-												<option value="intermediate">Intermediate</option>
-												<option value="advanced">Advanced</option>
-											</select>
-										</div>
-
-										<div className="form-control w-full">
-											<label className="label">
-												<span className="label-text">Preferred Position</span>
-											</label>
-											<input
-												type="text"
-												{...register('position')}
-												className="input input-bordered w-full"
-												placeholder="e.g., Striker"
-												disabled={isPending}
-											/>
-										</div>
-									</div>
-								</>
-							)}
-
-							{/* Coach-specific fields */}
-							{contactType === 'coach' && (
-								<>
-									<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-										<div className="form-control w-full">
-											<label className="label">
-												<span className="label-text">Coaching Qualifications</span>
-											</label>
-											<input
-												type="text"
-												{...register('qualifications')}
-												className="input input-bordered w-full"
-												placeholder="e.g., FFA Level 1"
-												disabled={isPending}
-											/>
-										</div>
-
-										<div className="form-control w-full">
-											<label className="label">
-												<span className="label-text">Experience Level</span>
-											</label>
-											<select
-												{...register('experience')}
-												className="select select-bordered w-full"
-												disabled={isPending}
-											>
-												<option value="">Select...</option>
-												<option value="new">New to coaching</option>
-												<option value="some">Some experience</option>
-												<option value="experienced">Experienced coach</option>
-											</select>
-										</div>
-									</div>
-
-									<div className="form-control w-full">
-										<label className="label">
-											<span className="label-text">Age Groups of Interest</span>
-										</label>
-										<input
-											type="text"
-											{...register('ageGroupsInterest')}
-											className="input input-bordered w-full"
-											placeholder="e.g., Juniors, Seniors"
-											disabled={isPending}
-										/>
-									</div>
-								</>
-							)}
 
 							{/* Sponsor-specific fields */}
 							{contactType === 'sponsor' && (
@@ -475,14 +341,18 @@ export function ContactForm({
 
 							{/* Submit button */}
 							<div className="form-control mt-6">
-								<button type="submit" className="btn btn-primary" disabled={isPending}>
+								<button
+									type="submit"
+									className="btn btn-primary rounded-full px-6"
+									disabled={isPending}
+								>
 									{isPending ? (
 										<>
 											<span className="loading loading-spinner"></span>
 											Sending...
 										</>
 									) : (
-										ctaText
+										submitLabel
 									)}
 								</button>
 							</div>

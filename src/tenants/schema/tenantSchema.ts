@@ -30,7 +30,9 @@ const secretsSchema = z.object({
 	sanityWriteToken: secretSourceSchema,
 	revalidateSecret: secretSourceSchema,
 	// Full stadly intake URL, token included. Unset means the club sends no enquiries there.
-	enquiryIntakeUrl: secretSourceSchema.optional()
+	enquiryIntakeUrl: secretSourceSchema.optional(),
+	// Stadly API key with forms:read. Unset means the contact page shows no open forms.
+	stadlyApiKey: secretSourceSchema.optional()
 });
 
 // Optional group so a club without a Facebook page omits the whole block, never half of it.
