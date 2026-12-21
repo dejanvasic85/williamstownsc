@@ -72,36 +72,11 @@ Sanity URLs:
 
 1. Navigate to [http://localhost:3003/studio](http://localhost:3003/studio)
 
-### Updating Schemas
+## More Docs
 
-After modifying Sanity schemas in `src/sanity/schema/`, run:
-
-```bash
-pnpm run type:gen
-```
-
-This will update the TypeScript types to match your schema changes.
-
-### Deploying Sanity Studio
-
-The Sanity Studio is automatically deployed to production when changes are pushed to the `main` branch that affect:
-
-- `src/sanity/**` (schema files)
-- `sanity.config.ts`
-- `sanity.cli.ts`
-
-You can also manually trigger a deployment from the Actions tab in GitHub.
-
-#### Setup GitHub Deployment
-
-To enable automated deployments, add a Sanity deploy token as a GitHub secret:
-
-1. Generate a deploy token at [Sanity Project Settings → API → Tokens](https://sanity.io/manage/project/1ougwkz1/api/tokens)
-2. Select "Deploy studio" permission
-3. Add the token to GitHub: Settings → Secrets and variables → Actions → New repository secret
-4. Name it `SANITY_AUTH_TOKEN`
-
-The studio will be available at [https://williamstownsc.sanity.studio](https://williamstownsc.sanity.studio)
+- [Sanity content](docs/sanity-content.md): the schema and how to change it
+- [Deployment and env vars](docs/deployment.md): Vercel, CI and the standalone Studio
+- [AGENTS.md](AGENTS.md): the rules for working in this repo, and every other doc
 
 ---
 
