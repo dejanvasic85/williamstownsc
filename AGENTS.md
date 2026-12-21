@@ -10,6 +10,7 @@ The rules for the whole repo are in this file. The docs below hold the detail fo
 | [docs/deployment.md](docs/deployment.md)                         | Adding an env var, or changing CI, a deploy workflow, or a redirect.            |
 | [docs/e2e.md](docs/e2e.md)                                       | Writing, running, or fixing a Playwright test.                                  |
 | [docs/facebook-access-tokens.md](docs/facebook-access-tokens.md) | Facebook or Instagram publishing fails, or its token needs replacing.           |
+| [docs/decisions/](docs/decisions/)                               | Changing an area a decision record covers. Read the record first.               |
 
 ## Commands
 
