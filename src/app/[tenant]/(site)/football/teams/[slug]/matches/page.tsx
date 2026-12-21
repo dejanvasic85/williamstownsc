@@ -5,6 +5,7 @@ import { MatchList } from '@/components/matches/MatchList';
 import { getSiteSettings } from '@/lib/content';
 import { getTeamBySlug } from '@/lib/content/teamDetail';
 import { getFixturesForTeam } from '@/lib/matches/matchService';
+import { atClub, withClubSuffix } from '@/lib/metadata/clubText';
 import { getCurrentTenant } from '@/tenants/current';
 import type { EnrichedFixture } from '@/types/matches';
 
@@ -31,22 +32,22 @@ export async function generateMetadata({ params }: TeamMatchesPageProps): Promis
 
 	if (!team) {
 		return {
-			title: `Team Not Found | ${siteSettings?.clubName}`
+			title: withClubSuffix('Team Not Found', siteSettings?.clubName)
 		};
 	}
 
 	const fixtureData = await getFixturesForTeam(tenant, slug);
 
 	return {
-		title: `${team.name} - Matches | ${siteSettings?.clubName}`,
+		title: withClubSuffix(`${team.name} - Matches`, siteSettings?.clubName),
 		description: fixtureData
 			? `View upcoming fixtures and match schedule for ${team.name} in the ${fixtureData.competition} ${fixtureData.season} season.`
-			: `View match information for ${team.name} at ${siteSettings?.clubName}.`,
+			: `View match information for ${team.name}${atClub(siteSettings?.clubName)}.`,
 		openGraph: {
-			title: `${team.name} - Matches | ${siteSettings?.clubName}`,
+			title: withClubSuffix(`${team.name} - Matches`, siteSettings?.clubName),
 			description: fixtureData
 				? `View upcoming fixtures and match schedule for ${team.name} in the ${fixtureData.competition} ${fixtureData.season} season.`
-				: `View match information for ${team.name} at ${siteSettings?.clubName}.`
+				: `View match information for ${team.name}${atClub(siteSettings?.clubName)}.`
 		}
 	};
 }

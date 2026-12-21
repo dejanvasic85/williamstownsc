@@ -4,6 +4,7 @@ import { LeagueTable } from '@/components/teams/LeagueTable';
 import { getSiteSettings } from '@/lib/content';
 import { getTeamBySlug } from '@/lib/content/teamDetail';
 import { getTableForTeam } from '@/lib/matches/tableService';
+import { atClub, withClubSuffix } from '@/lib/metadata/clubText';
 import { getCurrentTenant } from '@/tenants/current';
 
 // The ladder comes from the live matchday API; results land during a match day.
@@ -22,19 +23,19 @@ export async function generateMetadata({ params }: TeamTablePageProps): Promise<
 	]);
 
 	if (!team) {
-		return { title: `Team Not Found | ${siteSettings?.clubName}` };
+		return { title: withClubSuffix('Team Not Found', siteSettings?.clubName) };
 	}
 
 	const tableData = await getTableForTeam(tenant, slug);
 	const description = tableData
 		? `${team.name} league standings in the ${tableData.competition} ${tableData.season} season.`
-		: `League table for ${team.name} at ${siteSettings?.clubName}.`;
+		: `League table for ${team.name}${atClub(siteSettings?.clubName)}.`;
 
 	return {
-		title: `${team.name} - League Table | ${siteSettings?.clubName}`,
+		title: withClubSuffix(`${team.name} - League Table`, siteSettings?.clubName),
 		description,
 		openGraph: {
-			title: `${team.name} - League Table | ${siteSettings?.clubName}`,
+			title: withClubSuffix(`${team.name} - League Table`, siteSettings?.clubName),
 			description
 		}
 	};

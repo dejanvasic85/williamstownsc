@@ -41,7 +41,7 @@ export async function getTeamsDirectory(tenant: Tenant): Promise<TeamBase[]> {
 }
 
 const allTeamsQuery = defineQuery(`
-	*[_type == "team"] {
+	*[_type == "team" && defined(slug.current) && defined(name) && defined(ageGroup)] {
 		"slug": slug.current
 	}
 `);
