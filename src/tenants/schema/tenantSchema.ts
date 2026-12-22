@@ -29,6 +29,8 @@ const sanityConfigSchema = z.object({
 const secretsSchema = z.object({
 	sanityWriteToken: secretSourceSchema,
 	revalidateSecret: secretSourceSchema,
+	// Read-only token that can see drafts. Unset means editors cannot preview drafts.
+	sanityViewerToken: secretSourceSchema.optional(),
 	// Full stadly intake URL, token included. Unset means the club sends no enquiries there.
 	enquiryIntakeUrl: secretSourceSchema.optional(),
 	// Stadly API key with forms:read. Unset means the contact page shows no open forms.

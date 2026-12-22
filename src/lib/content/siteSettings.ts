@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { defineQuery } from 'next-sanity';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -25,8 +25,9 @@ const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
 
 /** Read the club's site settings from that club's own Sanity project. */
 export async function getSiteSettings(tenant: Tenant) {
+	const client = await getPageClient(tenant);
 	const siteSettings = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			siteSettingsQuery,
 			{},
 			{ next: { tags: [buildTenantCacheTag(tenant, 'siteSettings')] } }

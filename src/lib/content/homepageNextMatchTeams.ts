@@ -7,7 +7,7 @@ import {
 	type HomepageNextMatchTeam,
 	toHomepageNextMatchTeam
 } from '@/lib/transformers/teamTransformer';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -28,8 +28,9 @@ const homepageNextMatchTeamsQuery = defineQuery(`
 /** Teams for the homepage next-match countdown. Capped at 2 in the query, so callers don't. */
 export async function getHomepageNextMatchTeams(tenant: Tenant): Promise<HomepageNextMatchTeam[]> {
 	try {
+		const client = await getPageClient(tenant);
 		const rows = nullToUndefined(
-			await getSanityClient(tenant).fetch(
+			await client.fetch(
 				homepageNextMatchTeamsQuery,
 				{},
 				{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }

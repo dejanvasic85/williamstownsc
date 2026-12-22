@@ -1,7 +1,9 @@
+import { draftMode } from 'next/headers';
 import { defineQuery } from 'next-sanity';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
 import { urlFor } from '@/sanity/lib/image';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import type { NewsArticle } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -52,7 +54,10 @@ const newsArticlesQuery = defineQuery(`*[${publishedArticleFilter}
 	featured
 }`);
 
-const articleBySlugQuery = defineQuery(`*[${publishedArticleFilter} && slug.current == $slug][0] {
+// Editors may preview an article that is not dated yet, is scheduled or has expired.
+const articleBySlugQuery = defineQuery(`*[_type == "newsArticle" && slug.current == $slug
+	&& ($ignoreDates || (publishedAt <= now() && (!defined(expiryDate) || expiryDate > now())))
+][0] {
 	_id,
 	title,
 	slug,
@@ -112,8 +117,9 @@ export async function getNewsArticles(
 ): Promise<TransformedNewsArticle[]> {
 	const { limit = 20, featured, imageSize = 'small' } = filters;
 
+	const client = await getPageClient(tenant);
 	const articles = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			newsArticlesQuery,
 			{ limit, featuredMode: toFeaturedMode(featured) },
 			{ next: { tags: [buildTenantCacheTag(tenant, 'newsArticle')] } }
@@ -158,10 +164,12 @@ export async function getNewsArticles(
 }
 
 export async function getArticleBySlug(tenant: Tenant, slug: string) {
+	const { isEnabled: isPreview } = await draftMode();
+	const client = await getPageClient(tenant);
 	const article = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			articleBySlugQuery,
-			{ slug },
+			{ slug, ignoreDates: isPreview },
 			{ next: { tags: [buildTenantCacheTag(tenant, 'newsArticle')] } }
 		)
 	);
@@ -174,7 +182,8 @@ export async function getArticleBySlug(tenant: Tenant, slug: string) {
 		_id: article._id,
 		title: article.title || '',
 		slug: article.slug?.current || '',
-		publishedAt: article.publishedAt || '',
+		// Only a preview can lack a date, and the page needs a valid one.
+		publishedAt: article.publishedAt || new Date().toISOString(),
 		featuredImage: {
 			url: article.featuredImage
 				? urlFor(tenant.sanity, article.featuredImage)

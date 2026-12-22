@@ -190,12 +190,12 @@ above the root layout, the getter works in any Server Component without prop dri
 Handlers or `unstable_cache`.
 
 Every content function in `lib/content` takes the club as its first argument, `tenant: Tenant`, and
-reads through `getSanityClient(tenant)`. Pages, layouts and shared Server Components resolve the
+reads through `getPageClient(tenant)` or `getSanityClient(tenant)`. Pages, layouts and shared Server Components resolve the
 club once with `getCurrentTenant()` — the `[tenant]` root parameter plus `getTenantBySlug` — and pass
 it down. Route Handlers and Server Actions resolve it from `params` or the `x-tenant` header and pass
 it in the same way.
 
-One signature, one code path. Nothing in `lib/content` reads `headers()` or `next/root-params`, so
+One signature, one code path. Nothing in `lib/content` reads the club from `headers()` or `next/root-params`, so
 the modules stay pure and unit-testable, and no function silently falls back to a default club.
 
 Image URLs follow the same rule. `urlFor(project, source)` takes the club's public Sanity project
@@ -274,13 +274,14 @@ from the registry.
 
 ## Secrets
 
-Five secrets are per club, read through `getTenantSecret(name, tenant)`, which resolves them from
+Six secrets are per club, read through `getTenantSecret(name, tenant)`, which resolves them from
 that club's manifest:
 
 | Per club                 | Used by                    | Required             |
 | ------------------------ | -------------------------- | -------------------- |
 | `sanityWriteToken`       | form submissions           | yes                  |
 | `revalidateSecret`       | that club's Sanity webhook | yes                  |
+| `sanityViewerToken`      | draft previews             | no                   |
 | `metaPageAccessToken`    | social publishing          | only with that group |
 | `metaFacebookPageId`     | social publishing          | only with that group |
 | `metaInstagramAccountId` | social publishing          | only with that group |
@@ -504,6 +505,11 @@ another club's data.
 
     Keep them in `vercel.json` while the rules stay simple, since edge redirects run before any
     function. Note that `has` conditions do not work under `vercel dev`.
+
+12. **Bind draft mode to a club before a second club goes live.** Next.js uses one draft mode cookie
+    value for the whole deployment, not one per club. With two clubs, an editor at one could copy
+    their cookie to the other club's domain and read its drafts. `getPageClient` needs to check a
+    signed cookie that names the club as well.
 
 ## Schema and data across projects
 

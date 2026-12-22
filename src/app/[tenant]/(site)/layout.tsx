@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { draftMode } from 'next/headers';
 import { PropsWithChildren } from 'react';
 import clsx from 'clsx';
 import { Banner, Footer, Navbar } from '@/components/layout';
+import { DraftPreview } from '@/components/preview/DraftPreview';
 import { SearchModal, SearchModalProvider } from '@/components/search';
 import { formatAddress } from '@/lib/address';
 import { getAnnouncements, getNavigationVisibility, getSiteSettings } from '@/lib/content';
@@ -51,6 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SiteLayout({ children }: PropsWithChildren) {
 	const tenant = await getCurrentTenant();
+	const { isEnabled: isPreview } = await draftMode();
 	const [siteSettings, announcements, visibility] = await Promise.all([
 		getSiteSettings(tenant),
 		getAnnouncements(tenant),
@@ -124,6 +127,7 @@ export default async function SiteLayout({ children }: PropsWithChildren) {
 					navLinks={footerNavLinks}
 				/>
 				<SearchModal />
+				{isPreview && <DraftPreview />}
 			</SearchModalProvider>
 		</QueryProvider>
 	);

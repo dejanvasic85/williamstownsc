@@ -1,6 +1,6 @@
 import { defineQuery } from 'next-sanity';
 import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import type { ActiveProgramsQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -41,7 +41,7 @@ export async function getActivePrograms(
 	tenant: Tenant,
 	limit?: number
 ): Promise<ProgramWithImage[]> {
-	const client = getSanityClient(tenant);
+	const client = await getPageClient(tenant);
 
 	const programs = limit
 		? await client.fetch(limitedActiveProgramsQuery, { limit }, buildFetchOptions(tenant))

@@ -1,6 +1,6 @@
 import { defineQuery } from 'next-sanity';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -9,8 +9,9 @@ const homePageQuery = defineQuery(`*[_type == "homePage" && _id == "homePage"][0
 }`);
 
 export async function getHomePageData(tenant: Tenant) {
+	const client = await getPageClient(tenant);
 	const data = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			homePageQuery,
 			{},
 			{

@@ -1,6 +1,6 @@
 import { defineQuery } from 'next-sanity';
 import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import type { PolicyDocumentsQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -82,8 +82,9 @@ const policyDocumentsQuery =
 }`);
 
 export async function getPolicyDocuments(tenant: Tenant): Promise<PolicyDocumentsByCategory[]> {
+	const client = await getPageClient(tenant);
 	const rawDocuments = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			policyDocumentsQuery,
 			{},
 			{ next: { tags: [buildTenantCacheTag(tenant, 'policyDocument')] } }

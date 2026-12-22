@@ -5,6 +5,7 @@ import { filterPresent } from '@/lib/transformers/listTransformer';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { toTeamBase } from '@/lib/transformers/teamTransformer';
 import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import type { TeamBase } from '@/types/team';
@@ -25,8 +26,9 @@ const teamsDirectoryQuery = defineQuery(`
 /** The team directory. Returns an empty list on failure so the page still renders. */
 export async function getTeamsDirectory(tenant: Tenant): Promise<TeamBase[]> {
 	try {
+		const client = await getPageClient(tenant);
 		const rows = nullToUndefined(
-			await getSanityClient(tenant).fetch(
+			await client.fetch(
 				teamsDirectoryQuery,
 				{},
 				{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
