@@ -1,7 +1,7 @@
 import { defineQuery } from 'next-sanity';
 import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
 import { type SanityImageProject, urlFor } from '@/sanity/lib/image';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import type { Sponsor, SponsorsByTierQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -103,8 +103,9 @@ const sponsorsByTierQuery =
 }`);
 
 export async function getFeaturedSponsors(tenant: Tenant): Promise<TransformedSponsor[]> {
+	const client = await getPageClient(tenant);
 	const sponsors = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			featuredSponsorsQuery,
 			{},
 			{
@@ -119,8 +120,9 @@ export async function getFeaturedSponsors(tenant: Tenant): Promise<TransformedSp
 }
 
 export async function getSponsorsGroupedByTier(tenant: Tenant): Promise<SponsorTier[]> {
+	const client = await getPageClient(tenant);
 	const sponsors = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			sponsorsByTierQuery,
 			{},
 			{

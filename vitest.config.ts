@@ -5,7 +5,9 @@ export default defineConfig({
 	test: {
 		environment: 'node',
 		include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
-		setupFiles: ['./src/testEnv.ts']
+		setupFiles: ['./src/testEnv.ts'],
+		// It imports next/headers without a file extension, which only Vite can resolve.
+		server: { deps: { inline: ['next-sanity'] } }
 	},
 	resolve: {
 		alias: {

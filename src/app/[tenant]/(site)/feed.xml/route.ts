@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
 import { getAllArticlesForFeed } from '@/lib/content/news';
-import { getSiteSettings } from '@/lib/content/siteSettings';
+import { getPublishedSiteSettings } from '@/lib/content/siteSettings';
 import logger from '@/lib/logger';
 import { buildUrl } from '@/lib/url/buildUrl';
 import { escapeXml } from '@/lib/url/escapeXml';
@@ -25,7 +25,7 @@ export async function GET(_request: Request, { params }: FeedRouteParams) {
 
 		const [articles, siteSettings] = await Promise.all([
 			getAllArticlesForFeed(tenant),
-			getSiteSettings(tenant)
+			getPublishedSiteSettings(tenant)
 		]);
 
 		const siteUrl = buildUrl(siteSettings?.canonicalUrl || 'https://www.williamstownsc.com');

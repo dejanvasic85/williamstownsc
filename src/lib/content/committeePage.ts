@@ -2,8 +2,8 @@ import { defineQuery } from 'next-sanity';
 import { filterPresent } from '@/lib/transformers/listTransformer';
 import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { toPerson } from '@/lib/transformers/teamTransformer';
-import { getSanityClient } from '@/sanity/lib/client';
 import { urlFor } from '@/sanity/lib/image';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import type { CommitteePageQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -95,8 +95,9 @@ function toCommitteeMember(member: CommitteeMemberRow): CommitteeMember | null {
 }
 
 export async function getCommitteePageData(tenant: Tenant): Promise<CommitteePageData | null> {
+	const client = await getPageClient(tenant);
 	const data = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			committeePageQuery,
 			{},
 			{

@@ -4,7 +4,7 @@ import { defineQuery } from 'next-sanity';
 import logger from '@/lib/logger';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { toTeam } from '@/lib/transformers/teamTransformer';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import type { Team } from '@/types/team';
@@ -87,8 +87,9 @@ const teamDetailQuery = defineQuery(`
 
 export async function getTeamBySlug(tenant: Tenant, slug: string): Promise<Team | null> {
 	try {
+		const client = await getPageClient(tenant);
 		const row = nullToUndefined(
-			await getSanityClient(tenant).fetch(
+			await client.fetch(
 				teamDetailQuery,
 				{ slug },
 				{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }
@@ -112,8 +113,9 @@ export const getTeamLeagueId = cache(async function getTeamLeagueId(
 	tenant: Tenant,
 	slug: string
 ): Promise<string | null> {
+	const client = await getPageClient(tenant);
 	const leagueId = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			teamLeagueIdQuery,
 			{ slug },
 			{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }

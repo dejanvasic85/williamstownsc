@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { defineQuery } from 'next-sanity';
 import { filterPresent } from '@/lib/transformers/listTransformer';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import type { AnnouncementsQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -33,7 +33,8 @@ function toAnnouncement(row: AnnouncementsQueryResult[number]): AnnouncementData
 export async function getAnnouncements(tenant: Tenant): Promise<AnnouncementData[]> {
 	const today = format(new Date(), 'yyyy-MM-dd');
 
-	const rows = await getSanityClient(tenant).fetch(
+	const client = await getPageClient(tenant);
+	const rows = await client.fetch(
 		announcementsQuery,
 		{ today },
 		{ next: { tags: [buildTenantCacheTag(tenant, 'announcement')] } }

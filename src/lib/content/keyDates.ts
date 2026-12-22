@@ -2,8 +2,8 @@ import { format } from 'date-fns';
 import { defineQuery } from 'next-sanity';
 import { filterPresent } from '@/lib/transformers/listTransformer';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
 import { urlFor } from '@/sanity/lib/image';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -82,8 +82,9 @@ const keyDatesPageQuery = defineQuery(`*[_type == "keyDatesPage" && _id == "keyD
 export async function getNextKeyDate(tenant: Tenant): Promise<KeyDateItem | null> {
 	const today = format(new Date(), 'yyyy-MM-dd');
 
+	const client = await getPageClient(tenant);
 	const data = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			nextKeyDateQuery,
 			{ today },
 			{
@@ -98,8 +99,9 @@ export async function getNextKeyDate(tenant: Tenant): Promise<KeyDateItem | null
 }
 
 export async function getKeyDatesPageData(tenant: Tenant): Promise<KeyDatesPageData | null> {
+	const client = await getPageClient(tenant);
 	const data = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			keyDatesPageQuery,
 			{},
 			{
