@@ -4,6 +4,7 @@ The rules for the whole repo are in this file. The docs below hold the detail fo
 
 | Doc                                                              | Read it when                                                                    |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [docs/local-development.md](docs/local-development.md)           | Working in a git worktree, or running two dev servers at once.                  |
 | [docs/sanity-content.md](docs/sanity-content.md)                 | Changing a Sanity schema, a query, or how content reaches a page.               |
 | [docs/cache-invalidation.md](docs/cache-invalidation.md)         | Changing a cache tag or a revalidation webhook, or content looks out of date.   |
 | [docs/multi-tenancy.md](docs/multi-tenancy.md)                   | Touching `src/tenants`, `src/proxy.ts`, club secrets, or anything set per club. |
@@ -16,10 +17,11 @@ The rules for the whole repo are in this file. The docs below hold the detail fo
 
 See `package.json` for the full list. The Node version is pinned in `.nvmrc`.
 
-- `pnpm run dev`: dev server on port **3003**, not 3000. Sanity Studio is at `/studio`
+- `pnpm run dev`: dev server on port **3003**, not 3000. Set `PORT` to change it. Sanity Studio is at `/studio`
 - `pnpm run test`: Vitest unit tests
 - `pnpm run test:e2e[:ui|:debug|:report]`: Playwright tests
 - `pnpm run type:gen`: regenerate the Sanity types
+- `pnpm wt <branch>` and `pnpm wt:remove <branch>`: create and remove a git worktree
 - `pnpm run dead-code`: find unused files, exports and dependencies (Fallow)
 
 ## Writing

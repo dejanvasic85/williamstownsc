@@ -12,7 +12,7 @@ Playwright tests live in `tests/` and run in desktop Chrome.
 
 Use the `williamstown.` address, not plain `localhost`. The host decides which club loads, and plain `localhost` matches none.
 
-To test another address, set `PLAYWRIGHT_TEST_BASE_URL`.
+To test another address, set `PLAYWRIGHT_TEST_BASE_URL`. To use another port on your machine, set `PORT`, see [local development](local-development.md#ports).
 
 ## Writing a test
 

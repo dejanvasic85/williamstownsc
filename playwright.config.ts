@@ -1,9 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const port = process.env.PORT || '3003';
 const vercelURL = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined;
 
 const baseURL =
-	process.env.PLAYWRIGHT_TEST_BASE_URL || vercelURL || 'http://williamstown.localhost:3003';
+	process.env.PLAYWRIGHT_TEST_BASE_URL || vercelURL || `http://williamstown.localhost:${port}`;
 
 export default defineConfig({
 	testDir: './tests',
@@ -31,7 +32,7 @@ export default defineConfig({
 				// VERCEL_ENV=preview keeps the non-production tenant rules on, so *.localhost
 				// hosts resolve even when .env.local carries production values from `vercel env pull`.
 				command: 'VERCEL_ENV=preview npm run dev',
-				url: 'http://localhost:3003/api/health',
+				url: `http://localhost:${port}/api/health`,
 				reuseExistingServer: true,
 				timeout: 120 * 1000
 			}

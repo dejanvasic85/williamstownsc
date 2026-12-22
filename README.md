@@ -75,6 +75,7 @@ Sanity URLs:
 
 ## More Docs
 
+- [Local development](docs/local-development.md): git worktrees and dev ports
 - [Sanity content](docs/sanity-content.md): the schema and how to change it
 - [Deployment and env vars](docs/deployment.md): Vercel, CI and the standalone Studio
 - [AGENTS.md](AGENTS.md): the rules for working in this repo, and every other doc
