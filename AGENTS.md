@@ -22,6 +22,7 @@ See `package.json` for the full list. The Node version is pinned in `.nvmrc`.
 - `pnpm run test:e2e[:ui|:debug|:report]`: Playwright tests
 - `pnpm run type:gen`: regenerate the Sanity types
 - `pnpm wt <branch>` and `pnpm wt:remove <branch>`: create and remove a git worktree
+- `pnpm wt:clean`: remove every worktree whose PR has merged
 - `pnpm run dead-code`: find unused files, exports and dependencies (Fallow)
 
 ## Writing
@@ -82,6 +83,8 @@ These rules cover everything a person reads: chat, code comments, commits, issue
 - Use Playwright when the test needs a browser, a real request or a rendered page
 
 ## Workflow
+
+Start a task with the [`/task-start`](.agents/skills/task-start/SKILL.md) skill. Once its PR merges, clean up with [`/task-finish`](.agents/skills/task-finish/SKILL.md).
 
 **MUST** run these in order after code changes and **before every push**. Commit any formatting changes first.
 

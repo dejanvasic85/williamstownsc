@@ -15,14 +15,19 @@ describe('parseWorktrees', () => {
 	it('reads the path and branch of each worktree', () => {
 		const porcelain = [
 			'worktree /code/site\nHEAD abc\nbranch refs/heads/main',
-			'worktree /code/site-feat-a\nHEAD def\nbranch refs/heads/feat/a\nlocked',
+			'worktree /code/site-feat-a\nHEAD def\nbranch refs/heads/feat/a\nlocked claude agent (pid 1)',
 			'worktree /code/site-detached\nHEAD 123\ndetached'
 		].join('\n\n');
 
 		expect(parseWorktrees(porcelain)).toEqual([
-			{ path: '/code/site', branch: 'main' },
-			{ path: '/code/site-feat-a', branch: 'feat/a' },
-			{ path: '/code/site-detached', branch: undefined }
+			{ path: '/code/site', head: 'abc', branch: 'main' },
+			{
+				path: '/code/site-feat-a',
+				head: 'def',
+				branch: 'feat/a',
+				lockReason: 'claude agent (pid 1)'
+			},
+			{ path: '/code/site-detached', head: '123' }
 		]);
 	});
 });
