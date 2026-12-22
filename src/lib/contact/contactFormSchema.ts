@@ -52,4 +52,3 @@ export const contactFormSchema = z.discriminatedUnion('contactType', [
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
 export type PlayerFormData = z.infer<typeof playerFormSchema>;
-export type CoachFormData = z.infer<typeof coachFormSchema>;

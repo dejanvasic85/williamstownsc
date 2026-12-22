@@ -1,7 +1,5 @@
 import { StructureBuilder } from 'sanity/structure';
 
-const sanityApiVersion = '2024-01-01';
-
 export const structure = (S: StructureBuilder) =>
 	S.list()
 		.title('Content')
@@ -12,85 +10,6 @@ export const structure = (S: StructureBuilder) =>
 			S.listItem()
 				.title('Navigation Settings')
 				.child(S.document().schemaType('navigationSettings').documentId('navigationSettings')),
-			S.divider(),
-
-			// Form Submissions section
-			S.listItem()
-				.title('Form Submissions')
-				.child(
-					S.list()
-						.title('Form Submissions')
-						.items([
-							S.listItem()
-								.title('All Submissions')
-								.child(
-									S.documentTypeList('formSubmission')
-										.title('All Submissions')
-										.defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
-								),
-							S.listItem()
-								.title('New Submissions')
-								.child(
-									S.documentTypeList('formSubmission')
-										.title('New Submissions')
-										.apiVersion(sanityApiVersion)
-										.filter('status == $status')
-										.params({ status: 'new' })
-										.defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
-								),
-							S.divider(),
-							S.listItem()
-								.title('Player Enquiries')
-								.child(
-									S.documentTypeList('formSubmission')
-										.title('Player Enquiries')
-										.apiVersion(sanityApiVersion)
-										.filter('contactType == $contactType')
-										.params({ contactType: 'player' })
-										.defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
-								),
-							S.listItem()
-								.title('Coach Enquiries')
-								.child(
-									S.documentTypeList('formSubmission')
-										.title('Coach Enquiries')
-										.apiVersion(sanityApiVersion)
-										.filter('contactType == $contactType')
-										.params({ contactType: 'coach' })
-										.defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
-								),
-							S.listItem()
-								.title('Sponsorship Enquiries')
-								.child(
-									S.documentTypeList('formSubmission')
-										.title('Sponsorship Enquiries')
-										.apiVersion(sanityApiVersion)
-										.filter('contactType == $contactType')
-										.params({ contactType: 'sponsor' })
-										.defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
-								),
-							S.listItem()
-								.title('Program Enquiries')
-								.child(
-									S.documentTypeList('formSubmission')
-										.title('Program Enquiries')
-										.apiVersion(sanityApiVersion)
-										.filter('contactType == $contactType')
-										.params({ contactType: 'program' })
-										.defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
-								),
-							S.listItem()
-								.title('General Enquiries')
-								.child(
-									S.documentTypeList('formSubmission')
-										.title('General Enquiries')
-										.apiVersion(sanityApiVersion)
-										.filter('contactType == $contactType')
-										.params({ contactType: 'general' })
-										.defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
-								)
-						])
-				),
 			S.divider(),
 
 			// Pages section
@@ -156,7 +75,6 @@ export const structure = (S: StructureBuilder) =>
 					![
 						'siteSettings',
 						'navigationSettings',
-						'formSubmission',
 						'aboutPage',
 						'accessibilityPage',
 						'committeePage',

@@ -2,8 +2,11 @@
 
 import { headers } from 'next/headers';
 import * as Sentry from '@sentry/nextjs';
-import { type ContactFormError, submitEnquiry } from '@/lib/contact/contactFormService';
-import type { SubmissionMetadata } from '@/lib/content/formSubmission';
+import {
+	type ContactFormError,
+	type SubmissionMetadata,
+	submitEnquiry
+} from '@/lib/contact/contactFormService';
 import logger from '@/lib/logger';
 import { getTenantFromHeaders } from '@/tenants/request';
 
@@ -24,7 +27,8 @@ const failureMessages: Record<ContactFormError, string> = {
 	'email-settings-missing': 'Email configuration not found. Please contact the administrator.',
 	'recipient-missing': 'Recipient email not configured. Please contact the administrator.',
 	'sender-missing': 'Sender email not configured. Please contact the administrator.',
-	'email-failed': unexpectedErrorMessage
+	'email-failed': unexpectedErrorMessage,
+	'queue-failed': 'We could not send your message. Please try again.'
 };
 
 async function getSubmissionMetadata(): Promise<SubmissionMetadata> {

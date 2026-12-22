@@ -1,10 +1,8 @@
-import * as Sentry from '@sentry/nextjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fail } from '@/lib/result';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-import type { PlayerFormData } from './contactFormSchema';
-import { sendEnquiryToStadly } from './stadlyEnquiry';
-
-vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
+import type { ContactFormData, PlayerFormData } from './contactFormSchema';
+import { deliverEnquiryToStadly, toStadlyEnquiry } from './stadlyEnquiry';
 
 const envKey = 'WILLIAMSTOWN_STADLY_ENQUIRY_URL';
 const endpointValue = 'https://www.stadly.com.au/api/public/enquiries/wf_test';
@@ -34,7 +32,38 @@ const playerValue: PlayerFormData = {
 	position: 'midfield'
 };
 
+const contactValue = {
+	name: 'Sam Okafor',
+	email: 'sam@example.com',
+	message: 'Keen to help the club.'
+};
+
+const enquiriesByType: [ContactFormData, Record<string, string>][] = [
+	[playerValue, { ageGroup: 'Under 13', position: 'midfield' }],
+	[
+		{ ...contactValue, contactType: 'coach', qualifications: 'Level 2', experience: '5 years' },
+		{ qualifications: 'Level 2', experience: '5 years' }
+	],
+	[
+		{ ...contactValue, contactType: 'sponsor', organization: 'Acme', sponsorshipTier: 'Gold' },
+		{ organization: 'Acme', sponsorshipTier: 'Gold' }
+	],
+	[
+		{ ...contactValue, contactType: 'program', programId: 'p1', programName: 'Holiday clinic' },
+		{ programId: 'p1', programName: 'Holiday clinic' }
+	],
+	[{ ...contactValue, contactType: 'general', subject: 'Kit' }, { subject: 'Kit' }]
+];
+
 const fetchMock = vi.fn();
+
+function deliver(data: ContactFormData = playerValue) {
+	return deliverEnquiryToStadly({
+		enquiry: toStadlyEnquiry(data),
+		idempotencyKey: 'key-1',
+		tenant: tenantValue
+	});
+}
 
 beforeEach(() => {
 	vi.stubGlobal('fetch', fetchMock);
@@ -47,14 +76,15 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe('sendEnquiryToStadly', () => {
-	it('posts the enquiry with its kind, contact details and extra fields', async () => {
-		await sendEnquiryToStadly(playerValue, tenantValue);
+describe('deliverEnquiryToStadly', () => {
+	it('posts the enquiry with its contact details and idempotency key', async () => {
+		await expect(deliver()).resolves.toMatchObject({ ok: true });
 
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		const [url, init] = fetchMock.mock.calls[0];
 		expect(url).toBe(endpointValue);
 		expect(init.method).toBe('POST');
+		expect(init.headers['idempotency-key']).toBe('key-1');
 		expect(JSON.parse(init.body)).toEqual({
 			kind: 'player',
 			contactName: 'Sam Okafor',
@@ -66,25 +96,39 @@ describe('sendEnquiryToStadly', () => {
 		});
 	});
 
-	it('sends nothing when the club has no intake endpoint', async () => {
+	it.each(enquiriesByType)('sends the extra fields for enquiry %#', async (data, details) => {
+		await deliver(data);
+
+		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+			kind: data.contactType,
+			details
+		});
+	});
+
+	it('fails with intake-not-set when the club has no intake endpoint', async () => {
 		delete process.env.WILLIAMSTOWN_STADLY_ENQUIRY_URL;
 
-		await sendEnquiryToStadly(playerValue, tenantValue);
-
+		await expect(deliver()).resolves.toEqual(fail('intake-not-set'));
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	it('reports a network failure without throwing', async () => {
-		const error = new Error('network down');
-		fetchMock.mockRejectedValue(error);
+	it('fails with unavailable on a network failure', async () => {
+		fetchMock.mockRejectedValue(new Error('network down'));
 
-		await expect(sendEnquiryToStadly(playerValue, tenantValue)).resolves.toBeUndefined();
-		expect(Sentry.captureException).toHaveBeenCalledWith(error);
+		await expect(deliver()).resolves.toEqual(fail('unavailable'));
 	});
 
-	it('swallows a rejected response', async () => {
-		fetchMock.mockResolvedValue({ ok: false, status: 422 });
+	it.each([
+		[400, 'rejected'],
+		[404, 'rejected'],
+		[422, 'rejected'],
+		[408, 'unavailable'],
+		[429, 'unavailable'],
+		[500, 'unavailable'],
+		[503, 'unavailable']
+	] as const)('maps status %i to %s', async (status, error) => {
+		fetchMock.mockResolvedValue({ ok: false, status });
 
-		await expect(sendEnquiryToStadly(playerValue, tenantValue)).resolves.toBeUndefined();
+		await expect(deliver()).resolves.toEqual(fail(error));
 	});
 });

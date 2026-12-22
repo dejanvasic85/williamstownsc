@@ -28,14 +28,20 @@ const unrewrittenPathPrefixesValue = ['/api', '/studio', '/_next', '/img', '/ten
 // Rewriting to a path no route matches renders global-not-found.tsx with a 404 status.
 const unmatchedRoutePath = '/__unmatched_route__';
 
-// The health endpoint is system-wide, so any host may probe it without a club.
-const healthPath = '/api/health';
+// These serve every club, so they work on any host. Anyone may probe the health endpoint. Only
+// Vercel Queues can call the queue consumers, on a host we do not choose, and each message names
+// its own club.
+const clubNeutralPathPrefixesValue = ['/api/health', '/api/queues'];
 
 // The registry is module data, so the slug list is known at load time.
 const tenantSlugsValue = getAllTenants().map((tenant) => tenant.slug);
 
-function isHealthPath(pathname: string): boolean {
-	return pathname === healthPath || pathname.startsWith(`${healthPath}/`);
+function hasPathPrefix(pathname: string, prefixes: readonly string[]): boolean {
+	return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+export function isClubNeutralPath(pathname: string): boolean {
+	return hasPathPrefix(pathname, clubNeutralPathPrefixesValue);
 }
 
 export function isTenantPrefixedPath(pathname: string, slugs: readonly string[]): boolean {
@@ -43,9 +49,7 @@ export function isTenantPrefixedPath(pathname: string, slugs: readonly string[])
 }
 
 function isUnrewrittenPath(pathname: string): boolean {
-	return unrewrittenPathPrefixesValue.some(
-		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-	);
+	return hasPathPrefix(pathname, unrewrittenPathPrefixesValue);
 }
 
 export function withRewritePath(url: URL, pathname: string): URL {
@@ -91,7 +95,7 @@ export function proxy(request: NextRequest) {
 		});
 	}
 
-	if (isHealthPath(request.nextUrl.pathname)) {
+	if (isClubNeutralPath(request.nextUrl.pathname)) {
 		return NextResponse.next({ request: { headers: requestHeaders } });
 	}
 

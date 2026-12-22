@@ -172,17 +172,18 @@ socials, SEO defaults, canonical URL, Matchday club id. Do not duplicate any of 
 
 ## Reading the tenant
 
-Server code gets the tenant five ways, depending on where it runs. They are not interchangeable.
+Server code gets the tenant six ways, depending on where it runs. They are not interchangeable.
 
-| Where                                                      | How                                       |
-| ---------------------------------------------------------- | ----------------------------------------- |
-| Server Components, layouts, server utilities               | `await tenant()` from `next/root-params`  |
-| Route Handlers under `[tenant]`: sitemap, robots, manifest | the `params` prop                         |
-| `global-not-found.tsx`                                     | nothing, it is club-neutral               |
-| `/api/revalidate`                                          | the validated `Host`, bound to the secret |
-| `/api/webhooks/league-updates`                             | the payload, after the signature verifies |
-| Every other Route Handler, and Server Actions              | the `x-tenant` request header             |
-| Client Components                                          | props, from a Server Component            |
+| Where                                                      | How                                          |
+| ---------------------------------------------------------- | -------------------------------------------- |
+| Server Components, layouts, server utilities               | `await tenant()` from `next/root-params`     |
+| Route Handlers under `[tenant]`: sitemap, robots, manifest | the `params` prop                            |
+| `global-not-found.tsx`                                     | nothing, it is club-neutral                  |
+| `/api/revalidate`                                          | the validated `Host`, bound to the secret    |
+| `/api/webhooks/league-updates`                             | the payload, after the signature verifies    |
+| `/api/queues/*`                                            | the queued message, which our own code wrote |
+| Every other Route Handler, and Server Actions              | the `x-tenant` request header                |
+| Client Components                                          | props, from a Server Component               |
 
 `next/root-params` arrived in Next.js 16.3.0 and this project runs 16.3.4. Because `[tenant]` sits
 above the root layout, the getter works in any Server Component without prop drilling and without
@@ -279,7 +280,7 @@ that club's manifest:
 
 | Per club                 | Used by                    | Required             |
 | ------------------------ | -------------------------- | -------------------- |
-| `sanityWriteToken`       | form submissions           | yes                  |
+| `sanityWriteToken`       | nothing at the moment      | yes                  |
 | `revalidateSecret`       | that club's Sanity webhook | yes                  |
 | `sanityViewerToken`      | draft previews             | no                   |
 | `metaPageAccessToken`    | social publishing          | only with that group |
@@ -469,7 +470,9 @@ another club's data.
    `notFound()`. Do not use `dynamicParams = false` on `[tenant]`: Next applies it to every child
    route, so news articles and teams published after the build would also 404.
 4. **No handler falls back to a default club**, and none reads the tenant from a query parameter or
-   request body. A handler with a missing or unknown `x-tenant` returns 400.
+   request body. A handler with a missing or unknown `x-tenant` returns 400. The queue consumers in
+   `/api/queues` read the club from the message. That is safe because only Vercel Queues can call
+   them, and the server action that queued the message took the club from `x-tenant`.
 5. **Webhook handlers never let an unauthenticated caller name the club.** The two handlers do this
    differently, because their senders differ:
    - `/api/revalidate` takes the club from the validated `Host` and checks the request secret
