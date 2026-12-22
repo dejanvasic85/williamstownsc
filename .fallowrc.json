@@ -11,7 +11,13 @@
 		// src/lib/logger.ts names it as a pino transport, not by import.
 		"pino-pretty"
 	],
+	// These only warn by default, and a warning does not fail CI.
 	"rules": {
+		"unused-dev-dependencies": "error",
+		"unused-optional-dependencies": "error",
+		"unused-component-props": "error",
+		"unused-server-actions": "error",
+		"stale-suppressions": "error",
 		"require-suppression-reason": "error"
 	}
 }
