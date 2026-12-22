@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs/config';
+import { getSecurityHeadersConfig } from './src/lib/config';
+import { remoteImageHostsValue } from './src/lib/securityHeaders/remoteImageHosts';
+import { buildSecurityHeaderRules } from './src/lib/securityHeaders/securityHeaders';
 
 const nextConfig: NextConfig = {
 	devIndicators: false,
@@ -11,37 +14,18 @@ const nextConfig: NextConfig = {
 		// the build-time cache so builds always start clean.
 		turbopackFileSystemCacheForBuild: false
 	},
+	headers: async () => buildSecurityHeaderRules(getSecurityHeadersConfig()),
 	serverExternalPackages: ['pino', 'pino-pretty'],
 	images: {
 		deviceSizes: [640, 828, 1200],
 		imageSizes: [48, 128, 256],
 		qualities: [75, 90],
-		remotePatterns: [
-			{
-				protocol: 'https',
-				hostname: 'cdn.sanity.io',
-				port: '',
-				pathname: '/**'
-			},
-			{
-				protocol: 'https',
-				hostname: 'lh3.googleusercontent.com',
-				port: '',
-				pathname: '/**'
-			},
-			{
-				protocol: 'https',
-				hostname: 'ocean.dribl.com',
-				port: '',
-				pathname: '/**'
-			},
-			{
-				protocol: 'https',
-				hostname: 'pub-29ba771901154feeacd101efae2bc817.r2.dev',
-				port: '',
-				pathname: '/**'
-			}
-		]
+		remotePatterns: remoteImageHostsValue.map((hostname) => ({
+			protocol: 'https',
+			hostname,
+			port: '',
+			pathname: '/**'
+		}))
 	}
 };
 
