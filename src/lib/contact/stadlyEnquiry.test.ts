@@ -1,7 +1,10 @@
+import * as Sentry from '@sentry/nextjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import type { PlayerFormData } from './contactFormSchema';
 import { sendEnquiryToStadly } from './stadlyEnquiry';
+
+vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
 
 const envKey = 'WILLIAMSTOWN_STADLY_ENQUIRY_URL';
 const endpointValue = 'https://www.stadly.com.au/api/public/enquiries/wf_test';
@@ -72,10 +75,12 @@ describe('sendEnquiryToStadly', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	it('swallows a network failure', async () => {
-		fetchMock.mockRejectedValue(new Error('network down'));
+	it('reports a network failure without throwing', async () => {
+		const error = new Error('network down');
+		fetchMock.mockRejectedValue(error);
 
 		await expect(sendEnquiryToStadly(playerValue, tenantValue)).resolves.toBeUndefined();
+		expect(Sentry.captureException).toHaveBeenCalledWith(error);
 	});
 
 	it('swallows a rejected response', async () => {

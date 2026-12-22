@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import 'server-only';
 import logger from '@/lib/logger';
 import { type StadlyForm, stadlyFormsResponseSchema } from '@/lib/stadly/stadlyFormSchema';
@@ -46,6 +47,7 @@ export async function getOpenStadlyForms(tenant: Tenant): Promise<StadlyForm[]> 
 	try {
 		return await requestForms(apiKey, tenant);
 	} catch (error) {
+		Sentry.captureException(error);
 		log.error({ err: error, tenant: tenant.slug }, 'failed to load the stadly forms');
 		return [];
 	}

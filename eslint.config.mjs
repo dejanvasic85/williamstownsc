@@ -76,12 +76,18 @@ const contentLayerConfigValue = {
 	}
 };
 
+const loggingConfigValue = {
+	files: ['src/**/*.{js,mjs,cjs,jsx,ts,tsx}'],
+	rules: { 'no-console': 'error' }
+};
+
 const eslintConfig = defineConfig([
 	...nextVitals,
 	...nextTs,
 	prettier,
 	dependencyCheckConfigValue,
 	contentLayerConfigValue,
+	loggingConfigValue,
 	// Override default ignores of eslint-config-next.
 	globalIgnores([
 		// Default ignores of eslint-config-next:
