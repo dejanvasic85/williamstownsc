@@ -11,33 +11,33 @@ const commonFieldsSchema = z.object({
 	recaptchaToken: z.string().optional()
 });
 
-export const playerFormSchema = commonFieldsSchema.extend({
+const playerFormSchema = commonFieldsSchema.extend({
 	contactType: z.literal('player'),
 	ageGroup: z.string().optional(),
 	experience: z.string().optional(),
 	position: z.string().optional()
 });
 
-export const coachFormSchema = commonFieldsSchema.extend({
+const coachFormSchema = commonFieldsSchema.extend({
 	contactType: z.literal('coach'),
 	qualifications: z.string().optional(),
 	experience: z.string().optional(),
 	ageGroupsInterest: z.string().optional()
 });
 
-export const sponsorFormSchema = commonFieldsSchema.extend({
+const sponsorFormSchema = commonFieldsSchema.extend({
 	contactType: z.literal('sponsor'),
 	organization: z.string().optional(),
 	sponsorshipTier: z.string().optional()
 });
 
-export const programFormSchema = commonFieldsSchema.extend({
+const programFormSchema = commonFieldsSchema.extend({
 	contactType: z.literal('program'),
 	programId: z.string().optional(),
 	programName: z.string().optional()
 });
 
-export const generalFormSchema = commonFieldsSchema.extend({
+const generalFormSchema = commonFieldsSchema.extend({
 	contactType: z.literal('general'),
 	subject: z.string().optional()
 });
@@ -53,6 +53,3 @@ export const contactFormSchema = z.discriminatedUnion('contactType', [
 export type ContactFormData = z.infer<typeof contactFormSchema>;
 export type PlayerFormData = z.infer<typeof playerFormSchema>;
 export type CoachFormData = z.infer<typeof coachFormSchema>;
-export type SponsorFormData = z.infer<typeof sponsorFormSchema>;
-export type ProgramFormData = z.infer<typeof programFormSchema>;
-export type GeneralFormData = z.infer<typeof generalFormSchema>;

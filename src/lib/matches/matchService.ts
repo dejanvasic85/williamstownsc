@@ -63,22 +63,6 @@ export async function getFixturesForTeam(
 	}
 }
 
-export async function hasFixtures(tenant: Tenant, slug: string): Promise<boolean> {
-	const leagueId = await getTeamLeagueId(tenant, slug);
-	if (!leagueId) {
-		return false;
-	}
-
-	try {
-		const fixtures = await getMatchdayFixturesForLeague(leagueId);
-		return fixtures.length > 0;
-	} catch (error) {
-		Sentry.captureException(error);
-		log.error({ err: error, leagueId }, 'failed to load matchday fixtures');
-		return false;
-	}
-}
-
 export async function getTeamMatches(
 	tenant: Tenant,
 	teamSlug: string
@@ -121,20 +105,5 @@ export async function getNextMatch(
 	const context = await loadMatchdayContext(tenant, leagueId);
 	return context?.matchdayClubId
 		? resolveMatchdayNextMatch(context.fixtures, context.matchdayClubId)
-		: null;
-}
-
-export async function getPreviousMatch(
-	tenant: Tenant,
-	teamSlug: string
-): Promise<EnrichedFixture | null> {
-	const leagueId = await getTeamLeagueId(tenant, teamSlug);
-	if (!leagueId) {
-		return null;
-	}
-
-	const context = await loadMatchdayContext(tenant, leagueId);
-	return context?.matchdayClubId
-		? resolveMatchdayPreviousMatch(context.fixtures, context.matchdayClubId)
 		: null;
 }

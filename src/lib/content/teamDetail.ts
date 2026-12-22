@@ -11,7 +11,7 @@ import type { Team } from '@/types/team';
 
 const log = logger.child({ module: 'team-detail' });
 
-export const teamDetailQuery = defineQuery(`
+const teamDetailQuery = defineQuery(`
   *[_type == "team" && slug.current == $slug][0] {
     _id,
     name,

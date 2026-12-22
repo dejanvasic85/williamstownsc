@@ -11,7 +11,7 @@ import type { TeamBase } from '@/types/team';
 
 const log = logger.child({ module: 'teams-content' });
 
-export const teamsDirectoryQuery = defineQuery(`
+const teamsDirectoryQuery = defineQuery(`
   *[_type == "team"] | order(ageGroup asc, order asc) {
     _id,
     name,

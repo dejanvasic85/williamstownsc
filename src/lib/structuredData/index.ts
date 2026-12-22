@@ -1,2 +1,2 @@
 export { generateOrganizationSchema } from './organization';
-export { generateLocationSchema, generateLocationsSchema } from './locations';
+export { generateLocationsSchema } from './locations';
