@@ -24,12 +24,31 @@ How they link:
 
 ## How content reaches a page
 
-1. A function in `src/lib/content` takes the club (`tenant`) and runs a `defineQuery` query with `getSanityClient(tenant)`. Typegen creates the result type from the query.
+1. A function in `src/lib/content` takes the club (`tenant`) and runs a `defineQuery` query with `getPageClient(tenant)`. Typegen creates the result type from the query.
 2. The fetch carries a cache tag from `buildTenantCacheTag`, so a publish can clear it.
 3. `nullToUndefined` turns Sanity's `null` values into optional fields.
 4. A transformer maps the result to an app type and leaves out records missing a field the page needs.
 
 `src/lib/content/teams.ts` is a good example to copy.
+
+## Draft previews
+
+Editors can see a draft on the site before they publish it. In the Studio at `/studio`, open **Preview**, or use the page link at the top of a document.
+
+1. The Studio calls `/api/draft-mode/enable` with a secret it just made. The route checks that secret against the club's Sanity project, then sets the Next.js draft mode cookie.
+2. `getPageClient(tenant)` sees draft mode and reads drafts, with no caching. Everyone else still gets the cached, published page.
+3. The page refreshes after each edit. In its own tab it also shows an "Exit preview" button.
+
+**Choosing a client:** use `getPageClient` for content on a page. Use `getSanityClient` for feeds, the sitemap, search, emails and social posts, which must never use a draft. Site settings have a reader for each: `getSiteSettings` and `getPublishedSiteSettings`.
+
+**Setting it up for a club:**
+
+- Create a Sanity API token with the **Viewer** permission and save it as the club's `sanityViewerToken`, such as `WILLIAMSTOWN_SANITY_VIEWER_TOKEN`. Without it, previews are off and the route returns 503.
+- In the Sanity project's API settings, add the site's address as a CORS origin with credentials allowed. The Studio at `/studio` cannot sign in without it.
+
+**Adding a document type:** add where it shows on the site to `src/sanity/presentation.ts`.
+
+The standalone Studio at `williamstownsc.sanity.studio` has no Preview tool. The site only lets its own pages show it in a frame (`X-Frame-Options: SAMEORIGIN`).
 
 ## Changing the schema
 

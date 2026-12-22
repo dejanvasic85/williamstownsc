@@ -1,6 +1,6 @@
 import { defineQuery } from 'next-sanity';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -29,8 +29,9 @@ const navigationSettingsQuery = defineQuery(`*[_type == "navigationSettings"][0]
 }`);
 
 export async function getNavigationVisibility(tenant: Tenant): Promise<NavigationVisibility> {
+	const client = await getPageClient(tenant);
 	const settings = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			navigationSettingsQuery,
 			{},
 			{ next: { tags: [buildTenantCacheTag(tenant, 'navigationSettings')] } }

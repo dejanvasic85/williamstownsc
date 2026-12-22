@@ -3,8 +3,8 @@ import type { SanityImageSource } from '@sanity/image-url';
 import { defineQuery } from 'next-sanity';
 import { buildMetadata } from '@/lib/metadata/buildMetadata';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
 import { type SanityImageProject, urlFor } from '@/sanity/lib/image';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { type SiteSettingsData, getSiteSettings } from './siteSettings';
@@ -98,8 +98,9 @@ export async function getPageData(
 	tenant: Tenant,
 	pageName: PageName
 ): Promise<EditablePageData | null> {
+	const client = await getPageClient(tenant);
 	const data = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			editablePageQuery,
 			{ pageName, pageId: pageName },
 			{
@@ -137,8 +138,9 @@ export async function getPageData(
 }
 
 export async function getContactPageData(tenant: Tenant) {
+	const client = await getPageClient(tenant);
 	const data = nullToUndefined(
-		await getSanityClient(tenant).fetch(
+		await client.fetch(
 			contactPageQuery,
 			{},
 			{
@@ -232,10 +234,9 @@ function buildPageMetadata(
 }
 
 export async function getPageMetadata(tenant: Tenant, pageName: PageName): Promise<Metadata> {
+	const client = await getPageClient(tenant);
 	const [pageData, siteSettings] = await Promise.all([
-		getSanityClient(tenant)
-			.fetch(pageSeoQuery, { pageName, pageId: pageName })
-			.then(nullToUndefined),
+		client.fetch(pageSeoQuery, { pageName, pageId: pageName }).then(nullToUndefined),
 		getSiteSettings(tenant)
 	]);
 
@@ -250,8 +251,9 @@ export async function getEditablePageMetadata(
 	tenant: Tenant,
 	pageName: PageName
 ): Promise<Metadata> {
+	const client = await getPageClient(tenant);
 	const [pageData, siteSettings] = await Promise.all([
-		getSanityClient(tenant)
+		client
 			.fetch(
 				editablePageMetadataQuery,
 				{ pageName, pageId: pageName },

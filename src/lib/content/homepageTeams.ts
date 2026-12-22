@@ -3,7 +3,7 @@ import { defineQuery } from 'next-sanity';
 import logger from '@/lib/logger';
 import { filterPresent } from '@/lib/transformers/listTransformer';
 import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { getSanityClient } from '@/sanity/lib/client';
+import { getPageClient } from '@/sanity/lib/pageClient';
 import type { HomepageTeamsQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -43,8 +43,9 @@ function toHomepageTeam(row: HomepageTeamRow): HomepageTeam | null {
 /** Teams shown in the homepage football section. Returns an empty list on failure. */
 export async function getHomepageTeams(tenant: Tenant): Promise<HomepageTeam[]> {
 	try {
+		const client = await getPageClient(tenant);
 		const rows = nullToUndefined(
-			await getSanityClient(tenant).fetch(
+			await client.fetch(
 				homepageTeamsQuery,
 				{},
 				{ next: { tags: [buildTenantCacheTag(tenant, 'team')] } }

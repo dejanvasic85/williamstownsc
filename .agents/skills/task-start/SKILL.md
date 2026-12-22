@@ -7,26 +7,21 @@ description: Use when starting work on an issue, a branch or a new change in thi
 
 Takes a task from a fresh worktree to an open pull request that is ready for the user to review. The user decides when to merge.
 
-**Input:** an issue number, a branch name or a description. Name the branch `issue-<number>` for an issue, or a short slug such as `fix/fixture-dates`. If the session already gives you a branch name, use that one.
+**Input:** an issue number, a branch name or a description. Name the branch after the task:
+
+- `issue-<number>` when there is an issue
+- otherwise a short slug, such as `fix/fixture-dates`
+
+Use this name even when the session gives you a branch name, such as `claude/project-thread-abc123`. The folder takes its name from the branch, and the user finds the work by that name.
 
 ## 1. Set up
 
 1. Read the issue or request. Ask only when an unclear requirement would change the plan.
-2. Get a worktree. Check where you are with `git rev-parse --show-toplevel`:
+2. Run `pnpm wt <branch>` from any checkout. It makes `../williamstownsc-<branch>` next to the main checkout, starting from the latest `origin/main`. If it says the folder exists, use that folder.
 
-   - **The path contains `.claude/worktrees/`:** Claude already made a worktree for this thread. Do not make another. Run these in it:
+   Do this even when you start in a `.claude/worktrees/` folder. Claude makes one for every thread. Leave it unused.
 
-     ```bash
-     git fetch origin main
-     git switch --no-track -c <branch> origin/main
-     [ -e .env.local ] || ln -s ../../../.env.local .env.local
-     pnpm install --frozen-lockfile
-     pnpm run type:gen
-     ```
-
-     If the thread already has work on a branch, stay on that branch and skip the `git switch`.
-
-   - **Any other checkout:** run `pnpm wt <branch>`, then work in the folder it prints. If it says the folder exists, use that folder.
+   Do all the work in the new folder. The shell can go back to its first folder between commands, so start each command with `cd <new folder> &&`, and give file tools full paths.
 
 3. Run `pnpm wt:clean`. It removes worktrees left over from merged PRs. If it fails, note it and carry on.
 4. Read `AGENTS.md` and the doc it lists for your area. Then plan from the code: what changes, in what order, and how you will check it.
