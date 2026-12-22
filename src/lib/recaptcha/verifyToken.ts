@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import { getClientConfig, getRecaptchaConfig } from '@/lib/config';
 import logger from '@/lib/logger';
 import { type Result, fail, ok } from '@/lib/result';
@@ -53,6 +54,7 @@ async function requestAssessment(
 
 		return ok(await response.json());
 	} catch (error) {
+		Sentry.captureException(error);
 		log.error({ err: error }, 'reCAPTCHA request failed');
 		return fail('service-unavailable');
 	}

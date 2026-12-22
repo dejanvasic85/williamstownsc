@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import logger from '@/lib/logger';
 import { type Result, fail, ok } from '@/lib/result';
 
@@ -36,6 +37,7 @@ async function callMetaApi<T>(
 
 		return ok(await response.json());
 	} catch (error) {
+		Sentry.captureException(error);
 		log.error({ err: error, endpoint }, 'failed to call the Meta API');
 		return fail('meta-unreachable');
 	}

@@ -1,6 +1,9 @@
+import * as Sentry from '@sentry/nextjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { type SocialPublishArticle, publishArticleToSocials } from './metaPublishService';
+
+vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
 
 const articleValue: SocialPublishArticle = {
 	title: 'Match report',
@@ -138,11 +141,13 @@ describe('publishing to Meta', () => {
 	});
 
 	it('fails with meta-unreachable when the request cannot be sent', async () => {
-		fetchMock.mockRejectedValue(new Error('network down'));
+		const error = new Error('network down');
+		fetchMock.mockRejectedValue(error);
 
 		await expect(publish(facebookOnlyValue)).resolves.toEqual([
 			{ platform: 'facebook', result: { ok: false, error: 'meta-unreachable' } }
 		]);
+		expect(Sentry.captureException).toHaveBeenCalledWith(error);
 	});
 
 	it.each([

@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { saveFormSubmission } from '@/lib/content/formSubmission';
 import { getSiteSettings } from '@/lib/content/siteSettings';
@@ -8,6 +9,7 @@ import { sendContactFormEmails } from './contactEmail';
 import { submitEnquiry } from './contactFormService';
 import { sendEnquiryToStadly } from './stadlyEnquiry';
 
+vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
 vi.mock('@/lib/content/formSubmission', () => ({ saveFormSubmission: vi.fn() }));
 vi.mock('@/lib/content/siteSettings', () => ({ getSiteSettings: vi.fn() }));
 vi.mock('@/lib/recaptcha/verifyToken', () => ({ verifyRecaptchaToken: vi.fn() }));
@@ -69,10 +71,12 @@ describe('submitEnquiry', () => {
 	});
 
 	it('still emails the club when the save fails', async () => {
-		vi.mocked(saveFormSubmission).mockRejectedValue(new Error('Sanity down'));
+		const error = new Error('Sanity down');
+		vi.mocked(saveFormSubmission).mockRejectedValue(error);
 
 		await expect(submit()).resolves.toMatchObject({ ok: true });
 		expect(sendContactFormEmails).toHaveBeenCalledTimes(1);
+		expect(Sentry.captureException).toHaveBeenCalledWith(error);
 	});
 
 	it('skips reCAPTCHA when no site key is set', async () => {
@@ -112,9 +116,11 @@ describe('submitEnquiry', () => {
 	});
 
 	it('fails with email-failed when the emails cannot be sent', async () => {
-		vi.mocked(sendContactFormEmails).mockRejectedValue(new Error('SES down'));
+		const error = new Error('SES down');
+		vi.mocked(sendContactFormEmails).mockRejectedValue(error);
 
 		await expect(submit()).resolves.toEqual(fail('email-failed'));
 		expect(sendEnquiryToStadly).not.toHaveBeenCalled();
+		expect(Sentry.captureException).toHaveBeenCalledWith(error);
 	});
 });

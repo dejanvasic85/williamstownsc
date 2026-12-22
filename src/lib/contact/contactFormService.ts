@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import { getClientConfig } from '@/lib/config';
 import { type SubmissionMetadata, saveFormSubmission } from '@/lib/content/formSubmission';
 import { getSiteSettings } from '@/lib/content/siteSettings';
@@ -63,7 +64,7 @@ async function getEmailAddresses(
 	return ok({ from: contactEmails.from, recipient });
 }
 
-/** A failed save is logged only, because the enquiry still reaches the club by email. */
+/** A failed save is reported, not returned, because the enquiry still reaches the club by email. */
 async function saveSubmission(
 	data: ContactFormData,
 	{ metadata, tenant }: ContactFormSubmission
@@ -71,6 +72,7 @@ async function saveSubmission(
 	try {
 		await saveFormSubmission(tenant, data, metadata);
 	} catch (error) {
+		Sentry.captureException(error);
 		log.error({ err: error }, 'failed to save submission to Sanity');
 	}
 }
@@ -84,6 +86,7 @@ async function sendEmails(
 		await sendContactFormEmails(data, from, recipient, tenant);
 		return ok();
 	} catch (error) {
+		Sentry.captureException(error);
 		log.error({ err: error }, 'failed to send the contact form emails');
 		return fail('email-failed');
 	}

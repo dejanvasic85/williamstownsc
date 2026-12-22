@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import 'server-only';
 import logger from '@/lib/logger';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -54,6 +55,7 @@ export async function sendEnquiryToStadly(data: ContactFormData, tenant: Tenant)
 			log.error({ status: response.status, tenant: tenant.slug }, 'stadly rejected the enquiry');
 		}
 	} catch (error) {
+		Sentry.captureException(error);
 		log.error({ err: error, tenant: tenant.slug }, 'failed to send the enquiry to stadly');
 	}
 }

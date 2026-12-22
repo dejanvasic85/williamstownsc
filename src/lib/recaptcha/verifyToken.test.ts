@@ -1,5 +1,8 @@
+import * as Sentry from '@sentry/nextjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { verifyRecaptchaToken } from './verifyToken';
+
+vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
 
 const actionValue = 'contact_form';
 const fetchMock = vi.fn();
@@ -51,9 +54,11 @@ describe('verifyRecaptchaToken', () => {
 	});
 
 	it('fails with service-unavailable when the request cannot be sent', async () => {
-		fetchMock.mockRejectedValue(new Error('network down'));
+		const error = new Error('network down');
+		fetchMock.mockRejectedValue(error);
 
 		await expect(verify()).resolves.toEqual({ ok: false, error: 'service-unavailable' });
+		expect(Sentry.captureException).toHaveBeenCalledWith(error);
 	});
 
 	it.each([

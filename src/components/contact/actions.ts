@@ -1,6 +1,7 @@
 'use server';
 
 import { headers } from 'next/headers';
+import * as Sentry from '@sentry/nextjs';
 import { type ContactFormError, submitEnquiry } from '@/lib/contact/contactFormService';
 import type { SubmissionMetadata } from '@/lib/content/formSubmission';
 import logger from '@/lib/logger';
@@ -61,6 +62,7 @@ export async function submitContactForm(
 
 		return { success: true, message: successMessage };
 	} catch (error) {
+		Sentry.captureException(error);
 		log.error({ err: error }, 'contact form submission error');
 		return { success: false, message: unexpectedErrorMessage };
 	}
