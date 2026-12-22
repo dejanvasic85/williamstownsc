@@ -1,4 +1,11 @@
-import { defineField, defineType } from 'sanity';
+import { type PreviewValue, defineField, defineType } from 'sanity';
+
+type ProgramPreview = {
+	title?: string;
+	startDate?: string;
+	endDate?: string;
+	media?: PreviewValue['media'];
+};
 
 export const program = defineType({
 	name: 'program',
@@ -101,7 +108,7 @@ export const program = defineType({
 			endDate: 'endDate',
 			media: 'image'
 		},
-		prepare({ title, startDate, endDate, media }) {
+		prepare({ title, startDate, endDate, media }: ProgramPreview) {
 			const dateRange = startDate && endDate ? `${startDate} - ${endDate}` : 'No dates set';
 			return {
 				title,

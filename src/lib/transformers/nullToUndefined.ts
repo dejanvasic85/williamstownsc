@@ -15,7 +15,10 @@ export function nullToUndefined<T>(value: T): NullToUndefined<T> {
 		return value.map(nullToUndefined) as NullToUndefined<T>;
 	}
 	if (typeof value === 'object') {
-		const entries = Object.entries(value).map(([key, item]) => [key, nullToUndefined(item)]);
+		const entries = Object.entries(value as Record<string, unknown>).map(([key, item]) => [
+			key,
+			nullToUndefined(item)
+		]);
 		return Object.fromEntries(entries) as NullToUndefined<T>;
 	}
 	return value as NullToUndefined<T>;

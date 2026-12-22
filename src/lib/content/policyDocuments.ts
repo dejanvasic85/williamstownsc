@@ -47,18 +47,9 @@ function transformPolicyDocument(doc: RawPolicyDocument): PolicyDocument | null 
 }
 
 function groupByCategory(documents: PolicyDocument[]): PolicyDocumentsByCategory[] {
-	const groups = documents.reduce(
-		(acc, doc) => {
-			if (!acc[doc.category]) {
-				acc[doc.category] = [];
-			}
-			acc[doc.category].push(doc);
-			return acc;
-		},
-		{} as Record<string, PolicyDocument[]>
-	);
+	const groups = Map.groupBy(documents, (doc) => doc.category);
 
-	return Object.entries(groups).map(([category, docs]) => ({
+	return Array.from(groups, ([category, docs]) => ({
 		category,
 		documents: docs.sort((a, b) => a.order - b.order)
 	}));

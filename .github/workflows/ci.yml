@@ -43,13 +43,15 @@ jobs:
       - uses: ./.github/actions/pnpm-install
       - name: Format
         run: pnpm run format:check
+      # The type-aware lint rules need these. Without them, Sanity data is typed `any`.
+      - name: Generate types
+        run: pnpm run type:gen
       - name: Lint
         run: pnpm run lint
       - name: Pull environment variables from Vercel
         run: pnpm dlx --allow-build=esbuild --allow-build=koffi vercel env pull .env.local --token=${{ secrets.VERCEL_TOKEN }} --yes
       - name: Build
         run: pnpm run build
-      # Needs the Sanity types the build generates.
       - name: Dead code
         run: pnpm run dead-code
       - name: Type check

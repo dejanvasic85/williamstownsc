@@ -1,5 +1,7 @@
 import { defineType } from 'sanity';
 
+type KeyDatePreview = { title?: string; date?: string };
+
 export const keyDateItem = defineType({
 	name: 'keyDateItem',
 	title: 'Key Date',
@@ -32,7 +34,7 @@ export const keyDateItem = defineType({
 			title: 'title',
 			date: 'date'
 		},
-		prepare({ title, date }) {
+		prepare({ title, date }: KeyDatePreview) {
 			const formattedDate = date
 				? new Date(date).toLocaleDateString('en-AU', {
 						day: 'numeric',

@@ -15,7 +15,7 @@ export interface MenuLink {
 }
 
 // Map hrefs to visibility keys
-const hrefToVisibilityKey: Record<string, keyof NavigationVisibility> = {
+const hrefToVisibilityKey: Partial<Record<string, keyof NavigationVisibility>> = {
 	'/football/programs': 'programs',
 	'/football/merchandise': 'merchandise',
 	'/club/about': 'about',

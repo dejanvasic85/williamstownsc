@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity';
 
+type PolicyDocumentPreview = { title?: string; category?: string };
+
 export const policyDocument = defineType({
 	name: 'policyDocument',
 	title: 'Policy Document',
@@ -67,7 +69,7 @@ export const policyDocument = defineType({
 			title: 'title',
 			category: 'category'
 		},
-		prepare({ title, category }) {
+		prepare({ title, category }: PolicyDocumentPreview) {
 			return {
 				title,
 				subtitle: category || 'No category'

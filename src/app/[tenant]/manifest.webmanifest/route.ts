@@ -6,7 +6,7 @@ type ManifestRouteParams = {
 	params: Promise<{ tenant: string }>;
 };
 
-export async function generateStaticParams() {
+export function generateStaticParams() {
 	return getAllTenants().map((tenant) => ({ tenant: tenant.slug }));
 }
 

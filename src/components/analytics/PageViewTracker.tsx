@@ -17,7 +17,7 @@ export function PageViewTracker() {
 	useEffect(() => {
 		if (!pathname) return;
 
-		const url = searchParams?.toString() ? `${pathname}?${searchParams.toString()}` : pathname;
+		const url = searchParams.toString() ? `${pathname}?${searchParams.toString()}` : pathname;
 
 		sendGTMEvent({
 			event: 'page_view',

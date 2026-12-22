@@ -1,4 +1,6 @@
-import { defineField, defineType } from 'sanity';
+import { type PreviewValue, defineField, defineType } from 'sanity';
+
+type PersonPreview = { title?: string; media?: PreviewValue['media'] };
 
 export const person = defineType({
 	name: 'person',
@@ -41,7 +43,7 @@ export const person = defineType({
 			title: 'name',
 			media: 'photo'
 		},
-		prepare({ title, media }) {
+		prepare({ title, media }: PersonPreview) {
 			return {
 				title,
 				media

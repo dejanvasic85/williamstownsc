@@ -5,8 +5,8 @@ import { useConfig } from '@/lib/hooks/useConfig';
 
 declare global {
 	interface Window {
-		grecaptcha: {
-			enterprise: {
+		grecaptcha?: {
+			enterprise?: {
 				ready: (callback: () => void) => void;
 				execute: (siteKey: string, options: { action: string }) => Promise<string>;
 			};
@@ -75,8 +75,7 @@ export async function executeReCaptcha(action: string, siteKey: string): Promise
 
 	try {
 		await waitForRecaptcha();
-		const token = await window.grecaptcha.enterprise.execute(siteKey, { action });
-		return token;
+		return (await window.grecaptcha?.enterprise?.execute(siteKey, { action })) ?? null;
 	} catch {
 		return null;
 	}

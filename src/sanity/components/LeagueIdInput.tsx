@@ -9,6 +9,7 @@ import type { StringInputProps } from 'sanity';
 import { getStudioConfig } from '@/lib/config';
 import type { LeagueOption } from '@/types/matchday';
 
+type LeaguesResponse = { options: LeagueOption[] };
 type AutocompleteOption = LeagueOption & { value: string };
 
 const leaguesQueryKey = ['studio-leagues'];
@@ -20,7 +21,7 @@ async function fetchLeagueOptions(): Promise<LeagueOption[]> {
 	if (!response.ok) {
 		throw new Error(`Request failed with status ${response.status}`);
 	}
-	const body: { options: LeagueOption[] } = await response.json();
+	const body = (await response.json()) as LeaguesResponse;
 	return body.options;
 }
 

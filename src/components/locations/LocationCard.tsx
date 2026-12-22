@@ -12,17 +12,14 @@ type LocationCardProps = {
 export function LocationCard({ location }: LocationCardProps) {
 	const badge = facilityTypeLabel(location.facilityType);
 	const address = formatAddress(location);
+	const placeName = location.name ?? address;
 	const directionsUrl = buildDirectionsUrl(location);
 
 	return (
 		<article className="card bg-surface shadow-lg">
 			{location.mapEmbedUrl && (
 				<figure>
-					<MapEmbed
-						src={location.mapEmbedUrl}
-						title={`Map of ${location.name}`}
-						aspectRatio="4/3"
-					/>
+					<MapEmbed src={location.mapEmbedUrl} title={`Map of ${placeName}`} aspectRatio="4/3" />
 				</figure>
 			)}
 
@@ -42,7 +39,7 @@ export function LocationCard({ location }: LocationCardProps) {
 						target="_blank"
 						rel="noopener noreferrer"
 						className="btn btn-primary"
-						aria-label={`Get directions to ${location.name}`}
+						aria-label={`Get directions to ${placeName}`}
 					>
 						<Navigation className="h-4 w-4" aria-hidden="true" />
 						Get Directions
@@ -53,7 +50,7 @@ export function LocationCard({ location }: LocationCardProps) {
 							target="_blank"
 							rel="noopener noreferrer"
 							className="btn btn-outline"
-							aria-label={`Open ${location.name} in Google Maps`}
+							aria-label={`Open ${placeName} in Google Maps`}
 						>
 							<ExternalLink className="h-4 w-4" aria-hidden="true" />
 							Open in Maps

@@ -3,7 +3,7 @@ import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 
 describe('nullToUndefined', () => {
 	it('turns a top-level null into undefined', () => {
-		expect(nullToUndefined(null)).toBeUndefined();
+		expect(nullToUndefined<string | null>(null)).toBeUndefined();
 	});
 
 	it('turns nested nulls into undefined and keeps other values', () => {

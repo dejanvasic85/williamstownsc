@@ -15,7 +15,7 @@ test.describe('Homepage', () => {
 	});
 
 	test('displays hero carousel if featured news available', async ({ page }) => {
-		expect(
+		await expect(
 			page.getByRole('region', {
 				name: /featured news/i
 			})
@@ -187,7 +187,7 @@ test.describe('Accessibility', () => {
 	});
 
 	test('carousel has proper ARIA labels when present', async ({ page }) => {
-		expect(
+		await expect(
 			page.getByRole('region', {
 				name: /featured news/i
 			})

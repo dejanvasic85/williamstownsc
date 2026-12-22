@@ -4,7 +4,7 @@ import { type CSSProperties, useCallback, useState } from 'react';
 import { DownloadIcon } from '@sanity/icons/Download';
 import { Box, Button, Card, Flex, Heading, Label, Select, Stack, Text } from '@sanity/ui';
 import { useClient } from 'sanity';
-import { downloadCsv, serializeToCsv } from './csvSerializer';
+import { type FormSubmissionRow, downloadCsv, serializeToCsv } from './csvSerializer';
 
 type ContactTypeFilter = 'all' | 'player' | 'coach' | 'sponsor' | 'program' | 'general';
 type StatusFilter = 'all' | 'new' | 'reviewed' | 'archived';
@@ -128,9 +128,9 @@ export function CsvExportTool() {
 
 		try {
 			const { query, params } = buildQuery(contactType, status, dateFrom, dateTo);
-			const results = await client.fetch(query, params);
+			const results = await client.fetch<FormSubmissionRow[]>(query, params);
 
-			if (!results || results.length === 0) {
+			if (results.length === 0) {
 				setError('No submissions found matching the selected filters.');
 				return;
 			}

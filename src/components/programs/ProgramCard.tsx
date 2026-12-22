@@ -79,7 +79,7 @@ export function ProgramCard({
 					</div>
 				</div>
 
-				{description && description.length > 0 && (
+				{description.length > 0 && (
 					<div className="mb-6">
 						<PortableTextContent
 							blocks={description}

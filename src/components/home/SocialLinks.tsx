@@ -11,7 +11,7 @@ interface SocialLinksProps {
 	links: SocialLink[];
 }
 
-export const SocialLinks = ({ links = [] }: SocialLinksProps) => {
+export const SocialLinks = ({ links }: SocialLinksProps) => {
 	return (
 		<div className="flex items-center gap-0">
 			{links.map((social) => (

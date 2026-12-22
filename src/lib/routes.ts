@@ -34,7 +34,7 @@ export const routes = {
  * Maps Sanity content types to route functions.
  * Used by search to generate URLs for results.
  */
-export const contentTypeRoutes: Record<string, (slug?: string) => string> = {
+export const contentTypeRoutes: Partial<Record<string, (slug?: string) => string>> = {
 	// Dynamic content - fall back to list page when slug is missing
 	newsArticle: (slug) => (slug ? routes.newsArticle(slug) : routes.news()),
 	team: (slug) => (slug ? routes.team(slug) : routes.teams()),

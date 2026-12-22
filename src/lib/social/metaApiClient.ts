@@ -6,11 +6,13 @@ const log = logger.child({ module: 'meta-api' });
 
 const metaApiBaseUrl = 'https://graph.facebook.com/v22.0';
 
+type MetaErrorBody = { error?: { message?: string } };
+
 export type MetaApiError = 'meta-rejected' | 'meta-unreachable';
 
 async function readErrorMessage(response: Response): Promise<string> {
 	try {
-		const body = await response.json();
+		const body = (await response.json()) as MetaErrorBody;
 		return body.error?.message || response.statusText;
 	} catch {
 		// Not JSON, such as an HTML error page.
