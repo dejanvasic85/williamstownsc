@@ -2,6 +2,11 @@
 	"$schema": "https://openapi.vercel.sh/vercel.json",
 	"installCommand": "pnpm config set \"@dejanvasic85:registry\" \"https://npm.pkg.github.com\" && pnpm config set \"//npm.pkg.github.com/:_authToken\" \"$MATCHDAY_GITHUB_TOKEN\" && pnpm install",
 	"buildCommand": "npm run build",
+	"functions": {
+		"src/app/api/queues/contact-enquiries/route.ts": {
+			"experimentalTriggers": [{ "type": "queue/v2beta", "topic": "contact-enquiries" }]
+		}
+	},
 	"redirects": [
 		{ "source": "/about", "destination": "/club/about", "permanent": true },
 		{ "source": "/calendar", "destination": "/key-dates", "permanent": true },

@@ -7,7 +7,7 @@
 | Site and the Studio at `/studio`         | Vercel                                | A preview for each pull request, and production on a push to `main`.                                       |
 | Studio at `williamstownsc.sanity.studio` | `.github/workflows/deploy-sanity.yml` | A push to `main` that changes `src/sanity/**` or the Sanity config files, or by hand from the Actions tab. |
 
-`vercel.json` holds the install command and the redirects from the old site's URLs.
+`vercel.json` holds the install command, the queue trigger and the redirects from the old site's URLs.
 
 To undo a bad deploy, promote the previous deployment in Vercel.
 
@@ -45,6 +45,22 @@ The prefix decides who can read it:
 - `NEXT_PUBLIC_`: built into the site's browser code, so never a secret.
 - `SANITY_STUDIO_`: the only prefix the standalone Studio can read. Also public.
 - No prefix: server only.
+
+## Contact enquiry queue
+
+The contact form emails the club and puts the enquiry on the `contact-enquiries` topic in [Vercel Queues](https://vercel.com/docs/queues). `/api/queues/contact-enquiries` takes it off the queue and posts it to the club's Stadly intake URL. The site keeps no other copy.
+
+- **Stadly is down, slow or rate limiting:** the queue tries again after 1 minute, then waits longer each time, up to an hour. It keeps trying for 7 days.
+- **Stadly rejects the enquiry (any other 4xx):** it is dropped, because trying again would not help. Sentry gets an error.
+- **An enquiry keeps failing:** Sentry gets an error on the fifth try, and on every try in the last 24 hours before it expires.
+- **The enquiry cannot be queued:** the visitor is asked to try again. The emails are still sent.
+- **The club has no intake URL:** the enquiry goes by email only, and the site logs an error.
+
+A queued enquiry stays with the deployment that queued it. Do not delete an old deployment while it still has enquiries waiting.
+
+Each enquiry carries an `idempotency-key` header, so Stadly can spot one that arrives twice.
+
+To queue enquiries locally, run `vercel env pull` first. The queue signs in with the token it fetches, which expires after a few hours.
 
 ## Security headers
 

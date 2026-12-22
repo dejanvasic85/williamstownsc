@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-import { buildRewritePath, isTenantPrefixedPath, withRewritePath } from './proxy';
+import {
+	buildRewritePath,
+	isClubNeutralPath,
+	isTenantPrefixedPath,
+	withRewritePath
+} from './proxy';
 
 const williamstownValue: Tenant = {
 	slug: 'williamstown',
@@ -58,6 +63,18 @@ describe('buildRewritePath', () => {
 	it('leaves club-prefixed paths unrewritten so previews can reach them', () => {
 		expect(buildRewritePath(williamstownValue, '/williamstown/news')).toBeNull();
 		expect(buildRewritePath(williamstownValue, '/williamstown')).toBeNull();
+	});
+});
+
+describe('isClubNeutralPath', () => {
+	it('matches the health endpoint and the queue consumers', () => {
+		expect(isClubNeutralPath('/api/health')).toBe(true);
+		expect(isClubNeutralPath('/api/queues/contact-enquiries')).toBe(true);
+	});
+
+	it('does not match other API routes', () => {
+		expect(isClubNeutralPath('/api/revalidate')).toBe(false);
+		expect(isClubNeutralPath('/api/queues-other')).toBe(false);
 	});
 });
 

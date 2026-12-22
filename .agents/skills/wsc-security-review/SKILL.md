@@ -12,7 +12,7 @@ A short review of the risk a change adds. The site has no user accounts, so what
 Run it when the diff touches any of these:
 
 - `src/app/api/`, `src/proxy.ts` or a server action
-- `src/components/contact/`, `src/lib/contact/`, `src/lib/recaptcha/` or `src/lib/content/formSubmission.ts`
+- `src/components/contact/`, `src/lib/contact/` or `src/lib/recaptcha/`
 - `src/lib/social/` or `src/lib/matchday/matchdayWebhookService.ts`
 - `src/tenants/`, `src/lib/config.ts`, `.env.example`, or how anything reads an env var
 
@@ -43,7 +43,7 @@ Skip it when the diff is only styling, copy, docs or tests.
 
 **Contact form**
 
-- Does the server run zod, then reCAPTCHA, before it saves, emails or forwards anything? Browser checks do not count.
+- Does the server run zod, then reCAPTCHA, before it emails or queues anything? Browser checks do not count.
 - Does reCAPTCHA fail closed? A missing token, a Google outage, the wrong action and a low score must all stop the enquiry. Only a missing site key skips the check.
 - Is each visitor value escaped with `escapeHtml` in email HTML, and does each new field have a `max` length?
 - Do the sender and club recipient come from `siteSettings`, never the form? The confirmation email goes to an address nobody has verified, so it must not repeat the visitor's message. Otherwise the form can send spam as the club.

@@ -1,7 +1,6 @@
 import { announcement } from './announcement';
 import { coach } from './coach';
 import { committeeMember } from './committeeMember';
-import { formSubmission } from './formSubmission';
 import { navigationSettings } from './navigationSettings';
 import { newsArticle } from './newsArticle';
 // Objects
@@ -61,7 +60,6 @@ export const schemaTypes = [
 
 	// Content types
 	announcement,
-	formSubmission,
 	navigationSettings,
 	newsArticle,
 	person,

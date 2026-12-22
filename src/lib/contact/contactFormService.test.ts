@@ -1,20 +1,18 @@
 import * as Sentry from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { saveFormSubmission } from '@/lib/content/formSubmission';
 import { getSiteSettings } from '@/lib/content/siteSettings';
 import { verifyRecaptchaToken } from '@/lib/recaptcha/verifyToken';
 import { fail, ok } from '@/lib/result';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { sendContactFormEmails } from './contactEmail';
 import { submitEnquiry } from './contactFormService';
-import { sendEnquiryToStadly } from './stadlyEnquiry';
+import { queueEnquiry } from './enquiryQueue';
 
 vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
-vi.mock('@/lib/content/formSubmission', () => ({ saveFormSubmission: vi.fn() }));
 vi.mock('@/lib/content/siteSettings', () => ({ getSiteSettings: vi.fn() }));
 vi.mock('@/lib/recaptcha/verifyToken', () => ({ verifyRecaptchaToken: vi.fn() }));
 vi.mock('./contactEmail', () => ({ sendContactFormEmails: vi.fn() }));
-vi.mock('./stadlyEnquiry', () => ({ sendEnquiryToStadly: vi.fn() }));
+vi.mock('./enquiryQueue', () => ({ queueEnquiry: vi.fn() }));
 
 type SiteSettings = Awaited<ReturnType<typeof getSiteSettings>>;
 
@@ -46,20 +44,20 @@ beforeEach(() => {
 	process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY = 'site-key';
 	vi.mocked(verifyRecaptchaToken).mockResolvedValue(ok(0.9));
 	mockContactEmails(contactEmailsValue);
+	vi.mocked(queueEnquiry).mockResolvedValue(ok('queued'));
 });
 
 describe('submitEnquiry', () => {
-	it('saves, emails and forwards a valid enquiry', async () => {
+	it('emails and queues a valid enquiry', async () => {
 		await expect(submit()).resolves.toEqual({ ok: true, value: undefined });
 
-		expect(saveFormSubmission).toHaveBeenCalledWith(tenantValue, fieldsValue, metadataValue);
 		expect(sendContactFormEmails).toHaveBeenCalledWith(
 			fieldsValue,
 			contactEmailsValue.from,
 			contactEmailsValue.sponsor,
 			tenantValue
 		);
-		expect(sendEnquiryToStadly).toHaveBeenCalledWith(fieldsValue, tenantValue);
+		expect(queueEnquiry).toHaveBeenCalledWith(fieldsValue, tenantValue);
 	});
 
 	it('falls back to the general address', async () => {
@@ -68,15 +66,6 @@ describe('submitEnquiry', () => {
 		await submit();
 
 		expect(vi.mocked(sendContactFormEmails).mock.calls[0][2]).toBe(contactEmailsValue.general);
-	});
-
-	it('still emails the club when the save fails', async () => {
-		const error = new Error('Sanity down');
-		vi.mocked(saveFormSubmission).mockRejectedValue(error);
-
-		await expect(submit()).resolves.toMatchObject({ ok: true });
-		expect(sendContactFormEmails).toHaveBeenCalledTimes(1);
-		expect(Sentry.captureException).toHaveBeenCalledWith(error);
 	});
 
 	it('skips reCAPTCHA when no site key is set', async () => {
@@ -101,26 +90,42 @@ describe('submitEnquiry', () => {
 		vi.mocked(verifyRecaptchaToken).mockResolvedValue(fail('low-score'));
 
 		await expect(submit()).resolves.toEqual(fail('recaptcha-failed'));
-		expect(saveFormSubmission).not.toHaveBeenCalled();
+		expect(sendContactFormEmails).not.toHaveBeenCalled();
+		expect(queueEnquiry).not.toHaveBeenCalled();
 	});
 
 	it.each([
 		['email-settings-missing', undefined],
 		['recipient-missing', { from: contactEmailsValue.from }],
 		['sender-missing', { general: contactEmailsValue.general }]
-	] as const)('fails with %s and saves nothing', async (error, contactEmails) => {
+	] as const)('fails with %s and sends nothing', async (error, contactEmails) => {
 		mockContactEmails(contactEmails);
 
 		await expect(submit()).resolves.toEqual(fail(error));
-		expect(saveFormSubmission).not.toHaveBeenCalled();
+		expect(sendContactFormEmails).not.toHaveBeenCalled();
+		expect(queueEnquiry).not.toHaveBeenCalled();
 	});
 
-	it('fails with email-failed when the emails cannot be sent', async () => {
+	it('still queues the enquiry when the emails fail', async () => {
 		const error = new Error('SES down');
 		vi.mocked(sendContactFormEmails).mockRejectedValue(error);
 
-		await expect(submit()).resolves.toEqual(fail('email-failed'));
-		expect(sendEnquiryToStadly).not.toHaveBeenCalled();
+		await expect(submit()).resolves.toMatchObject({ ok: true });
+		expect(queueEnquiry).toHaveBeenCalledTimes(1);
 		expect(Sentry.captureException).toHaveBeenCalledWith(error);
+	});
+
+	it('fails with email-failed when the emails fail and the club has no intake', async () => {
+		vi.mocked(sendContactFormEmails).mockRejectedValue(new Error('SES down'));
+		vi.mocked(queueEnquiry).mockResolvedValue(ok('skipped'));
+
+		await expect(submit()).resolves.toEqual(fail('email-failed'));
+	});
+
+	it('emails the club but fails with queue-failed when the enquiry cannot be queued', async () => {
+		vi.mocked(queueEnquiry).mockResolvedValue(fail('queue-failed'));
+
+		await expect(submit()).resolves.toEqual(fail('queue-failed'));
+		expect(sendContactFormEmails).toHaveBeenCalledTimes(1);
 	});
 });

@@ -1,6 +1,5 @@
 import * as Sentry from '@sentry/nextjs';
 import { getClientConfig } from '@/lib/config';
-import { type SubmissionMetadata, saveFormSubmission } from '@/lib/content/formSubmission';
 import { getSiteSettings } from '@/lib/content/siteSettings';
 import logger from '@/lib/logger';
 import { recaptchaAction } from '@/lib/recaptcha/constants';
@@ -9,9 +8,14 @@ import { type Result, fail, ok } from '@/lib/result';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { sendContactFormEmails } from './contactEmail';
 import { type ContactFormData, contactFormSchema } from './contactFormSchema';
-import { sendEnquiryToStadly } from './stadlyEnquiry';
+import { queueEnquiry } from './enquiryQueue';
 
 const log = logger.child({ module: 'contact-form' });
+
+export type SubmissionMetadata = {
+	userAgent?: string;
+	ipAddress?: string;
+};
 
 export type ContactFormSubmission = {
 	fields: Record<string, unknown>;
@@ -24,7 +28,7 @@ type EmailAddresses = { from: string; recipient: string };
 type EmailAddressError = 'email-settings-missing' | 'recipient-missing' | 'sender-missing';
 
 export type ContactFormError =
-	'invalid-form' | 'recaptcha-failed' | EmailAddressError | 'email-failed';
+	'invalid-form' | 'recaptcha-failed' | EmailAddressError | 'email-failed' | 'queue-failed';
 
 async function checkRecaptcha(
 	token: string | undefined,
@@ -64,19 +68,6 @@ async function getEmailAddresses(
 	return ok({ from: contactEmails.from, recipient });
 }
 
-/** A failed save is reported, not returned, because the enquiry still reaches the club by email. */
-async function saveSubmission(
-	data: ContactFormData,
-	{ metadata, tenant }: ContactFormSubmission
-): Promise<void> {
-	try {
-		await saveFormSubmission(tenant, data, metadata);
-	} catch (error) {
-		Sentry.captureException(error);
-		log.error({ err: error }, 'failed to save submission to Sanity');
-	}
-}
-
 async function sendEmails(
 	data: ContactFormData,
 	{ from, recipient }: EmailAddresses,
@@ -113,15 +104,16 @@ export async function submitEnquiry(
 		return addresses;
 	}
 
-	await saveSubmission(data, submission);
+	// Neither waits for the other, so one failing cannot stop the other reaching the club.
+	const [emails, queued] = await Promise.all([
+		sendEmails(data, addresses.value, tenant),
+		queueEnquiry(data, tenant)
+	]);
 
-	const emails = await sendEmails(data, addresses.value, tenant);
-	if (!emails.ok) {
-		return emails;
+	if (!queued.ok) {
+		return queued;
 	}
 
-	// Last, because a failure here is logged and never fatal.
-	await sendEnquiryToStadly(data, tenant);
-
-	return ok();
+	// A queued enquiry still reaches the club, and a retry would send it to Stadly twice.
+	return emails.ok || queued.value === 'queued' ? ok() : emails;
 }
