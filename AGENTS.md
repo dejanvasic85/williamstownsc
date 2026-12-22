@@ -33,7 +33,7 @@ These rules cover everything a person reads: chat, code comments, commits, issue
 
 - **`src/app`**: routes are glue. Resolve the club, call a content function or service, pass the result to components
 - **`src/components`**: render props. No data fetching rules or business logic
-- **`src/lib/content`**: fetches from Sanity. **MUST** hold every Sanity query, never a component or action
+- **`src/lib/content`**: fetches from Sanity. **MUST** hold every Sanity query and write, never a component or action. ESLint blocks Sanity client imports outside here and `src/sanity`
 - **`src/lib/transformers`**: turn fetched data into the shapes the app uses
 - **Services** (`src/lib/**/*Service.ts`): business logic and calls to other systems, such as Matchday
 - **`src/tenants`**: decides which club a request is for, and holds each club's config

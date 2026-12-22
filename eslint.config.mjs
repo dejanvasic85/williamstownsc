@@ -37,11 +37,51 @@ const dependencyCheckConfigValue = {
 	}
 };
 
+const contentLayerMessageValue =
+	'Only src/lib/content may talk to Sanity. Import a function from @/lib/content instead.';
+
+const contentLayerConfigValue = {
+	files: ['src/**/*.{js,mjs,cjs,jsx,ts,tsx}'],
+	ignores: ['src/lib/content/**', 'src/sanity/**'],
+	rules: {
+		'no-restricted-imports': [
+			'error',
+			{
+				paths: [
+					{
+						// Rendering exports such as PortableText stay allowed.
+						name: 'next-sanity',
+						importNames: ['createClient', 'defineQuery', 'groq', 'default', 'SanityClient'],
+						message: contentLayerMessageValue
+					}
+				],
+				patterns: [
+					{
+						group: [
+							'**/sanity/lib/client',
+							'**/sanity/lib/client.*',
+							'**/sanity/lib/writeClient',
+							'**/sanity/lib/writeClient.*',
+							'@sanity/client',
+							'@sanity/client/**',
+							'next-sanity/live',
+							'next-sanity/live/**',
+							'groq'
+						],
+						message: contentLayerMessageValue
+					}
+				]
+			}
+		]
+	}
+};
+
 const eslintConfig = defineConfig([
 	...nextVitals,
 	...nextTs,
 	prettier,
 	dependencyCheckConfigValue,
+	contentLayerConfigValue,
 	// Override default ignores of eslint-config-next.
 	globalIgnores([
 		// Default ignores of eslint-config-next:
