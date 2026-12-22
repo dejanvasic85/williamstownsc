@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { saveFormSubmission } from '@/lib/content/formSubmission';
-import { getSiteSettings } from '@/lib/content/siteSettings';
+import { getPublishedSiteSettings } from '@/lib/content/siteSettings';
 import { verifyRecaptchaToken } from '@/lib/recaptcha/verifyToken';
 import { fail, ok } from '@/lib/result';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
@@ -11,12 +11,12 @@ import { sendEnquiryToStadly } from './stadlyEnquiry';
 
 vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
 vi.mock('@/lib/content/formSubmission', () => ({ saveFormSubmission: vi.fn() }));
-vi.mock('@/lib/content/siteSettings', () => ({ getSiteSettings: vi.fn() }));
+vi.mock('@/lib/content/siteSettings', () => ({ getPublishedSiteSettings: vi.fn() }));
 vi.mock('@/lib/recaptcha/verifyToken', () => ({ verifyRecaptchaToken: vi.fn() }));
 vi.mock('./contactEmail', () => ({ sendContactFormEmails: vi.fn() }));
 vi.mock('./stadlyEnquiry', () => ({ sendEnquiryToStadly: vi.fn() }));
 
-type SiteSettings = Awaited<ReturnType<typeof getSiteSettings>>;
+type SiteSettings = Awaited<ReturnType<typeof getPublishedSiteSettings>>;
 
 const tenantValue = { slug: 'williamstown' } as Tenant;
 const metadataValue = { userAgent: 'test-agent', ipAddress: '203.0.113.1' };
@@ -34,7 +34,7 @@ const contactEmailsValue = {
 };
 
 function mockContactEmails(contactEmails: Partial<typeof contactEmailsValue> | undefined): void {
-	vi.mocked(getSiteSettings).mockResolvedValue({ contactEmails } as SiteSettings);
+	vi.mocked(getPublishedSiteSettings).mockResolvedValue({ contactEmails } as SiteSettings);
 }
 
 function submit(fields: Record<string, unknown> = fieldsValue) {

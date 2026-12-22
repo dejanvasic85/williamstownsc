@@ -1,4 +1,4 @@
-import { getSiteSettings } from '@/lib/content/siteSettings';
+import { getPublishedSiteSettings } from '@/lib/content/siteSettings';
 import { getAllTenants, getTenantBySlug } from '@/tenants';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -40,7 +40,7 @@ export async function GET(_request: Request, { params }: ManifestRouteParams) {
 		return new Response('Unknown tenant', { status: 404 });
 	}
 
-	const siteSettings = await getSiteSettings(tenant);
+	const siteSettings = await getPublishedSiteSettings(tenant);
 	const clubName = siteSettings?.clubName ?? tenant.slug;
 
 	return new Response(buildManifest(tenant, clubName), {

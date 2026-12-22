@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/nextjs';
 import { z } from 'zod';
 import { getSocialPublishConfig } from '@/lib/config';
 import { getArticleForSocialPublish } from '@/lib/content/news';
-import { getSiteSettings } from '@/lib/content/siteSettings';
+import { getPublishedSiteSettings } from '@/lib/content/siteSettings';
 import logger from '@/lib/logger';
 import { type PublishResult, publishArticleToSocials } from '@/lib/social/metaPublishService';
 import { buildUrl } from '@/lib/url/buildUrl';
@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
 			);
 		}
 
-		const siteSettings = await getSiteSettings(tenant);
+		const siteSettings = await getPublishedSiteSettings(tenant);
 		if (!siteSettings?.canonicalUrl) {
 			return NextResponse.json(
 				{

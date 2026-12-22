@@ -13,6 +13,6 @@ export { getHomePageData } from './homePage';
 export { getKeyDatesPageData } from './keyDates';
 export type { KeyDateItem } from './keyDates';
 
-export { getSiteSettings } from './siteSettings';
+export { getPublishedSiteSettings, getSiteSettings } from './siteSettings';
 
 export { getNavigationVisibility } from './navigationSettings';

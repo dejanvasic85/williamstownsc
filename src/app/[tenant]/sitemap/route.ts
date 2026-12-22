@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import * as Sentry from '@sentry/nextjs';
 import { getAllArticlesForSitemap } from '@/lib/content/news';
-import { getSiteSettings } from '@/lib/content/siteSettings';
+import { getPublishedSiteSettings } from '@/lib/content/siteSettings';
 import { getAllTeamsForSitemap } from '@/lib/content/teams';
 import logger from '@/lib/logger';
 import { buildUrl } from '@/lib/url/buildUrl';
@@ -47,7 +47,7 @@ export async function GET(_request: Request, { params }: SitemapRouteParams) {
 	if (!tenant) {
 		return new Response('Unknown tenant', { status: 404 });
 	}
-	const siteSettings = await getSiteSettings(tenant);
+	const siteSettings = await getPublishedSiteSettings(tenant);
 
 	if (!siteSettings?.canonicalUrl) {
 		throw new Error(

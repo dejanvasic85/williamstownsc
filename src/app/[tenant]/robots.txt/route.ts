@@ -1,4 +1,4 @@
-import { getSiteSettings } from '@/lib/content/siteSettings';
+import { getPublishedSiteSettings } from '@/lib/content/siteSettings';
 import { buildUrl } from '@/lib/url/buildUrl';
 import { getAllTenants, getTenantBySlug } from '@/tenants';
 
@@ -17,7 +17,7 @@ export async function GET(_request: Request, { params }: RobotsRouteParams) {
 		return new Response('Unknown tenant', { status: 404 });
 	}
 
-	const siteSettings = await getSiteSettings(tenant);
+	const siteSettings = await getPublishedSiteSettings(tenant);
 	if (!siteSettings?.canonicalUrl) {
 		throw new Error(
 			'Canonical URL is not configured in site settings. Please configure it in Sanity CMS.'

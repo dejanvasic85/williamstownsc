@@ -1,4 +1,4 @@
-import { getSiteSettings } from '@/lib/content';
+import { getPublishedSiteSettings } from '@/lib/content';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { toEnquiryDetails } from './contactFormMapper';
 import type { ContactFormData } from './contactFormSchema';
@@ -34,7 +34,7 @@ function escapeHtml(text: string): string {
 }
 
 async function sendConfirmationEmail(name: string, email: string, from: string, tenant: Tenant) {
-	const siteSettings = await getSiteSettings(tenant);
+	const siteSettings = await getPublishedSiteSettings(tenant);
 	const clubName = siteSettings?.clubName ?? '';
 	const subject = `Thank you for contacting ${clubName}`;
 

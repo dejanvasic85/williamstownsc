@@ -39,7 +39,7 @@ Editors can see a draft on the site before they publish it. In the Studio at `/s
 2. `getPageClient(tenant)` sees draft mode and reads drafts, with no caching. Everyone else still gets the cached, published page.
 3. The page refreshes after each edit. In its own tab it also shows an "Exit preview" button.
 
-**Choosing a client:** use `getPageClient` for content on a page. Use `getSanityClient` for feeds, the sitemap, search and social posts, which must never show a draft.
+**Choosing a client:** use `getPageClient` for content on a page. Use `getSanityClient` for feeds, the sitemap, search, emails and social posts, which must never use a draft. Site settings have a reader for each: `getSiteSettings` and `getPublishedSiteSettings`.
 
 **Setting it up for a club:**
 

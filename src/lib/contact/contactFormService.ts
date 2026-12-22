@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
 import { getClientConfig } from '@/lib/config';
 import { type SubmissionMetadata, saveFormSubmission } from '@/lib/content/formSubmission';
-import { getSiteSettings } from '@/lib/content/siteSettings';
+import { getPublishedSiteSettings } from '@/lib/content/siteSettings';
 import logger from '@/lib/logger';
 import { recaptchaAction } from '@/lib/recaptcha/constants';
 import { verifyRecaptchaToken } from '@/lib/recaptcha/verifyToken';
@@ -47,7 +47,7 @@ async function getEmailAddresses(
 	contactType: ContactFormData['contactType'],
 	tenant: Tenant
 ): Promise<Result<EmailAddresses, EmailAddressError>> {
-	const contactEmails = (await getSiteSettings(tenant))?.contactEmails;
+	const contactEmails = (await getPublishedSiteSettings(tenant))?.contactEmails;
 	if (!contactEmails) {
 		return fail('email-settings-missing');
 	}
