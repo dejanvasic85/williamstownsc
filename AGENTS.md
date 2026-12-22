@@ -91,7 +91,8 @@ These rules cover everything a person reads: chat, code comments, commits, issue
 4. `pnpm run build`
 5. `pnpm run dead-code`. Delete what it finds. If you must keep something, ignore it with a reason, in the code or in `.fallowrc.json`
 6. `pnpm run test:e2e`, only when the application changed
-7. The `/caveman-review` skill. Fix the issues you agree with
+7. The [`/wsc-security-review`](.agents/skills/wsc-security-review/SKILL.md) skill, when the change touches webhooks, API routes, the contact form, social publishing, revalidation, `src/tenants` or secrets. The skill has the full list. Note the result in the PR
+8. The `/caveman-review` skill. Fix the issues you agree with
 
 Husky runs prettier and eslint on commit. If the work has a plan file, update its progress.
 
