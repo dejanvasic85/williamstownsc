@@ -12,8 +12,7 @@ Takes a task from a fresh worktree to an open pull request that is ready for the
 ## 1. Set up
 
 1. Read the issue or request. Ask only when an unclear requirement would change the plan.
-2. Run `pnpm wt:clean`. It removes worktrees left over from merged PRs. If it fails, note it and carry on.
-3. Get a worktree. Check where you are with `git rev-parse --show-toplevel`:
+2. Get a worktree. Check where you are with `git rev-parse --show-toplevel`:
 
    - **The path contains `.claude/worktrees/`:** Claude already made a worktree for this thread. Do not make another. Run these in it:
 
@@ -29,6 +28,7 @@ Takes a task from a fresh worktree to an open pull request that is ready for the
 
    - **Any other checkout:** run `pnpm wt <branch>`, then work in the folder it prints. If it says the folder exists, use that folder.
 
+3. Run `pnpm wt:clean`. It removes worktrees left over from merged PRs. If it fails, note it and carry on.
 4. Read `AGENTS.md` and the doc it lists for your area. Then plan from the code: what changes, in what order, and how you will check it.
 
 ## 2. Build
