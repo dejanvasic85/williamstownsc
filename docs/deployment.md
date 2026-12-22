@@ -15,10 +15,12 @@ To undo a bad deploy, promote the previous deployment in Vercel.
 
 `.github/workflows/ci.yml` runs on every pull request and on `main`:
 
-1. **Verify**: build, type generation (lint reads the types), lint, dead code, type check, format check and unit tests.
+1. **Verify**: workflow lint, format check, type generation (lint reads the types), lint, build, dead code, type check and unit tests. The quick checks run first, so a bad PR fails early.
 2. **E2E Tests**: waits for the Vercel deployment, runs the smoke test, then runs the Playwright tests ([e2e.md](e2e.md)).
 
 Both jobs pull their env vars from Vercel, so CI has no copy of its own to update.
+
+Workflows can only read the repo by default. If a job needs more, add `permissions` to that job, not to the whole workflow. `main` requires the **Verify** and **E2E Tests** checks by name, so if you rename either job, update the `main` ruleset in GitHub too.
 
 ### Smoke test
 
