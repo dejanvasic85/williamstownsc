@@ -16,6 +16,9 @@ yarn.lock
 .next
 next-end.d.ts
 
+# Vitest
+coverage
+
 # Playwright
 test-results
 playwright-report

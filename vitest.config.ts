@@ -5,7 +5,20 @@ export default defineConfig({
 	test: {
 		environment: 'node',
 		include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
-		setupFiles: ['./src/testEnv.ts']
+		setupFiles: ['./src/testEnv.ts'],
+		coverage: {
+			provider: 'v8',
+			reporter: ['text', 'html'],
+			// Listed so files with no test still show, at 0%. Components are left to Playwright.
+			include: ['src/**/*.ts', 'scripts/**/*.ts'],
+			exclude: [
+				'**/*.test.ts',
+				'**/*.d.ts',
+				'src/testEnv.ts',
+				'src/sanity/sanity.types.ts',
+				'src/sanity/schema/**'
+			]
+		}
 	},
 	resolve: {
 		alias: {

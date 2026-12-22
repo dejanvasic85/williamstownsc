@@ -91,6 +91,8 @@ const eslintConfig = defineConfig([
 		'build/**',
 		'dist/**',
 		'next-env.d.ts',
+		// Vitest:
+		'coverage/**',
 		// Playwright:
 		'test-results/**',
 		'playwright-report/**',

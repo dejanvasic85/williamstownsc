@@ -39,7 +39,7 @@ jobs:
       - name: Format
         run: pnpm run format:check
       - name: Unit tests
-        run: pnpm run test
+        run: pnpm run test:coverage
 
   e2e:
     name: E2E Tests

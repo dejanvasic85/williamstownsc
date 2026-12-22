@@ -69,9 +69,61 @@ describe('toTeam', () => {
 		]);
 		expect(team?.players).toEqual([]);
 	});
+
+	it('keeps the squad details of a named player', () => {
+		const [player] = teamRowValue.players;
+		const team = toTeam({
+			...teamRowValue,
+			players: [
+				{
+					...player,
+					person: { ...player.person, name: 'Alex Lee' },
+					areaOfPitch: 'forward',
+					isCaptain: true
+				}
+			]
+		});
+
+		expect(team?.players).toEqual([
+			{
+				person: { _id: 'p-2', name: 'Alex Lee', photo: undefined, dateOfBirth: undefined },
+				photo: undefined,
+				shirtNumber: 9,
+				position: undefined,
+				areaOfPitch: 'forward',
+				isCaptain: true,
+				isViceCaptain: undefined,
+				intro: undefined
+			}
+		]);
+	});
+
+	it('gives empty lists when coaches and players are not set', () => {
+		const team = toTeam({ ...teamRowValue, coachingStaff: undefined, players: undefined });
+
+		expect(team).toMatchObject({ coachingStaff: [], players: [] });
+	});
+
+	it('gives a coach with no title an empty one', () => {
+		const [coach] = teamRowValue.coachingStaff;
+		const team = toTeam({ ...teamRowValue, coachingStaff: [{ ...coach, title: undefined }] });
+
+		expect(team?.coachingStaff[0].title).toBe('');
+	});
+
+	it('returns null when the team has no age group', () => {
+		expect(toTeam({ ...teamRowValue, ageGroup: undefined })).toBeNull();
+	});
 });
 
 describe('toHomepageNextMatchTeam', () => {
+	it('keeps the slug and display name', () => {
+		expect(toHomepageNextMatchTeam({ slug: 'seniors', displayName: 'Senior Men' })).toEqual({
+			slug: 'seniors',
+			displayName: 'Senior Men'
+		});
+	});
+
 	it('returns null when the display name is missing', () => {
 		expect(toHomepageNextMatchTeam({ slug: 'seniors', displayName: undefined })).toBeNull();
 	});
