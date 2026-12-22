@@ -16,7 +16,7 @@ const juniorAgeGroups: AgeGroup[] = [
 	'18'
 ];
 
-export function getTabCategory(ageGroup: AgeGroup, gender?: TeamBase['gender']): TabCategory {
+function getTabCategory(ageGroup: AgeGroup, gender?: TeamBase['gender']): TabCategory {
 	if (ageGroup === 'seniors') return 'seniors';
 	if (ageGroup === 'reserves') return 'reserves';
 	if (ageGroup === 'metros') return 'metros';
@@ -24,7 +24,7 @@ export function getTabCategory(ageGroup: AgeGroup, gender?: TeamBase['gender']):
 	return gender === 'female' ? 'juniorGirls' : 'juniorBoys';
 }
 
-export function sortTeams<T extends TeamBase>(teams: T[]): T[] {
+function sortTeams<T extends TeamBase>(teams: T[]): T[] {
 	return [...teams].sort((a, b) => {
 		const aIsJunior = juniorAgeGroups.includes(a.ageGroup);
 		const bIsJunior = juniorAgeGroups.includes(b.ageGroup);

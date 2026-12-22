@@ -4,8 +4,7 @@ import { toEnquiryDetails } from './contactFormMapper';
 import type { ContactFormData } from './contactFormSchema';
 import { sendEmail } from './email';
 
-export const contactTypes = ['player', 'coach', 'sponsor', 'program', 'general'] as const;
-export type ContactType = (typeof contactTypes)[number];
+export type ContactType = 'player' | 'coach' | 'sponsor' | 'program' | 'general';
 
 const typeLabels: Record<ContactType, string> = {
 	player: 'Player Registration',

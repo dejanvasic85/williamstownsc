@@ -31,6 +31,9 @@ jobs:
         run: pnpm run build
       - name: Lint
         run: pnpm run lint
+      # Needs the Sanity types the build generates.
+      - name: Dead code
+        run: pnpm run dead-code
       - name: Type check
         run: pnpm run type:check
       - name: Format

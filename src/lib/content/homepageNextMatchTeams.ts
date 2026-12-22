@@ -14,7 +14,7 @@ import type { Tenant } from '@/tenants/schema/tenantSchema';
 const log = logger.child({ module: 'homepage-next-match-teams' });
 const maxHomepageNextMatchTeams = 2;
 
-export const homepageNextMatchTeamsQuery = defineQuery(`
+const homepageNextMatchTeamsQuery = defineQuery(`
   *[_type == "team" && showNextMatchOnHomepage == true] {
     "slug": slug.current,
     "displayName": select(homepageDisplayName != null && homepageDisplayName != "" => homepageDisplayName, name),
@@ -24,8 +24,6 @@ export const homepageNextMatchTeamsQuery = defineQuery(`
     displayName
   }
 `);
-
-export type { HomepageNextMatchTeam };
 
 /** Teams for the homepage next-match countdown. Capped at 2 in the query, so callers don't. */
 export async function getHomepageNextMatchTeams(tenant: Tenant): Promise<HomepageNextMatchTeam[]> {

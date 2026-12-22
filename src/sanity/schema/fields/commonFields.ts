@@ -92,16 +92,6 @@ export const bodyField = defineField({
 });
 
 /**
- * Rich text body field without images (for simpler pages)
- */
-export const bodyFieldNoImages = defineField({
-	name: 'body',
-	title: 'Main Content',
-	type: 'array',
-	of: [richTextBlockConfig]
-});
-
-/**
  * Featured image field with alt text
  */
 export const featuredImageField = defineField({
@@ -128,36 +118,4 @@ export const seoField = defineField({
 	name: 'seo',
 	title: 'SEO',
 	type: 'seo'
-});
-
-/**
- * Published status field
- */
-export const publishedField = defineField({
-	name: 'published',
-	title: 'Published',
-	type: 'boolean',
-	description: 'Set to true to make this page visible on the website',
-	initialValue: true
-});
-
-/**
- * Published date field
- */
-export const publishedAtField = defineField({
-	name: 'publishedAt',
-	title: 'Published Date',
-	type: 'datetime',
-	initialValue: () => new Date().toISOString()
-});
-
-/**
- * Last updated date field (for legal pages)
- */
-export const lastUpdatedField = defineField({
-	name: 'lastUpdated',
-	title: 'Last Updated',
-	type: 'datetime',
-	description: 'Date this content was last updated',
-	validation: (Rule) => Rule.required()
 });

@@ -16,7 +16,7 @@ type LocationSchema = {
 	};
 };
 
-export function generateLocationSchema(location: Location): LocationSchema {
+function generateLocationSchema(location: Location): LocationSchema {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'SportsActivityLocation',

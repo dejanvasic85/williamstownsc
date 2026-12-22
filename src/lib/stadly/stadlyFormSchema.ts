@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const stadlyFormKindValues = ['player', 'coach', 'general'] as const;
+const stadlyFormKindValues = ['player', 'coach', 'general'] as const;
 
 const stadlyFormSchema = z.object({
 	name: z.string().min(1),

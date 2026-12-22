@@ -2,13 +2,13 @@ import { defineQuery } from 'next-sanity';
 import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
 import { type SanityImageProject, urlFor } from '@/sanity/lib/image';
-import type { AllSponsorsQueryResult, Sponsor } from '@/sanity/sanity.types';
+import type { Sponsor, SponsorsByTierQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
 type CardSize = 'large' | 'medium' | 'small';
 
-type SponsorWithExpandedType = NullToUndefined<AllSponsorsQueryResult[number]>;
+type SponsorWithExpandedType = NullToUndefined<SponsorsByTierQueryResult[number]>;
 
 export type TransformedSponsor = Pick<Sponsor, '_id' | 'website'> & {
 	name: string;
@@ -27,12 +27,6 @@ export type SponsorTier = {
 	description: string;
 	cardSize: CardSize;
 	sponsors: TransformedSponsor[];
-};
-
-export type SponsorTypeData = {
-	name: string;
-	description: string;
-	order: number;
 };
 
 const defaultTierOrder = 999;
@@ -98,10 +92,6 @@ const sponsorFields = `
 	website
 `;
 
-const allSponsorsQuery = defineQuery(`*[_type == "sponsor"] | order(order asc, name asc) {
-	${sponsorFields}
-}`);
-
 const featuredSponsorsQuery =
 	defineQuery(`*[_type == "sponsor" && showOnHomepage == true] | order(order asc, name asc) {
 	${sponsorFields}
@@ -111,28 +101,6 @@ const sponsorsByTierQuery =
 	defineQuery(`*[_type == "sponsor"] | order(type->order asc, order asc, name asc) {
 	${sponsorFields}
 }`);
-
-const sponsorTypesQuery = defineQuery(`*[_type == "sponsorType"] | order(order asc) {
-	name,
-	description,
-	order
-}`);
-
-export async function getAllSponsors(tenant: Tenant): Promise<TransformedSponsor[]> {
-	const sponsors = nullToUndefined(
-		await getSanityClient(tenant).fetch(
-			allSponsorsQuery,
-			{},
-			{
-				next: {
-					tags: [buildTenantCacheTag(tenant, 'sponsor'), buildTenantCacheTag(tenant, 'sponsorType')]
-				}
-			}
-		)
-	);
-
-	return sponsors.map((sponsor) => transformSponsor(tenant.sanity, sponsor));
-}
 
 export async function getFeaturedSponsors(tenant: Tenant): Promise<TransformedSponsor[]> {
 	const sponsors = nullToUndefined(
@@ -164,26 +132,4 @@ export async function getSponsorsGroupedByTier(tenant: Tenant): Promise<SponsorT
 	);
 
 	return groupSponsorsByTier(tenant.sanity, sponsors);
-}
-
-export async function getAllSponsorTypes(tenant: Tenant): Promise<SponsorTypeData[]> {
-	const sponsorTypes = nullToUndefined(
-		await getSanityClient(tenant).fetch(
-			sponsorTypesQuery,
-			{},
-			{ next: { tags: [buildTenantCacheTag(tenant, 'sponsorType')] } }
-		)
-	);
-
-	return sponsorTypes.flatMap((sponsorType) =>
-		sponsorType.name
-			? [
-					{
-						name: sponsorType.name,
-						description: sponsorType.description ?? '',
-						order: sponsorType.order ?? defaultTierOrder
-					}
-				]
-			: []
-	);
 }

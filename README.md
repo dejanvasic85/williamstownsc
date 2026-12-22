@@ -34,6 +34,7 @@
 - **Zod**: Schema validation for environment variables
 - **Prettier**: Code formatting
 - **ESLint**: Code linting
+- **Fallow**: Finds unused files, exports and dependencies
 - **Husky**: Git hooks for code quality
 - **Vercel**: Hosting and deployment
 

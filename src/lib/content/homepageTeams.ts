@@ -10,7 +10,7 @@ import type { Tenant } from '@/tenants/schema/tenantSchema';
 
 const log = logger.child({ module: 'homepage-teams' });
 
-export const homepageTeamsQuery = defineQuery(`
+const homepageTeamsQuery = defineQuery(`
   *[_type == "team" && showOnHomepage == true] | order(order asc) {
     _id,
     name,

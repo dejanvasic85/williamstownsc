@@ -129,7 +129,7 @@ async function pollInstagramContainerStatus(
 	throw new Error('Instagram container processing timeout');
 }
 
-export async function publishToFacebook(
+async function publishToFacebook(
 	article: SocialPublishArticle,
 	config: MetaConfig
 ): Promise<PublishResult> {
@@ -166,7 +166,7 @@ export async function publishToFacebook(
 	}
 }
 
-export async function publishToInstagram(
+async function publishToInstagram(
 	article: SocialPublishArticle,
 	config: MetaConfig
 ): Promise<PublishResult> {

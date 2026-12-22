@@ -1,0 +1,17 @@
+{
+	"$schema": "./node_modules/fallow/schema.json",
+	// A type used only in its own file may stay exported, so callers can name it.
+	"ignoreExportsUsedInFile": {
+		"type": true,
+		"interface": true
+	},
+	"ignoreDependencies": [
+		// src/lib/fonts.ts loads the font files by path, not by import.
+		"@fontsource/*",
+		// src/lib/logger.ts names it as a pino transport, not by import.
+		"pino-pretty"
+	],
+	"rules": {
+		"require-suppression-reason": "error"
+	}
+}
