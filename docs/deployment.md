@@ -16,9 +16,17 @@ To undo a bad deploy, promote the previous deployment in Vercel.
 `.github/workflows/ci.yml` runs on every pull request and on `main`:
 
 1. **Verify**: build, lint, dead code, type check, format check and unit tests.
-2. **E2E Tests**: waits for the Vercel deployment, then tests it ([e2e.md](e2e.md)).
+2. **E2E Tests**: waits for the Vercel deployment, runs the smoke test, then runs the Playwright tests ([e2e.md](e2e.md)).
 
 Both jobs pull their env vars from Vercel, so CI has no copy of its own to update.
+
+### Smoke test
+
+`scripts/smokeTest.ts` asks the new deployment for `/api/health` up to 6 times, 10 seconds apart. If it never passes, the job fails. On `main` it checks the live site.
+
+`/api/health` returns 200 when Sanity answers for every club, and 503 when it does not. The Vercel logs name the club and the error.
+
+To check a site by hand, run `pnpm run test:smoke https://www.williamstownsc.com`.
 
 ## Env vars
 
