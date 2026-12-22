@@ -1,15 +1,9 @@
 'use server';
 
 import { headers } from 'next/headers';
-import { getClientConfig } from '@/lib/config';
-import { sendContactFormEmails } from '@/lib/contact/contactEmail';
-import { contactFormSchema } from '@/lib/contact/contactFormSchema';
-import { sendEnquiryToStadly } from '@/lib/contact/stadlyEnquiry';
-import { saveFormSubmission } from '@/lib/content/formSubmission';
-import { getSiteSettings } from '@/lib/content/siteSettings';
+import { type ContactFormError, submitEnquiry } from '@/lib/contact/contactFormService';
+import type { SubmissionMetadata } from '@/lib/content/formSubmission';
 import logger from '@/lib/logger';
-import { recaptchaAction } from '@/lib/recaptcha/constants';
-import { verifyRecaptchaToken } from '@/lib/recaptcha/verifyToken';
 import { getTenantFromHeaders } from '@/tenants/request';
 
 const log = logger.child({ module: 'contact-form' });
@@ -17,134 +11,57 @@ const log = logger.child({ module: 'contact-form' });
 export type FormState = {
 	success: boolean;
 	message: string;
-	error?: string;
 };
+
+const successMessage =
+	'Thank you for your message! We have received your enquiry and will get back to you soon.';
+const unexpectedErrorMessage = 'Something went wrong. Please try again later.';
+
+const failureMessages: Record<ContactFormError, string> = {
+	'invalid-form': 'Please check your form and try again.',
+	'recaptcha-failed': 'Security verification failed. Please try again.',
+	'email-settings-missing': 'Email configuration not found. Please contact the administrator.',
+	'recipient-missing': 'Recipient email not configured. Please contact the administrator.',
+	'sender-missing': 'Sender email not configured. Please contact the administrator.',
+	'email-failed': unexpectedErrorMessage
+};
+
+async function getSubmissionMetadata(): Promise<SubmissionMetadata> {
+	const requestHeaders = await headers();
+	return {
+		userAgent: requestHeaders.get('user-agent') ?? undefined,
+		ipAddress:
+			requestHeaders.get('x-forwarded-for')?.split(',')[0] ??
+			requestHeaders.get('x-real-ip') ??
+			undefined
+	};
+}
 
 export async function submitContactForm(
 	_prevState: FormState | null,
 	formData: FormData
 ): Promise<FormState> {
 	try {
-		// Convert FormData to object and let Zod handle parsing
-		const rawData = Object.fromEntries(formData);
-		const validationResult = contactFormSchema.safeParse(rawData);
-
-		if (!validationResult.success) {
-			return {
-				success: false,
-				message: 'Please check your form and try again.',
-				error: validationResult.error.issues.map((i) => i.message).join(', ')
-			};
-		}
-
-		const data = validationResult.data;
-
-		// Get request metadata (used for both reCAPTCHA and Sanity)
-		const requestHeaders = await headers();
-		const userAgent = requestHeaders.get('user-agent') ?? undefined;
-		const ipAddress =
-			requestHeaders.get('x-forwarded-for')?.split(',')[0] ??
-			requestHeaders.get('x-real-ip') ??
-			undefined;
-
-		// Verify reCAPTCHA token - required when reCAPTCHA is configured
-		const clientConfig = getClientConfig();
-		const recaptchaEnabled = !!clientConfig.recaptchaSiteKey;
-
-		if (recaptchaEnabled) {
-			if (!data.recaptchaToken) {
-				return {
-					success: false,
-					message: 'Security verification failed. Please try again.',
-					error: 'Missing reCAPTCHA token'
-				};
-			}
-
-			const recaptchaResult = await verifyRecaptchaToken(
-				data.recaptchaToken,
-				recaptchaAction,
-				userAgent,
-				ipAddress
-			);
-
-			if (!recaptchaResult.success) {
-				return {
-					success: false,
-					message: 'Security verification failed. Please try again.',
-					error: recaptchaResult.error
-				};
-			}
-		}
-
 		const tenant = await getTenantFromHeaders();
-
 		if (!tenant) {
-			return {
-				success: false,
-				message: 'Something went wrong. Please try again later.',
-				error: 'Unknown club'
-			};
+			log.warn('contact form sent for an unknown club');
+			return { success: false, message: unexpectedErrorMessage };
 		}
 
-		const settings = await getSiteSettings(tenant);
+		const result = await submitEnquiry({
+			fields: Object.fromEntries(formData),
+			metadata: await getSubmissionMetadata(),
+			tenant
+		});
 
-		if (!settings?.contactEmails) {
-			return {
-				success: false,
-				message: 'Email configuration not found. Please contact the administrator.',
-				error: 'Missing contactEmails in site settings'
-			};
+		if (!result.ok) {
+			log.warn({ error: result.error, tenant: tenant.slug }, 'contact form not submitted');
+			return { success: false, message: failureMessages[result.error] };
 		}
 
-		const { contactEmails } = settings;
-
-		// Get the appropriate recipient email based on contact type
-		const recipientEmail = contactEmails[data.contactType] || contactEmails.general;
-
-		if (!recipientEmail) {
-			return {
-				success: false,
-				message: 'Recipient email not configured. Please contact the administrator.',
-				error: `No email configured for ${data.contactType} enquiries`
-			};
-		}
-
-		// Get the from email address
-		const emailFrom = contactEmails.from;
-
-		if (!emailFrom) {
-			return {
-				success: false,
-				message: 'Sender email not configured. Please contact the administrator.',
-				error: 'Missing from email address in site settings'
-			};
-		}
-
-		// Save submission to Sanity
-		try {
-			await saveFormSubmission(tenant, data, { userAgent, ipAddress });
-		} catch (error) {
-			log.error({ err: error }, 'failed to save submission to Sanity');
-		}
-
-		// Send emails
-		await sendContactFormEmails(data, emailFrom, recipientEmail, tenant);
-
-		// Forward to the club's stadly inbox last. Failures are logged there, never fatal here.
-		await sendEnquiryToStadly(data, tenant);
-
-		return {
-			success: true,
-			message:
-				'Thank you for your message! We have received your enquiry and will get back to you soon.'
-		};
+		return { success: true, message: successMessage };
 	} catch (error) {
 		log.error({ err: error }, 'contact form submission error');
-
-		return {
-			success: false,
-			message: 'Something went wrong. Please try again later.',
-			error: 'Internal server error'
-		};
+		return { success: false, message: unexpectedErrorMessage };
 	}
 }

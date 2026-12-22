@@ -42,6 +42,8 @@ These rules cover everything a person reads: chat, code comments, commits, issue
 - **`src/tenants`**: decides which club a request is for, and holds each club's config
 - **`src/sanity`**: schema, Studio setup and Sanity clients
 
+**Return a `Result` (`src/lib/result.ts`) from a service that can fail in ways you expect**, such as a rejected token or another system being down. List every failure code in the return type, and test each one. Throw only for bugs and missing config. Content fetches still throw, so `error.tsx` catches them.
+
 **NEVER** create "helpers" or "utils". Name the module for what it does: a service, mapper or transformer.
 
 ## Product requirements

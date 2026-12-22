@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { type SocialPublishArticle, publishArticleToSocials } from './metaPublishService';
 
@@ -59,5 +59,125 @@ describe('publishArticleToSocials', () => {
 		process.env.WILLIAMSTOWN_META_INSTAGRAM_ACCOUNT_ID = 'instagram-id';
 
 		await expect(publishArticleToSocials(articleValue, socialTenantValue)).resolves.toEqual([]);
+	});
+});
+
+const instagramOnlyValue = { ...articleValue, publishToInstagram: true };
+const facebookOnlyValue = { ...articleValue, publishToFacebook: true };
+const fetchMock = vi.fn();
+
+function mockMetaResponses(...bodies: unknown[]): void {
+	bodies.forEach((body) => fetchMock.mockResolvedValueOnce(Response.json(body)));
+}
+
+describe('publishing to Meta', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.stubGlobal('fetch', fetchMock);
+		fetchMock.mockReset();
+		process.env.WILLIAMSTOWN_META_PAGE_ACCESS_TOKEN = 'page-token';
+		process.env.WILLIAMSTOWN_META_FACEBOOK_PAGE_ID = 'page-id';
+		process.env.WILLIAMSTOWN_META_INSTAGRAM_ACCOUNT_ID = 'instagram-id';
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	async function publish(article: SocialPublishArticle) {
+		const publishing = publishArticleToSocials(article, socialTenantValue);
+		await vi.runAllTimersAsync();
+		return publishing;
+	}
+
+	it('returns the Facebook post id', async () => {
+		mockMetaResponses({ id: 'photo-id', post_id: 'post-id' });
+
+		await expect(publish(facebookOnlyValue)).resolves.toEqual([
+			{ platform: 'facebook', result: { ok: true, value: 'post-id' } }
+		]);
+		const [url, init] = fetchMock.mock.calls[0];
+		expect(url).toBe('https://graph.facebook.com/v22.0/page-id/photos');
+		expect(init.headers.Authorization).toBe('Bearer page-token');
+		expect(new URLSearchParams(init.body).get('url')).toBe(articleValue.imageUrl);
+	});
+
+	it('waits for the Instagram container, then returns the post id', async () => {
+		mockMetaResponses(
+			{ id: 'container-id' },
+			{ status_code: 'IN_PROGRESS' },
+			{ status_code: 'FINISHED' },
+			{ id: 'post-id' }
+		);
+
+		await expect(publish(instagramOnlyValue)).resolves.toEqual([
+			{ platform: 'instagram', result: { ok: true, value: 'post-id' } }
+		]);
+		expect(new URLSearchParams(fetchMock.mock.calls[3][1].body).get('creation_id')).toBe(
+			'container-id'
+		);
+	});
+
+	it('fails with meta-rejected when Meta returns an error', async () => {
+		fetchMock.mockResolvedValue(
+			Response.json({ error: { message: 'Token expired' } }, { status: 400 })
+		);
+
+		await expect(publish(facebookOnlyValue)).resolves.toEqual([
+			{ platform: 'facebook', result: { ok: false, error: 'meta-rejected' } }
+		]);
+	});
+
+	it('fails with meta-rejected when the error is not JSON', async () => {
+		fetchMock.mockResolvedValue(new Response('<html>', { status: 502 }));
+
+		await expect(publish(facebookOnlyValue)).resolves.toEqual([
+			{ platform: 'facebook', result: { ok: false, error: 'meta-rejected' } }
+		]);
+	});
+
+	it('fails with meta-unreachable when the request cannot be sent', async () => {
+		fetchMock.mockRejectedValue(new Error('network down'));
+
+		await expect(publish(facebookOnlyValue)).resolves.toEqual([
+			{ platform: 'facebook', result: { ok: false, error: 'meta-unreachable' } }
+		]);
+	});
+
+	it.each([
+		['instagram-container-error', 'ERROR'],
+		['instagram-container-expired', 'EXPIRED']
+	])('fails with %s when the container status is %s', async (error, status_code) => {
+		mockMetaResponses({ id: 'container-id' }, { status_code });
+
+		await expect(publish(instagramOnlyValue)).resolves.toEqual([
+			{ platform: 'instagram', result: { ok: false, error } }
+		]);
+	});
+
+	it('fails with instagram-container-timeout when the container never finishes', async () => {
+		fetchMock.mockImplementation(async () =>
+			Response.json({ id: 'container-id', status_code: 'IN_PROGRESS' })
+		);
+
+		await expect(publish(instagramOnlyValue)).resolves.toEqual([
+			{ platform: 'instagram', result: { ok: false, error: 'instagram-container-timeout' } }
+		]);
+	});
+
+	it('reports each platform on its own', async () => {
+		fetchMock.mockImplementation(async (url: string) =>
+			url.includes('/photos')
+				? Response.json({ id: 'photo-id', post_id: 'post-id' })
+				: new Response(null, { status: 500 })
+		);
+
+		await expect(
+			publish({ ...articleValue, publishToFacebook: true, publishToInstagram: true })
+		).resolves.toEqual([
+			{ platform: 'facebook', result: { ok: true, value: 'post-id' } },
+			{ platform: 'instagram', result: { ok: false, error: 'meta-rejected' } }
+		]);
 	});
 });

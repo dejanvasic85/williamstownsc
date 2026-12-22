@@ -5,7 +5,7 @@ import { getSocialPublishConfig } from '@/lib/config';
 import { getArticleForSocialPublish } from '@/lib/content/news';
 import { getSiteSettings } from '@/lib/content/siteSettings';
 import logger from '@/lib/logger';
-import { publishArticleToSocials } from '@/lib/social/metaPublishService';
+import { type PublishResult, publishArticleToSocials } from '@/lib/social/metaPublishService';
 import { buildUrl } from '@/lib/url/buildUrl';
 import { getTenantFromHeaders } from '@/tenants/request';
 
@@ -22,6 +22,19 @@ const webhookPayloadSchema = z.object({
 		})
 		.optional()
 });
+
+type PlatformResponse = {
+	platform: PublishResult['platform'];
+	success: boolean;
+	postId?: string;
+	error?: string;
+};
+
+function toPlatformResponse({ platform, result }: PublishResult): PlatformResponse {
+	return result.ok
+		? { platform, success: true, postId: result.value }
+		: { platform, success: false, error: result.error };
+}
 
 export async function POST(request: NextRequest) {
 	try {
@@ -109,7 +122,7 @@ export async function POST(request: NextRequest) {
 
 		const articleUrl = buildUrl(siteSettings.canonicalUrl, 'news', article.slug);
 
-		const results = await publishArticleToSocials(
+		const publishResults = await publishArticleToSocials(
 			{
 				title: article.title,
 				excerpt: article.excerpt,
@@ -121,6 +134,7 @@ export async function POST(request: NextRequest) {
 			tenant
 		);
 
+		const results = publishResults.map(toPlatformResponse);
 		const successCount = results.filter((r) => r.success).length;
 		const failureCount = results.filter((r) => !r.success).length;
 

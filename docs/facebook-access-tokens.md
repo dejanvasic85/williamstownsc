@@ -87,3 +87,5 @@ curl -X POST http://localhost:3003/api/social-publish \
     "_type": "newsArticle"
   }'
 ```
+
+If a platform fails, its entry in `results` has an `error` code. `meta-rejected` means Meta refused the request, often because the token is wrong or has expired. Meta's own message is in the server logs, next to `Meta API rejected the request`.
