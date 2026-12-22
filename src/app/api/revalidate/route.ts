@@ -1,12 +1,15 @@
 import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
+import { z } from 'zod';
 import logger from '@/lib/logger';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import { getTenantFromHeaders } from '@/tenants/request';
 import { getTenantSecret } from '@/tenants/secrets/tenantSecrets';
 
 const log = logger.child({ route: '/api/revalidate' });
+
+const webhookPayloadSchema = z.object({ _type: z.string().min(1) });
 
 const allowedContentTypes = new Set([
 	'announcement',
@@ -44,17 +47,17 @@ export async function POST(request: NextRequest) {
 		}
 
 		// Extract content type from request body
-		const body = await request.json();
-		log.info({ contentType: body._type }, 'revalidation request received');
+		const payload = webhookPayloadSchema.safeParse(await request.json());
 
-		const contentType = body._type;
-
-		if (!contentType) {
+		if (!payload.success) {
 			return NextResponse.json(
 				{ error: 'Content type required in request body (_type field)' },
 				{ status: 400 }
 			);
 		}
+
+		const { _type: contentType } = payload.data;
+		log.info({ contentType }, 'revalidation request received');
 
 		// Validate content type against allowlist
 		if (!isValidContentType(contentType)) {
@@ -92,7 +95,7 @@ export async function POST(request: NextRequest) {
 	}
 }
 
-export async function GET() {
+export function GET() {
 	return NextResponse.json({
 		message: 'Revalidation API is working',
 		endpoint: '/api/revalidate',

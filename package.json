@@ -18,7 +18,7 @@
 		"format": "prettier . --write .",
 		"format:check": "prettier . --check",
 		"prepare": "husky",
-		"type:gen": "sanity schema extract --force --path src/sanity && sanity typegen generate",
+		"type:gen": "sanity schema extract --force --path src/sanity && sanity typegen generate && next typegen",
 		"type:check": "tsc --noEmit",
 		"test": "vitest run --passWithNoTests",
 		"test:watch": "vitest",
@@ -82,6 +82,7 @@
 		"prettier-plugin-tailwindcss": "0.8.1",
 		"tailwindcss": "4.3.3",
 		"typescript": "6.0.3",
+		"typescript-eslint": "8.76.0",
 		"vitest": "5.0.0"
 	},
 	"lint-staged": {

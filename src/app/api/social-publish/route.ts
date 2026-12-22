@@ -45,21 +45,19 @@ export async function POST(request: NextRequest) {
 			return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 		}
 
-		const body = await request.json();
-		log.info({ articleId: body._id, contentType: body._type }, 'social publish request received');
-
-		const validationResult = webhookPayloadSchema.safeParse(body);
+		const validationResult = webhookPayloadSchema.safeParse(await request.json());
 		if (!validationResult.success) {
 			return NextResponse.json(
 				{
 					error: 'Invalid payload',
-					details: validationResult.error.flatten()
+					details: z.flattenError(validationResult.error)
 				},
 				{ status: 400 }
 			);
 		}
 
 		const { _id, _type } = validationResult.data;
+		log.info({ articleId: _id, contentType: _type }, 'social publish request received');
 
 		if (_type !== 'newsArticle') {
 			return NextResponse.json(
@@ -190,7 +188,7 @@ export async function POST(request: NextRequest) {
 	}
 }
 
-export async function GET() {
+export function GET() {
 	return NextResponse.json({
 		message: 'Social Publishing API',
 		endpoint: '/api/social-publish',

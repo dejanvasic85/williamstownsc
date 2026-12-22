@@ -37,10 +37,10 @@ export async function generateMetadata({ params }: TeamDetailPageProps): Promise
 	}
 
 	return {
-		title: withClubSuffix(`${team.name}`, siteSettings?.clubName),
+		title: withClubSuffix(team.name, siteSettings?.clubName),
 		description: `Meet the ${team.name} squad, coaching staff, and players${atClub(siteSettings?.clubName)}.`,
 		openGraph: {
-			title: withClubSuffix(`${team.name}`, siteSettings?.clubName),
+			title: withClubSuffix(team.name, siteSettings?.clubName),
 			description: `Meet the ${team.name} squad, coaching staff, and players${atClub(siteSettings?.clubName)}.`,
 			images: team.photo?.asset?.url ? [{ url: team.photo.asset.url }] : []
 		}
@@ -87,7 +87,7 @@ export default async function TeamDetailPage({ params }: TeamDetailPageProps) {
 
 			{localFixtures && <TeamMatchesPreview nextMatch={nextMatch} previousMatch={previousMatch} />}
 
-			{team.coachingStaff && team.coachingStaff.length > 0 && (
+			{team.coachingStaff.length > 0 && (
 				<div className="mt-10 space-y-8">
 					<h2 className="text-2xl font-black tracking-wide uppercase">Coaching Staff</h2>
 					<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

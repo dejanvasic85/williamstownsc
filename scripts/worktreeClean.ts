@@ -38,7 +38,7 @@ function fetchMergedPrs(mainRoot: string): MergedPr[] {
 		cwd: mainRoot,
 		encoding: 'utf8'
 	});
-	return JSON.parse(output);
+	return JSON.parse(output) as MergedPr[];
 }
 
 /** Claude's lock names a shared process that outlives each thread, so only a working folder shows use. */

@@ -19,8 +19,7 @@ const homepageTeamsQuery = defineQuery(`
       asset-> {
         _ref,
         url
-      },
-      alt
+      }
     },
     description
   }

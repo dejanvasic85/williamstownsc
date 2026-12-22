@@ -34,14 +34,11 @@ const contentTypeLabels: Record<string, string> = {
 };
 
 function groupResultsByType(results: SearchResult[]) {
-	const groups: Record<string, SearchResult[]> = {};
+	const groups = new Map<string, SearchResult[]>();
 
 	results.forEach((result) => {
 		const groupLabel = contentTypeLabels[result._type] || 'Other';
-		if (!groups[groupLabel]) {
-			groups[groupLabel] = [];
-		}
-		groups[groupLabel].push(result);
+		groups.set(groupLabel, [...(groups.get(groupLabel) ?? []), result]);
 	});
 
 	return groups;
@@ -138,7 +135,7 @@ export function SearchResults({ results, isLoading, error, query }: SearchResult
 				Found {results.length} result{results.length === 1 ? '' : 's'}
 			</div>
 			<div className="space-y-6">
-				{Object.entries(groupedResults).map(([type, typeResults]) => (
+				{Array.from(groupedResults, ([type, typeResults]) => (
 					<div key={type}>
 						<h3 className="text-base-content/80 mb-2 text-xs font-semibold uppercase">{type}</h3>
 						<ul role="list" className="space-y-2">

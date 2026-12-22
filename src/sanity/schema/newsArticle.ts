@@ -1,4 +1,11 @@
-import { defineField, defineType } from 'sanity';
+import { type PreviewValue, defineField, defineType } from 'sanity';
+
+type NewsArticlePreview = {
+	title?: string;
+	media?: PreviewValue['media'];
+	publishedAt?: string;
+	featured?: boolean;
+};
 
 export const newsArticle = defineType({
 	name: 'newsArticle',
@@ -135,7 +142,7 @@ export const newsArticle = defineType({
 			publishedAt: 'publishedAt',
 			featured: 'featured'
 		},
-		prepare({ title, media, publishedAt, featured }) {
+		prepare({ title, media, publishedAt, featured }: NewsArticlePreview) {
 			const date = publishedAt ? new Date(publishedAt).toLocaleDateString() : 'No date';
 			return {
 				title,

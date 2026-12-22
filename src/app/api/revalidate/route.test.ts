@@ -71,4 +71,14 @@ describe('POST /api/revalidate', () => {
 		expect(response.status).toBe(401);
 		expect(revalidateTagMock).not.toHaveBeenCalled();
 	});
+
+	it.each([{}, { _type: '' }, { _type: ['newsPage'] }, null])(
+		'returns 400 and revalidates nothing when the body is %j',
+		async (body) => {
+			const response = await POST(makeRequest(validSecret, body));
+
+			expect(response.status).toBe(400);
+			expect(revalidateTagMock).not.toHaveBeenCalled();
+		}
+	);
 });

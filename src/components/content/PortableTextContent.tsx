@@ -31,7 +31,9 @@ interface ListGroup {
 	items: SanityBlock[];
 }
 
-type BlockOrList = SanityBlock | SanityImageBlock | ListGroup;
+type SupportedBlock = SanityBlock | SanityImageBlock;
+
+type BlockOrList = SupportedBlock | ListGroup;
 
 interface PortableTextContentProps {
 	blocks: unknown[];
@@ -40,13 +42,22 @@ interface PortableTextContentProps {
 	headingLevel?: 'page' | 'section';
 }
 
+function isSupportedBlock(block: unknown): block is SupportedBlock {
+	return (
+		typeof block === 'object' &&
+		block !== null &&
+		'_type' in block &&
+		(block._type === 'block' || block._type === 'image')
+	);
+}
+
 export function PortableTextContent({
 	blocks,
 	sanity,
 	className = 'prose max-w-none',
 	headingLevel = 'page'
 }: PortableTextContentProps) {
-	if (!blocks || blocks.length === 0) {
+	if (blocks.length === 0) {
 		return null;
 	}
 
@@ -84,25 +95,24 @@ export function PortableTextContent({
 		});
 	};
 
-	const renderBlock = (block: SanityBlock | SanityImageBlock, index: number) => {
+	const renderBlock = (block: SupportedBlock, index: number) => {
 		// Handle images
 		if (block._type === 'image') {
-			const imageBlock = block as SanityImageBlock;
-			const imageUrl = urlFor(sanity, imageBlock).width(900).url();
+			const imageUrl = urlFor(sanity, block).width(900).url();
 			return (
-				<figure key={imageBlock._key || index} className="my-8">
+				<figure key={block._key || index} className="my-8">
 					<Image
 						loader={sanityImageLoader}
 						src={imageUrl}
-						alt={imageBlock.alt || ''}
+						alt={block.alt || ''}
 						width={900}
 						height={600}
 						className="h-auto w-full rounded-lg"
 						sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 800px"
 					/>
-					{imageBlock.caption && (
+					{block.caption && (
 						<figcaption className="text-base-content/70 mt-2 text-center text-sm">
-							{imageBlock.caption}
+							{block.caption}
 						</figcaption>
 					)}
 				</figure>
@@ -110,88 +120,80 @@ export function PortableTextContent({
 		}
 
 		// Handle text blocks
-		if (block._type === 'block') {
-			const children = block.children || [];
+		const children = block.children || [];
 
-			// Handle headings
-			if (block.style === 'h2') {
-				return headingLevel === 'page' ? (
-					<h2 key={block._key || index} className={classes.h2}>
-						{renderChildren(children)}
-					</h2>
-				) : (
-					<h4 key={block._key || index} className={classes.h2}>
-						{renderChildren(children)}
-					</h4>
-				);
-			}
-
-			if (block.style === 'h3') {
-				return headingLevel === 'page' ? (
-					<h3 key={block._key || index} className={classes.h3}>
-						{renderChildren(children)}
-					</h3>
-				) : (
-					<h5 key={block._key || index} className={classes.h3}>
-						{renderChildren(children)}
-					</h5>
-				);
-			}
-
-			// Handle lists
-			if (block.listItem === 'bullet') {
-				return (
-					<li key={block._key || index} className="mb-2 leading-relaxed">
-						{renderChildren(children)}
-					</li>
-				);
-			}
-
-			if (block.listItem === 'number') {
-				return (
-					<li key={block._key || index} className="mb-2 leading-relaxed">
-						{renderChildren(children)}
-					</li>
-				);
-			}
-
-			// Regular paragraphs
-			return (
-				<p key={block._key || index} className="mb-4 leading-relaxed">
+		// Handle headings
+		if (block.style === 'h2') {
+			return headingLevel === 'page' ? (
+				<h2 key={block._key || index} className={classes.h2}>
 					{renderChildren(children)}
-				</p>
+				</h2>
+			) : (
+				<h4 key={block._key || index} className={classes.h2}>
+					{renderChildren(children)}
+				</h4>
 			);
 		}
 
-		return null;
+		if (block.style === 'h3') {
+			return headingLevel === 'page' ? (
+				<h3 key={block._key || index} className={classes.h3}>
+					{renderChildren(children)}
+				</h3>
+			) : (
+				<h5 key={block._key || index} className={classes.h3}>
+					{renderChildren(children)}
+				</h5>
+			);
+		}
+
+		// Handle lists
+		if (block.listItem === 'bullet') {
+			return (
+				<li key={block._key || index} className="mb-2 leading-relaxed">
+					{renderChildren(children)}
+				</li>
+			);
+		}
+
+		if (block.listItem === 'number') {
+			return (
+				<li key={block._key || index} className="mb-2 leading-relaxed">
+					{renderChildren(children)}
+				</li>
+			);
+		}
+
+		// Regular paragraphs
+		return (
+			<p key={block._key || index} className="mb-4 leading-relaxed">
+				{renderChildren(children)}
+			</p>
+		);
 	};
 
 	// Group list items
 	const groupedBlocks: BlockOrList[] = [];
 	let currentList: ListGroup | null = null;
 
-	blocks.forEach((block) => {
-		const typedBlock = block as SanityBlock | SanityImageBlock;
-		if (
-			typedBlock._type === 'block' &&
-			(typedBlock.listItem === 'bullet' || typedBlock.listItem === 'number')
-		) {
-			if (!currentList || currentList.type !== typedBlock.listItem) {
+	for (const block of blocks.filter(isSupportedBlock)) {
+		if (block._type === 'block' && (block.listItem === 'bullet' || block.listItem === 'number')) {
+			if (!currentList || currentList.type !== block.listItem) {
 				if (currentList) {
 					groupedBlocks.push(currentList);
 				}
-				currentList = { type: typedBlock.listItem, items: [typedBlock as SanityBlock] };
+				currentList = { type: block.listItem, items: [block] };
 			} else {
-				currentList.items.push(typedBlock as SanityBlock);
+				currentList.items.push(block);
 			}
 		} else {
 			if (currentList) {
 				groupedBlocks.push(currentList);
 				currentList = null;
 			}
-			groupedBlocks.push(typedBlock);
+			groupedBlocks.push(block);
 		}
-	});
+	}
 
 	if (currentList) {
 		groupedBlocks.push(currentList);

@@ -7,6 +7,13 @@ const areaOfPitchOptions = [
 	{ title: 'Forward', value: 'forward' }
 ];
 
+type PlayerPreview = {
+	personName?: string;
+	shirtNumber?: number;
+	position?: string;
+	isCaptain?: boolean;
+};
+
 export const player = defineType({
 	name: 'player',
 	title: 'Player',
@@ -85,10 +92,10 @@ export const player = defineType({
 			position: 'position',
 			isCaptain: 'isCaptain'
 		},
-		prepare({ personName, shirtNumber, position, isCaptain }) {
+		prepare({ personName, shirtNumber, position, isCaptain }: PlayerPreview) {
 			const captainBadge = isCaptain ? '(C)' : '';
 			return {
-				title: `${shirtNumber}. ${personName || 'Unknown Player'} ${captainBadge}`,
+				title: `${shirtNumber ?? '?'}. ${personName || 'Unknown Player'} ${captainBadge}`,
 				subtitle: position
 			};
 		}

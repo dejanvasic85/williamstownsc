@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity';
 
+type SponsorTypePreview = { title?: string; order?: number };
+
 export const sponsorType = defineType({
 	name: 'sponsorType',
 	title: 'Sponsor Type',
@@ -49,10 +51,10 @@ export const sponsorType = defineType({
 			title: 'name',
 			order: 'order'
 		},
-		prepare({ title, order }) {
+		prepare({ title, order }: SponsorTypePreview) {
 			return {
 				title,
-				subtitle: `Order: ${order}`
+				subtitle: `Order: ${order ?? 'not set'}`
 			};
 		}
 	}

@@ -55,6 +55,7 @@ export const tenantSchema = z.object({
 	theme: themeSchema
 });
 
+export type SecretSource = z.infer<typeof secretSourceSchema>;
 export type Tenant = z.infer<typeof tenantSchema>;
 
 export function defineTenant(config: Tenant): Tenant {

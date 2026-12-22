@@ -227,26 +227,33 @@ export async function getAllArticlesForFeed(tenant: Tenant) {
 		)
 	);
 
-	return articles
-		.filter((article) => article.slug?.current)
-		.map((article) => ({
-			_id: article._id,
-			title: article.title || '',
-			slug: article.slug!.current,
-			publishedAt: article.publishedAt || '',
-			excerpt: article.excerpt || '',
-			featuredImage: article.featuredImage
-				? {
-						url: urlFor(tenant.sanity, article.featuredImage)
-							.width(1200)
-							.height(630)
-							.fit('crop')
-							.url(),
-						alt: article.featuredImage?.alt,
-						mimeType: article.featuredImage.asset?.mimeType
-					}
-				: undefined
-		}));
+	return articles.flatMap((article) => {
+		const slug = article.slug?.current;
+		if (!slug) {
+			return [];
+		}
+
+		return [
+			{
+				_id: article._id,
+				title: article.title || '',
+				slug,
+				publishedAt: article.publishedAt || '',
+				excerpt: article.excerpt || '',
+				featuredImage: article.featuredImage
+					? {
+							url: urlFor(tenant.sanity, article.featuredImage)
+								.width(1200)
+								.height(630)
+								.fit('crop')
+								.url(),
+							alt: article.featuredImage.alt,
+							mimeType: article.featuredImage.asset?.mimeType
+						}
+					: undefined
+			}
+		];
+	});
 }
 
 export async function getArticleForSocialPublish(tenant: Tenant, _id: string) {

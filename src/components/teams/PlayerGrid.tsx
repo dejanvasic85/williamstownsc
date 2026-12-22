@@ -20,34 +20,18 @@ const positionLabels: Record<AreaOfPitch, string> = {
 const positionOrder: AreaOfPitch[] = ['goalkeeper', 'defender', 'midfielder', 'forward'];
 
 export function PlayerGrid({ players, sanity }: PlayerGridProps) {
-	const playersByPosition = players.reduce(
-		(acc, player) => {
-			const area = player.areaOfPitch;
-			if (area && positionOrder.includes(area as AreaOfPitch)) {
-				if (!acc[area]) {
-					acc[area] = [];
-				}
-				acc[area].push(player);
-			}
-			return acc;
-		},
-		{} as Record<string, Player[]>
-	);
-
-	positionOrder.forEach((position) => {
-		if (playersByPosition[position]) {
-			playersByPosition[position].sort((a, b) => (a.shirtNumber || 0) - (b.shirtNumber || 0));
-		}
-	});
+	const positionGroups = positionOrder
+		.map((position) => ({
+			position,
+			positionPlayers: players
+				.filter((player) => player.areaOfPitch === position)
+				.sort((a, b) => (a.shirtNumber || 0) - (b.shirtNumber || 0))
+		}))
+		.filter(({ positionPlayers }) => positionPlayers.length > 0);
 
 	return (
 		<div className="space-y-16">
-			{positionOrder.map((position) => {
-				const positionPlayers = playersByPosition[position];
-				if (!positionPlayers || positionPlayers.length === 0) {
-					return null;
-				}
-
+			{positionGroups.map(({ position, positionPlayers }) => {
 				return (
 					<section key={position} className="space-y-8">
 						<h2 className="text-2xl font-black tracking-wide uppercase">

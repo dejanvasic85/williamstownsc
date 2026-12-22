@@ -10,6 +10,8 @@ const envBaselineValue = { ...process.env };
 beforeEach(() => {
 	for (const key of Object.keys(process.env)) {
 		if (!(key in envBaselineValue)) {
+			// Assigning undefined would store the text 'undefined'.
+			// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 			delete process.env[key];
 		}
 	}

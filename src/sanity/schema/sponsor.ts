@@ -1,4 +1,6 @@
-import { defineField, defineType } from 'sanity';
+import { type PreviewValue, defineField, defineType } from 'sanity';
+
+type SponsorPreview = { title?: string; media?: PreviewValue['media']; order?: number };
 
 export const sponsor = defineType({
 	name: 'sponsor',
@@ -74,10 +76,10 @@ export const sponsor = defineType({
 			media: 'logo',
 			order: 'order'
 		},
-		prepare({ title, media, order }) {
+		prepare({ title, media, order }: SponsorPreview) {
 			return {
 				title,
-				subtitle: `Order: ${order}`,
+				subtitle: `Order: ${order ?? 'not set'}`,
 				media
 			};
 		}

@@ -11,7 +11,7 @@ type FixturesByRound = {
 };
 
 function groupFixturesByRound(fixtures: EnrichedFixture[]): FixturesByRound[] {
-	const grouped = fixtures.reduce((acc, fixture) => {
+	const grouped = fixtures.reduce<FixturesByRound[]>((acc, fixture) => {
 		const existing = acc.find((item) => item.round === fixture.round);
 		if (existing) {
 			existing.fixtures.push(fixture);
@@ -19,7 +19,7 @@ function groupFixturesByRound(fixtures: EnrichedFixture[]): FixturesByRound[] {
 			acc.push({ round: fixture.round, fixtures: [fixture] });
 		}
 		return acc;
-	}, [] as FixturesByRound[]);
+	}, []);
 
 	grouped.forEach((group) => {
 		group.fixtures.sort((a, b) => {

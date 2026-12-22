@@ -39,8 +39,8 @@ async function fetchSearchResults(query: string, signal: AbortSignal): Promise<S
 		throw new Error(mapHttpStatusToError(response.status));
 	}
 
-	const data: SearchResponse = await response.json();
-	return data.results || [];
+	const data = (await response.json()) as SearchResponse;
+	return data.results;
 }
 
 type UseSearchResult = {

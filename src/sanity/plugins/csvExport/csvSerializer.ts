@@ -1,4 +1,4 @@
-type FormSubmissionRow = Record<string, unknown>;
+export type FormSubmissionRow = Record<string, unknown>;
 
 const formulaPrefixes = ['=', '+', '-', '@'];
 
@@ -31,7 +31,7 @@ const allColumns = [...commonColumns, ...typeSpecificColumns];
 function coerceToString(value: unknown): string {
 	if (value == null) return '';
 	if (Array.isArray(value)) return value.join('; ');
-	return String(value);
+	return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
 function sanitizeFormulaInjection(value: string): string {

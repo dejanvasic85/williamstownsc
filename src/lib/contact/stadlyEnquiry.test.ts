@@ -45,7 +45,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.unstubAllGlobals();
-	delete process.env[envKey];
 });
 
 describe('sendEnquiryToStadly', () => {
@@ -68,7 +67,7 @@ describe('sendEnquiryToStadly', () => {
 	});
 
 	it('sends nothing when the club has no intake endpoint', async () => {
-		delete process.env[envKey];
+		delete process.env.WILLIAMSTOWN_STADLY_ENQUIRY_URL;
 
 		await sendEnquiryToStadly(playerValue, tenantValue);
 

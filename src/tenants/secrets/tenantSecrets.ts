@@ -1,9 +1,7 @@
-import type { Tenant } from '../schema/tenantSchema';
+import type { SecretSource, Tenant } from '../schema/tenantSchema';
 
 export type TenantSecretName =
 	keyof Tenant['secrets'] | keyof NonNullable<Tenant['socialPublishing']>;
-
-type SecretSource = NonNullable<Tenant['secrets'][keyof Tenant['secrets']]>;
 
 function findSecretSource(tenant: Tenant, name: TenantSecretName): SecretSource | null {
 	const requiredSource = tenant.secrets[name as keyof Tenant['secrets']];
@@ -15,6 +13,8 @@ function findSecretSource(tenant: Tenant, name: TenantSecretName): SecretSource 
 
 function readSecretValue(source: SecretSource): string | null {
 	switch (source.from) {
+		// Only one source exists today. The switch makes TypeScript flag the next one added.
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		case 'env': {
 			return process.env[source.key] ?? null;
 		}

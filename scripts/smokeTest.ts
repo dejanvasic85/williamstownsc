@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
+type HealthBody = { sanity?: string };
 type RetryOptions = { attempts: number; retryDelayMs: number };
 
 const usage = 'Usage: node scripts/smokeTest.ts <site-url>';
@@ -13,7 +14,7 @@ async function findHealthProblem(healthUrl: string): Promise<string | null> {
 		const response = await fetch(healthUrl, { signal: AbortSignal.timeout(requestTimeoutMs) });
 		const body = await response.text();
 		// Checking the body too means a page that is not the health route cannot pass.
-		const isHealthy = response.ok && JSON.parse(body).sanity === 'ok';
+		const isHealthy = response.ok && (JSON.parse(body) as HealthBody).sanity === 'ok';
 		return isHealthy ? null : `${response.status} ${body.slice(0, maxLoggedBodyLength)}`;
 	} catch (error) {
 		return String(error);
