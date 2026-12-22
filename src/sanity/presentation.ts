@@ -12,6 +12,8 @@ type SlugType = {
 	buildRoute: (slug: string) => string;
 };
 
+type SlugDocument = { title?: string; slug?: string };
+
 const homeRoute = '/';
 
 // Types that search does not list, but that still show on a page.
@@ -33,9 +35,9 @@ const isSlugType = (type: string) => slugTypesValue.some((slugType) => slugType.
 
 const fixedRoutesValue: Record<string, string> = {
 	...Object.fromEntries(
-		Object.entries(contentTypeRoutes)
-			.filter(([type]) => !isSlugType(type))
-			.map(([type, buildRoute]) => [type, buildRoute()])
+		Object.entries(contentTypeRoutes).flatMap(([type, buildRoute]) =>
+			buildRoute && !isSlugType(type) ? [[type, buildRoute()]] : []
+		)
 	),
 	...extraRoutesValue
 };
@@ -46,7 +48,7 @@ function buildSlugLocations({
 }: SlugType): DocumentLocationResolverObject<'title' | 'slug'> {
 	return {
 		select: { title: titleField, slug: 'slug.current' },
-		resolve: (document) =>
+		resolve: (document: SlugDocument | null) =>
 			document?.slug
 				? { locations: [{ title: document.title || 'Untitled', href: buildRoute(document.slug) }] }
 				: { message: 'Add a slug to preview this page', tone: 'caution' }

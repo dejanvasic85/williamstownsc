@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { presentationOptionsValue } from './presentation';
 
-const { locations, mainDocuments } = presentationOptionsValue.resolve!;
+const { locations, mainDocuments } = presentationOptionsValue.resolve ?? {};
 
 function resolveLocation(type: string, document: Record<string, string>) {
 	const resolver = (locations as Record<string, { resolve: (value: unknown) => unknown }>)[type];

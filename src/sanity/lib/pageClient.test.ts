@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { getPageClient } from './pageClient';
 
@@ -25,10 +25,6 @@ function makeTenant(slug: string): Tenant {
 		}
 	};
 }
-
-beforeEach(() => {
-	delete process.env[tokenKey];
-});
 
 describe('getPageClient', () => {
 	it('reads published content without a token for a visitor', async () => {

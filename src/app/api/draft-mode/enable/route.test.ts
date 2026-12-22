@@ -16,8 +16,8 @@ vi.mock('@/sanity/lib/previewClient', () => ({
 	getSanityPreviewClient: getSanityPreviewClientMock
 }));
 vi.mock('next/headers', () => ({
-	draftMode: async () => ({ isEnabled: false, enable: enableMock }),
-	cookies: async () => ({ get: () => undefined, set: vi.fn(), delete: vi.fn() })
+	draftMode: () => Promise.resolve({ isEnabled: false, enable: enableMock }),
+	cookies: () => Promise.resolve({ get: () => undefined, set: vi.fn(), delete: vi.fn() })
 }));
 
 const enableUrl = 'https://williamstown.example.com/api/draft-mode/enable';

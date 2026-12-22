@@ -10,8 +10,9 @@ export function DraftPreview() {
 	const router = useRouter();
 	const isPresentationTool = useIsPresentationTool();
 
-	async function handleRefresh() {
+	function handleRefresh() {
 		router.refresh();
+		return Promise.resolve();
 	}
 
 	return (
