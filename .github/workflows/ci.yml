@@ -69,13 +69,17 @@ jobs:
         id: wait_for_vercel
         with:
           environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+      - name: Choose the site to test
+        # On main, test the club domain rather than the per-deployment URL. Deployment URLs
+        # are unique per build, so they cannot be registry domains, and the non-production
+        # host rules that would resolve them are off when VERCEL_ENV is production.
+        run: echo "PLAYWRIGHT_TEST_BASE_URL=$SITE_URL" >> "$GITHUB_ENV"
+        env:
+          SITE_URL: ${{ github.ref == 'refs/heads/main' && 'https://www.williamstownsc.com' || steps.wait_for_vercel.outputs.deployment-url }}
+      - name: Smoke test
+        run: pnpm run test:smoke "$PLAYWRIGHT_TEST_BASE_URL"
       - name: Run E2E tests
         run: pnpm run test:e2e
-        env:
-          # On main, test the club domain rather than the per-deployment URL. Deployment URLs
-          # are unique per build, so they cannot be registry domains, and the non-production
-          # host rules that would resolve them are off when VERCEL_ENV is production.
-          PLAYWRIGHT_TEST_BASE_URL: ${{ github.ref == 'refs/heads/main' && 'https://www.williamstownsc.com' || steps.wait_for_vercel.outputs.deployment-url }}
       - name: Upload test results
         uses: actions/upload-artifact@v7
         if: failure()
