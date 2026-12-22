@@ -28,6 +28,7 @@
 		"test:e2e:report": "playwright show-report",
 		"test:smoke": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/smokeTest.ts",
 		"wt": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/worktree.ts",
+		"wt:clean": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/worktreeClean.ts",
 		"wt:remove": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/worktreeRemove.ts"
 	},
 	"dependencies": {

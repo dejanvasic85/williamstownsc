@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { basename, dirname, resolve } from 'node:path';
 
-type Worktree = { path: string; branch?: string };
+export type Worktree = { path: string; head?: string; branch?: string; lockReason?: string };
 
 export function git(mainRoot: string, args: string[]): string {
 	return execFileSync('git', args, { cwd: mainRoot, encoding: 'utf8' }).trim();
@@ -21,6 +21,10 @@ export function getWorktreePath(mainRoot: string, branch: string): string {
 	return resolve(mainRoot, '..', `${basename(mainRoot)}-${slug}`);
 }
 
+function readField(lines: string[], name: string): string | undefined {
+	return lines.find((line) => line.split(' ')[0] === name)?.slice(name.length + 1);
+}
+
 /** Reads the output of `git worktree list --porcelain`. */
 export function parseWorktrees(porcelain: string): Worktree[] {
 	return porcelain
@@ -29,7 +33,9 @@ export function parseWorktrees(porcelain: string): Worktree[] {
 		.filter(([firstLine]) => firstLine.startsWith('worktree '))
 		.map(([firstLine, ...lines]) => ({
 			path: firstLine.slice('worktree '.length),
-			branch: lines.find((line) => line.startsWith('branch '))?.replace(/^branch refs\/heads\//, '')
+			head: readField(lines, 'HEAD'),
+			branch: readField(lines, 'branch')?.replace(/^refs\/heads\//, ''),
+			lockReason: readField(lines, 'locked')
 		}));
 }
 
