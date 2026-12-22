@@ -27,11 +27,11 @@ Removes the worktree and local branch of a merged PR. GitHub deletes its own cop
 
    Leave any `claude` process alone. It is a thread, maybe this one.
 
-3. **Clean up.** Run `pnpm wt:clean`. It removes every worktree with a merged PR, including ones Claude made and locked, and says why it kept each of the others.
+3. **Clean up.** Run `pnpm wt:clean` from outside the task's worktree, such as the folder this thread started in. It removes every worktree with a merged PR, including ones Claude made and locked, and says why it kept each of the others.
 
 4. **Deal with this task's worktree if it was kept:**
 
-   - **"a process is running in it", and it is the worktree you are in:** a thread cannot remove the folder it runs in. Free the space instead, as your last command:
+   - **"a process is running in it", and it is the folder this thread started in:** a thread cannot remove the folder it runs in. Free the space instead, as your last command:
 
      ```bash
      cd "$(git rev-parse --show-toplevel)" && rm -rf node_modules .next
