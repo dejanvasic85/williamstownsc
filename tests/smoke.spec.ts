@@ -245,3 +245,15 @@ test.describe('Metadata endpoints', () => {
 		expect(await response.text()).toContain('Sitemap:');
 	});
 });
+
+test.describe('Security headers', () => {
+	['/', '/studio'].forEach((path) => {
+		test(`are set on ${path}`, async ({ request }) => {
+			const headers = (await request.get(path)).headers();
+
+			expect(headers['x-content-type-options']).toBe('nosniff');
+			expect(headers['x-frame-options']).toBe('SAMEORIGIN');
+			expect(headers['content-security-policy-report-only']).toContain("default-src 'self'");
+		});
+	});
+});

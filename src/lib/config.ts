@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// Zod's first schema tests for eval, which the CSP would report on every page. This turns the
+// test off. It lives here because this is the first schema file the browser loads.
+z.config({ jitless: true });
+
 // Client-safe config schema (only public env vars)
 const clientConfigSchema = z.object({
 	recaptchaSiteKey: z.string().optional()
@@ -40,6 +44,13 @@ const matchdayConfigSchema = z.object({
 	matchdayApiBaseUrl: z.string().url('Matchday API base URL is required')
 });
 
+const securityHeadersConfigSchema = z.object({
+	isDevelopment: z.boolean(),
+	vercelEnv: z.string().optional(),
+	// A placeholder DSN, such as the one in .env.example, must not break the build.
+	sentryDsn: z.url().optional().catch(undefined)
+});
+
 const matchdayWebhookConfigSchema = z.object({
 	matchdayWebhookSecret: z.string().min(1, 'Matchday webhook secret is required')
 });
@@ -54,6 +65,7 @@ export type AwsConfig = z.infer<typeof awsConfigSchema>;
 export type RecaptchaConfig = z.infer<typeof recaptchaConfigSchema>;
 export type SocialPublishConfig = z.infer<typeof socialPublishConfigSchema>;
 export type MatchdayConfig = z.infer<typeof matchdayConfigSchema>;
+export type SecurityHeadersConfig = z.infer<typeof securityHeadersConfigSchema>;
 export type MatchdayWebhookConfig = z.infer<typeof matchdayWebhookConfigSchema>;
 
 /**
@@ -154,5 +166,16 @@ export function getMatchdayConfig(): MatchdayConfig {
 export function getMatchdayWebhookConfig(): MatchdayWebhookConfig {
 	return matchdayWebhookConfigSchema.parse({
 		matchdayWebhookSecret: process.env.MATCHDAY_WEBHOOK_SECRET
+	});
+}
+
+/**
+ * Get security header config (read by next.config.ts at build time)
+ */
+export function getSecurityHeadersConfig(): SecurityHeadersConfig {
+	return securityHeadersConfigSchema.parse({
+		isDevelopment: process.env.NODE_ENV === 'development',
+		vercelEnv: process.env.VERCEL_ENV,
+		sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN
 	});
 }

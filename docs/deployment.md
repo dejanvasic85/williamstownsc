@@ -36,6 +36,18 @@ The prefix decides who can read it:
 - `SANITY_STUDIO_`: the only prefix the standalone Studio can read. Also public.
 - No prefix: server only.
 
+## Security headers
+
+`next.config.ts` sets them on every response, from `src/lib/securityHeaders`. The site and the Studio each have their own Content Security Policy (CSP), the list of places a page may load things from.
+
+**The CSP is report-only.** Browsers block nothing yet. On production they send Sentry a report for anything the policy would block.
+
+- **Adding a script, embed or API that the browser calls:** add its host to `contentSecurityPolicy.ts`. Check the browser console for CSP messages.
+- **Adding an image host:** add it to `remoteImageHosts.ts`. This also allows it in `next/image`.
+- **Adding a tag in Google Tag Manager:** it needs its host in the CSP too, even though the tag needs no code change.
+
+To enforce the policy after a week with no real reports, change `cspHeaderName` in `securityHeaders.ts` to `Content-Security-Policy`. Ignore reports caused by browser extensions.
+
 ## Values kept in GitHub
 
 | Name                                                            | Kind     | Used for                        |
