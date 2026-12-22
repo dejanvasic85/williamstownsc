@@ -1,5 +1,6 @@
 import { verifyWebhookSignature } from 'matchday-sdk';
 import { z } from 'zod';
+import { type Result, fail, ok } from '@/lib/result';
 
 const leagueIdPattern = /^lea_[A-Za-z0-9_-]+$/;
 const maximumLeagueIdLength = 200;
@@ -25,14 +26,14 @@ export type MatchdayWebhookInput = {
 	signatureHeader: string | null;
 };
 
-export type MatchdayWebhookOutcome =
-	| { status: 'unauthorized' }
-	| { status: 'invalid-payload' }
-	| {
-			status: 'accepted';
-			payload: MatchdayWebhookPayload;
-			revalidated: boolean;
-	  };
+export type AcceptedMatchdayWebhook = {
+	payload: MatchdayWebhookPayload;
+	revalidated: boolean;
+};
+
+export type MatchdayWebhookError = 'unauthorized' | 'invalid-payload';
+
+export type MatchdayWebhookResult = Result<AcceptedMatchdayWebhook, MatchdayWebhookError>;
 
 function parseWebhookPayload(rawBody: string): MatchdayWebhookPayload | null {
 	try {
@@ -46,7 +47,7 @@ function parseWebhookPayload(rawBody: string): MatchdayWebhookPayload | null {
 export async function handleMatchdayWebhook(
 	dependencies: MatchdayWebhookDependencies,
 	input: MatchdayWebhookInput
-): Promise<MatchdayWebhookOutcome> {
+): Promise<MatchdayWebhookResult> {
 	const isValidSignature = await verifyWebhookSignature(
 		input.rawBody,
 		input.signatureHeader,
@@ -54,21 +55,17 @@ export async function handleMatchdayWebhook(
 	);
 
 	if (!isValidSignature) {
-		return { status: 'unauthorized' };
+		return fail('unauthorized');
 	}
 
 	const payload = parseWebhookPayload(input.rawBody);
 	if (!payload) {
-		return { status: 'invalid-payload' };
+		return fail('invalid-payload');
 	}
 
 	if (payload.hasChanges) {
 		dependencies.revalidateLeague(payload.leagueId);
 	}
 
-	return {
-		status: 'accepted',
-		payload,
-		revalidated: payload.hasChanges
-	};
+	return ok({ payload, revalidated: payload.hasChanges });
 }

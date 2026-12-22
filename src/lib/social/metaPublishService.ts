@@ -1,7 +1,9 @@
 import { isLocal } from '@/lib/config';
 import logger from '@/lib/logger';
+import { type Result, fail, ok } from '@/lib/result';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { getTenantSecret } from '@/tenants/secrets/tenantSecrets';
+import { type MetaApiError, getFromMeta, postToMeta } from './metaApiClient';
 
 const log = logger.child({ module: 'social-publish' });
 
@@ -11,11 +13,17 @@ export type MetaConfig = {
 	metaInstagramAccountId: string;
 };
 
+export type SocialPlatform = 'facebook' | 'instagram';
+
+export type InstagramContainerError =
+	'instagram-container-error' | 'instagram-container-expired' | 'instagram-container-timeout';
+
+export type PublishError = MetaApiError | InstagramContainerError;
+
 export type PublishResult = {
-	platform: 'facebook' | 'instagram';
-	success: boolean;
-	postId?: string;
-	error?: string;
+	platform: SocialPlatform;
+	/** The id of the new post, or why it was not published. */
+	result: Result<string, PublishError>;
 };
 
 export type SocialPublishArticle = {
@@ -45,7 +53,6 @@ type InstagramPublishResponse = {
 	id: string;
 };
 
-const metaApiBaseUrl = 'https://graph.facebook.com/v22.0';
 const maxInstagramCaptionLength = 2200;
 const instagramPollIntervalMs = 2000;
 const instagramMaxPollAttempts = 30;
@@ -72,152 +79,78 @@ function truncateCaption(caption: string, maxLength: number): string {
 	return `${truncated}...`;
 }
 
-async function callMetaApi<T>(
-	endpoint: string,
-	accessToken: string,
-	options: RequestInit = {}
-): Promise<T> {
-	const url = `${metaApiBaseUrl}${endpoint}`;
-
-	const response = await fetch(url, {
-		...options,
-		headers: {
-			...options.headers,
-			Authorization: `Bearer ${accessToken}`
-		}
-	});
-
-	if (!response.ok) {
-		let errorMessage = response.statusText;
-		try {
-			const error = await response.json();
-			errorMessage = error.error?.message || response.statusText;
-		} catch {
-			// response was not JSON (e.g. HTML error page)
-		}
-		throw new Error(`Meta API error: ${errorMessage} (${response.status})`);
-	}
-
-	return response.json();
-}
-
-async function pollInstagramContainerStatus(
+async function waitForInstagramContainer(
 	containerId: string,
 	accessToken: string
-): Promise<void> {
-	let attempts = 0;
-
-	while (attempts < instagramMaxPollAttempts) {
-		const status = await callMetaApi<InstagramContainerStatusResponse>(
+): Promise<Result<void, MetaApiError | InstagramContainerError>> {
+	for (let attempt = 0; attempt < instagramMaxPollAttempts; attempt++) {
+		const status = await getFromMeta<InstagramContainerStatusResponse>(
 			`/${containerId}?fields=status_code`,
-			accessToken,
-			{ method: 'GET' }
+			accessToken
 		);
 
-		if (status.status_code === 'FINISHED') {
-			return;
+		if (!status.ok) {
+			return status;
 		}
 
-		if (status.status_code === 'ERROR' || status.status_code === 'EXPIRED') {
-			throw new Error(`Instagram container ${status.status_code.toLowerCase()}`);
+		switch (status.value.status_code) {
+			case 'FINISHED':
+				return ok();
+			case 'ERROR':
+				return fail('instagram-container-error');
+			case 'EXPIRED':
+				return fail('instagram-container-expired');
 		}
 
-		attempts++;
 		await new Promise((resolve) => setTimeout(resolve, instagramPollIntervalMs));
 	}
 
-	throw new Error('Instagram container processing timeout');
+	return fail('instagram-container-timeout');
 }
 
 async function publishToFacebook(
 	article: SocialPublishArticle,
 	config: MetaConfig
-): Promise<PublishResult> {
-	try {
-		const caption = buildCaption(article);
+): Promise<Result<string, MetaApiError>> {
+	const photo = await postToMeta<FacebookPhotoResponse>(
+		`/${config.metaFacebookPageId}/photos`,
+		config.metaPageAccessToken,
+		{ url: article.imageUrl, message: buildCaption(article) }
+	);
 
-		const formData = new URLSearchParams();
-		formData.append('url', article.imageUrl);
-		formData.append('message', caption);
-
-		const response = await callMetaApi<FacebookPhotoResponse>(
-			`/${config.metaFacebookPageId}/photos`,
-			config.metaPageAccessToken,
-			{
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/x-www-form-urlencoded'
-				},
-				body: formData.toString()
-			}
-		);
-
-		return {
-			platform: 'facebook',
-			success: true,
-			postId: response.post_id || response.id
-		};
-	} catch (error) {
-		return {
-			platform: 'facebook',
-			success: false,
-			error: error instanceof Error ? error.message : 'Unknown error'
-		};
-	}
+	return photo.ok ? ok(photo.value.post_id || photo.value.id) : photo;
 }
 
 async function publishToInstagram(
 	article: SocialPublishArticle,
 	config: MetaConfig
-): Promise<PublishResult> {
-	try {
-		const caption = truncateCaption(buildCaption(article), maxInstagramCaptionLength);
+): Promise<Result<string, PublishError>> {
+	const { metaInstagramAccountId, metaPageAccessToken } = config;
 
-		const createParams = new URLSearchParams();
-		createParams.append('image_url', article.imageUrl);
-		createParams.append('caption', caption);
-
-		const containerResponse = await callMetaApi<InstagramContainerResponse>(
-			`/${config.metaInstagramAccountId}/media`,
-			config.metaPageAccessToken,
-			{
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/x-www-form-urlencoded'
-				},
-				body: createParams.toString()
-			}
-		);
-
-		await pollInstagramContainerStatus(containerResponse.id, config.metaPageAccessToken);
-
-		const publishParams = new URLSearchParams();
-		publishParams.append('creation_id', containerResponse.id);
-
-		const publishResponse = await callMetaApi<InstagramPublishResponse>(
-			`/${config.metaInstagramAccountId}/media_publish`,
-			config.metaPageAccessToken,
-			{
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/x-www-form-urlencoded'
-				},
-				body: publishParams.toString()
-			}
-		);
-
-		return {
-			platform: 'instagram',
-			success: true,
-			postId: publishResponse.id
-		};
-	} catch (error) {
-		return {
-			platform: 'instagram',
-			success: false,
-			error: error instanceof Error ? error.message : 'Unknown error'
-		};
+	const container = await postToMeta<InstagramContainerResponse>(
+		`/${metaInstagramAccountId}/media`,
+		metaPageAccessToken,
+		{
+			image_url: article.imageUrl,
+			caption: truncateCaption(buildCaption(article), maxInstagramCaptionLength)
+		}
+	);
+	if (!container.ok) {
+		return container;
 	}
+
+	const ready = await waitForInstagramContainer(container.value.id, metaPageAccessToken);
+	if (!ready.ok) {
+		return ready;
+	}
+
+	const post = await postToMeta<InstagramPublishResponse>(
+		`/${metaInstagramAccountId}/media_publish`,
+		metaPageAccessToken,
+		{ creation_id: container.value.id }
+	);
+
+	return post.ok ? ok(post.value.id) : post;
 }
 
 /**
@@ -236,6 +169,17 @@ function resolveMetaConfig(tenant: Tenant): MetaConfig | null {
 	};
 }
 
+async function toPublishResult(
+	platform: SocialPlatform,
+	publishing: Promise<Result<string, PublishError>>
+): Promise<PublishResult> {
+	const result = await publishing;
+	if (!result.ok) {
+		log.error({ platform, error: result.error }, 'failed to publish article');
+	}
+	return { platform, result };
+}
+
 export async function publishArticleToSocials(
 	article: SocialPublishArticle,
 	tenant: Tenant
@@ -252,32 +196,14 @@ export async function publishArticleToSocials(
 	}
 
 	const tasks: Promise<PublishResult>[] = [];
-	const taskPlatforms: Array<PublishResult['platform']> = [];
 
 	if (article.publishToFacebook ?? true) {
-		tasks.push(publishToFacebook(article, config));
-		taskPlatforms.push('facebook');
+		tasks.push(toPublishResult('facebook', publishToFacebook(article, config)));
 	}
 
 	if (article.publishToInstagram ?? true) {
-		tasks.push(publishToInstagram(article, config));
-		taskPlatforms.push('instagram');
+		tasks.push(toPublishResult('instagram', publishToInstagram(article, config)));
 	}
 
-	if (tasks.length === 0) {
-		return [];
-	}
-
-	const results = await Promise.allSettled(tasks);
-
-	return results.map((result, index) => {
-		if (result.status === 'fulfilled') {
-			return result.value;
-		}
-		return {
-			platform: taskPlatforms[index],
-			success: false,
-			error: result.reason instanceof Error ? result.reason.message : 'Promise rejected'
-		};
-	});
+	return Promise.all(tasks);
 }
