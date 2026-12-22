@@ -19,11 +19,8 @@ function extractTextFromPortableText(blocks: RichText | undefined): string {
 
 	return blocks
 		.map((block) => {
-			if (block._type === 'block') {
-				const children = block.children || [];
-				return children.map((child) => ('text' in child ? child.text : '')).join('');
-			}
-			return '';
+			const children = block.children || [];
+			return children.map((child) => ('text' in child ? child.text : '')).join('');
 		})
 		.join(' ');
 }
@@ -63,7 +60,7 @@ export async function FootballSection({ tenant }: FootballSectionProps) {
 											<Image
 												loader={sanityImageLoader}
 												src={team.photo.asset.url}
-												alt={team.photo.alt || team.name}
+												alt={team.name}
 												fill
 												className="object-cover transition-transform duration-300 group-hover:scale-105"
 												sizes="(max-width: 768px) 100vw, 50vw"

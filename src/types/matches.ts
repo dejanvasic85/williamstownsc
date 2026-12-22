@@ -17,7 +17,7 @@ export const clubSchema = z.object({
 	name: z.string(),
 	displayName: z.string(),
 	logoUrl: z.url(),
-	email: z.string().email().optional(),
+	email: z.email().optional(),
 	phone: z.string().optional(),
 	website: z.url().optional(),
 	address: addressSchema.optional(),

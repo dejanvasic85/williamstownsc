@@ -110,7 +110,7 @@ export function KeyDatesTimeline({ items }: KeyDatesTimelineProps) {
 
 					return (
 						<div key={`${item.title}-${item.date}-${index}`}>
-							{showMonthMarker && parsedDate && (
+							{showMonthMarker && (
 								<div className="mb-4 pl-14 md:mb-5 md:pl-20">
 									<div className="flex items-center gap-3">
 										<span className="bg-base-100/85 text-base-content/70 rounded-full border border-white/60 px-3 py-1 text-[11px] font-semibold tracking-[0.24em] uppercase shadow-[0_12px_28px_rgba(16,24,40,0.08)] backdrop-blur-sm">

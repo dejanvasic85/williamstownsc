@@ -162,8 +162,8 @@ describe('publishing to Meta', () => {
 	});
 
 	it('fails with instagram-container-timeout when the container never finishes', async () => {
-		fetchMock.mockImplementation(async () =>
-			Response.json({ id: 'container-id', status_code: 'IN_PROGRESS' })
+		fetchMock.mockImplementation(() =>
+			Promise.resolve(Response.json({ id: 'container-id', status_code: 'IN_PROGRESS' }))
 		);
 
 		await expect(publish(instagramOnlyValue)).resolves.toEqual([
@@ -172,10 +172,12 @@ describe('publishing to Meta', () => {
 	});
 
 	it('reports each platform on its own', async () => {
-		fetchMock.mockImplementation(async (url: string) =>
-			url.includes('/photos')
-				? Response.json({ id: 'photo-id', post_id: 'post-id' })
-				: new Response(null, { status: 500 })
+		fetchMock.mockImplementation((url: string) =>
+			Promise.resolve(
+				url.includes('/photos')
+					? Response.json({ id: 'photo-id', post_id: 'post-id' })
+					: new Response(null, { status: 500 })
+			)
 		);
 
 		await expect(

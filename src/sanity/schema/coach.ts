@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity';
 
+type CoachPreview = { personName?: string; title?: string };
+
 export const coach = defineType({
 	name: 'coach',
 	title: 'Coach',
@@ -42,7 +44,7 @@ export const coach = defineType({
 			personName: 'person.name',
 			title: 'title'
 		},
-		prepare({ personName, title }) {
+		prepare({ personName, title }: CoachPreview) {
 			return {
 				title: personName || 'Unknown Person',
 				subtitle: title

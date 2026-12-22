@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const commonFieldsSchema = z.object({
 	name: z.string().min(1, 'Name is required').max(100, 'Name must be 100 characters or less'),
-	email: z.string().min(1, 'Email is required').email('Please enter a valid email address'),
+	email: z.string().min(1, 'Email is required').pipe(z.email('Please enter a valid email address')),
 	phone: z.string().max(20, 'Phone must be 20 characters or less').optional(),
 	message: z
 		.string()

@@ -39,8 +39,8 @@ export function DesktopNavbar({
 	const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 	const [isScrolled, setIsScrolled] = useState(false);
 	const [focusedItemIndex, setFocusedItemIndex] = useState<number>(-1);
-	const dropdownRefs = useRef<Record<string, HTMLLIElement | null>>({});
-	const menuItemRefs = useRef<Record<string, (HTMLAnchorElement | null)[]>>({});
+	const dropdownRefs = useRef<Partial<Record<string, HTMLLIElement | null>>>({});
+	const menuItemRefs = useRef<Partial<Record<string, (HTMLAnchorElement | null)[]>>>({});
 
 	const toggleDropdown = (itemName: string) => {
 		setOpenDropdown((prev) => (prev === itemName ? null : itemName));
@@ -143,11 +143,9 @@ export function DesktopNavbar({
 
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {
-			if (openDropdown && dropdownRefs.current[openDropdown]) {
-				const dropdown = dropdownRefs.current[openDropdown];
-				if (dropdown && !dropdown.contains(event.target as Node)) {
-					closeDropdown();
-				}
+			const dropdown = openDropdown ? dropdownRefs.current[openDropdown] : null;
+			if (dropdown && !dropdown.contains(event.target as Node)) {
+				closeDropdown();
 			}
 		};
 
@@ -266,10 +264,7 @@ export function DesktopNavbar({
 																	href={subItem.href}
 																	role="menuitem"
 																	ref={(el) => {
-																		if (!menuItemRefs.current[item.name]) {
-																			menuItemRefs.current[item.name] = [];
-																		}
-																		menuItemRefs.current[item.name][subIndex] = el;
+																		(menuItemRefs.current[item.name] ??= [])[subIndex] = el;
 																	}}
 																	onClick={closeDropdown}
 																	onKeyDown={(e) => handleMenuItemKeyDown(e, item.name, subIndex)}

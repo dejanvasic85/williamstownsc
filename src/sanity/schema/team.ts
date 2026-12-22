@@ -1,5 +1,7 @@
-import { defineField, defineType } from 'sanity';
+import { type PreviewValue, defineField, defineType } from 'sanity';
 import { LeagueIdInput } from '@/sanity/components/LeagueIdInput';
+
+type TeamPreview = { title?: string; media?: PreviewValue['media'] };
 
 export const team = defineType({
 	name: 'team',
@@ -242,7 +244,7 @@ export const team = defineType({
 			title: 'name',
 			media: 'photo'
 		},
-		prepare({ title, media }) {
+		prepare({ title, media }: TeamPreview) {
 			return {
 				title,
 				media

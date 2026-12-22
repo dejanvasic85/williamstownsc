@@ -19,10 +19,7 @@ function extractIntroText(intro?: RichText): string | null {
 
 	return intro
 		.map((block) => {
-			if (block._type === 'block' && block.children) {
-				return block.children.map((child) => child.text ?? '').join('');
-			}
-			return '';
+			return (block.children ?? []).map((child) => child.text ?? '').join('');
 		})
 		.join(' ');
 }

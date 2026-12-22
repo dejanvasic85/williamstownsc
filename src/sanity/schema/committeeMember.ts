@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity';
 
+type CommitteeMemberPreview = { personName?: string; title?: string; order?: number };
+
 export const committeeMember = defineType({
 	name: 'committeeMember',
 	title: 'Committee Member',
@@ -49,9 +51,9 @@ export const committeeMember = defineType({
 			title: 'title',
 			order: 'order'
 		},
-		prepare({ personName, title, order }) {
+		prepare({ personName, title, order }: CommitteeMemberPreview) {
 			return {
-				title: `${order}. ${personName || 'Unknown Person'}`,
+				title: `${order ?? '?'}. ${personName || 'Unknown Person'}`,
 				subtitle: title
 			};
 		}

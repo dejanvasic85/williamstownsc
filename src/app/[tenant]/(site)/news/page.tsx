@@ -17,7 +17,7 @@ export default async function NewsPage() {
 		getNewsArticles(tenant, { limit: 6, featured: true })
 	]);
 
-	const heroArticle = articles[0];
+	const heroArticle = articles.at(0);
 	const primaryFeaturedArticles = featuredPool
 		.filter((article) => article._id !== heroArticle?._id)
 		.slice(0, 2);

@@ -50,7 +50,7 @@ describe('getOptionalTenantSecret', () => {
 	};
 
 	beforeEach(() => {
-		delete process.env[optionalEnvKey];
+		delete process.env.WILLIAMSTOWN_STADLY_ENQUIRY_URL;
 	});
 
 	it('reads an optional secret when it is set', () => {

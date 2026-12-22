@@ -15,7 +15,7 @@ To undo a bad deploy, promote the previous deployment in Vercel.
 
 `.github/workflows/ci.yml` runs on every pull request and on `main`:
 
-1. **Verify**: build, lint, dead code, type check, format check and unit tests.
+1. **Verify**: build, type generation (lint reads the types), lint, dead code, type check, format check and unit tests.
 2. **E2E Tests**: waits for the Vercel deployment, runs the smoke test, then runs the Playwright tests ([e2e.md](e2e.md)).
 
 Both jobs pull their env vars from Vercel, so CI has no copy of its own to update.

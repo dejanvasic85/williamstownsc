@@ -42,14 +42,14 @@ describe('waitUntilHealthy', () => {
 	});
 
 	it('fails when the site never becomes healthy', async () => {
-		fetchMock.mockImplementation(async () => unhealthy());
+		fetchMock.mockImplementation(() => Promise.resolve(unhealthy()));
 
 		expect(await waitUntilHealthy('https://example.com', retryOptionsValue)).toBe(false);
 		expect(fetchMock).toHaveBeenCalledTimes(3);
 	});
 
 	it('does not accept a 200 from a page that is not the health route', async () => {
-		fetchMock.mockImplementation(async () => new Response('<html></html>'));
+		fetchMock.mockImplementation(() => Promise.resolve(new Response('<html></html>')));
 
 		expect(await waitUntilHealthy('https://example.com', retryOptionsValue)).toBe(false);
 	});

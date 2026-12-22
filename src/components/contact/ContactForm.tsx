@@ -80,7 +80,7 @@ export function ContactForm({
 		formData.append('contactType', contactType);
 		Object.entries(data).forEach(([key, value]) => {
 			if (value) {
-				formData.append(key, value.toString());
+				formData.append(key, value);
 			}
 		});
 

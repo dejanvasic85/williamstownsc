@@ -17,7 +17,7 @@ export default async function FootballProgramsPage() {
 	const tenant = await getCurrentTenant();
 	const programs = await getActivePrograms(tenant);
 
-	if (!programs || programs.length === 0) {
+	if (programs.length === 0) {
 		return (
 			<PageContainer tenant={tenant} heading="Football Programs">
 				<p className="text-center text-lg">No programs available at this time. Check back soon!</p>
@@ -36,7 +36,7 @@ export default async function FootballProgramsPage() {
 						endDate={program.endDate || ''}
 						minAge={program.minAge || 0}
 						maxAge={program.maxAge || 0}
-						description={(program.description as PortableTextBlock[]) || []}
+						description={(program.description as PortableTextBlock[] | undefined) ?? []}
 						imageUrl={program.imageUrl}
 						gradient={gradients[index % gradients.length]}
 						sanity={tenant.sanity}

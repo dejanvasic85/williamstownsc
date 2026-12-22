@@ -13,8 +13,8 @@ export default function StudioPage() {
 		<NextStudio
 			config={{
 				title: 'Content Studio',
-				projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
-				dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
+				projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? '',
+				dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? '',
 				basePath: '/studio',
 				plugins: [structureTool({ structure }), visionTool(), csvExportPlugin()],
 				schema: {

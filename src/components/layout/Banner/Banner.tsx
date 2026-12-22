@@ -25,8 +25,10 @@ let cachedParsed: string[] = emptyDismissed;
 function parseDismissed(raw: string | null): string[] {
 	if (!raw) return emptyDismissed;
 	try {
-		const parsed = JSON.parse(raw);
-		return Array.isArray(parsed) ? parsed : emptyDismissed;
+		const parsed: unknown = JSON.parse(raw);
+		return Array.isArray(parsed)
+			? parsed.filter((id): id is string => typeof id === 'string')
+			: emptyDismissed;
 	} catch {
 		return emptyDismissed;
 	}

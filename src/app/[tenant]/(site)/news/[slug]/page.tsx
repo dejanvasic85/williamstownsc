@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 		throw new Error('canonicalUrl is required');
 	}
 
-	const articleCanonicalUrl = buildUrl(siteSettings?.canonicalUrl, 'news', article.slug);
+	const articleCanonicalUrl = buildUrl(siteSettings.canonicalUrl, 'news', article.slug);
 
 	return {
 		title: article.title,
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 		},
 		openGraph: {
 			type: 'article',
-			siteName: siteSettings?.clubName,
+			siteName: siteSettings.clubName,
 			title: article.title,
 			description: article.excerpt,
 			url: articleCanonicalUrl,
@@ -84,7 +84,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 		throw new Error('canonicalUrl is required');
 	}
 
-	const articleUrl = buildUrl(siteSettings?.canonicalUrl, 'news', article.slug);
+	const articleUrl = buildUrl(siteSettings.canonicalUrl, 'news', article.slug);
 	const publishedDate = new Date(article.publishedAt);
 	const formattedDate = publishedDate.toLocaleDateString('en-AU', {
 		weekday: 'long',
@@ -103,14 +103,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 		dateModified: article.publishedAt,
 		author: {
 			'@type': 'Organization',
-			name: siteSettings?.clubName
+			name: siteSettings.clubName
 		},
 		publisher: {
 			'@type': 'Organization',
-			name: siteSettings?.clubName,
+			name: siteSettings.clubName,
 			logo: {
 				'@type': 'ImageObject',
-				url: buildUrl(siteSettings?.canonicalUrl, 'logo.png')
+				url: buildUrl(siteSettings.canonicalUrl, 'logo.png')
 			}
 		}
 	};

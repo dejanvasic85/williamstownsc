@@ -25,7 +25,8 @@ export function ShareButton({ title, url }: ShareButtonProps) {
 	};
 
 	const handleShare = async () => {
-		if (navigator.share) {
+		// TypeScript says every browser can share, but desktop Firefox cannot.
+		if (typeof navigator.share === 'function') {
 			try {
 				await navigator.share({ title, url });
 			} catch (error) {

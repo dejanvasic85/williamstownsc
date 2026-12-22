@@ -1,5 +1,13 @@
 import { defineField, defineType } from 'sanity';
 
+type FormSubmissionPreview = {
+	name?: string;
+	email?: string;
+	contactType?: string;
+	submittedAt?: string;
+	status?: string;
+};
+
 export const formSubmission = defineType({
 	name: 'formSubmission',
 	title: 'Form Submission',
@@ -201,8 +209,8 @@ export const formSubmission = defineType({
 			submittedAt: 'submittedAt',
 			status: 'status'
 		},
-		prepare({ name, email, contactType, submittedAt, status }) {
-			const typeLabels: Record<string, string> = {
+		prepare({ name, email, contactType, submittedAt, status }: FormSubmissionPreview) {
+			const typeLabels: Partial<Record<string, string>> = {
 				player: '⚽ Player',
 				coach: '👨‍🏫 Coach',
 				sponsor: '💼 Sponsor',
@@ -210,18 +218,20 @@ export const formSubmission = defineType({
 				general: '💬 General'
 			};
 
-			const statusIcons: Record<string, string> = {
+			const statusIcons: Partial<Record<string, string>> = {
 				new: '🆕',
 				reviewed: '✅',
 				archived: '📦'
 			};
 
 			const date = submittedAt ? new Date(submittedAt).toLocaleDateString() : 'Unknown date';
-			const statusIcon = statusIcons[status] || '';
+			const statusIcon = (status && statusIcons[status]) || '';
+
+			const typeLabel = (contactType && typeLabels[contactType]) || contactType;
 
 			return {
-				title: `${name} (${email})`,
-				subtitle: `${typeLabels[contactType] || contactType} | ${date} ${statusIcon}`,
+				title: `${name ?? 'No name'} (${email ?? 'no email'})`,
+				subtitle: `${typeLabel ?? 'Unknown type'} | ${date} ${statusIcon}`,
 				media: undefined
 			};
 		}

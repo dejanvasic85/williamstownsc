@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity';
 
+type AnnouncementPreview = { message?: string; type?: string };
+
 export const announcement = defineType({
 	name: 'announcement',
 	title: 'Site Announcement',
@@ -42,15 +44,15 @@ export const announcement = defineType({
 			message: 'message',
 			type: 'type'
 		},
-		prepare({ message, type }) {
-			const typeLabels: Record<string, string> = {
+		prepare({ message, type }: AnnouncementPreview) {
+			const typeLabels: Partial<Record<string, string>> = {
 				info: 'Info',
 				warning: 'Warning',
 				alert: 'Alert'
 			};
 			return {
 				title: message || 'No message set',
-				subtitle: `${typeLabels[type] || type}`
+				subtitle: type && (typeLabels[type] ?? type)
 			};
 		}
 	}

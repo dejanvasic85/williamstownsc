@@ -20,7 +20,7 @@ See `package.json` for the full list. The Node version is pinned in `.nvmrc`.
 - `pnpm run dev`: dev server on port **3003**, not 3000. Set `PORT` to change it. Sanity Studio is at `/studio`
 - `pnpm run test`: Vitest unit tests
 - `pnpm run test:e2e[:ui|:debug|:report]`: Playwright tests
-- `pnpm run type:gen`: regenerate the Sanity types
+- `pnpm run type:gen`: regenerate the Sanity and route types. Lint and the type check need them
 - `pnpm wt <branch>` and `pnpm wt:remove <branch>`: create and remove a git worktree
 - `pnpm wt:clean`: remove every worktree whose PR has merged
 - `pnpm run dead-code`: find unused files, exports and dependencies (Fallow)

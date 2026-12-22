@@ -1,4 +1,4 @@
-import type { Tenant } from '../schema/tenantSchema';
+import type { SecretSource, Tenant } from '../schema/tenantSchema';
 
 const localHostPattern = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.localhost$/;
 const vercelAppSuffix = '.vercel.app';
@@ -59,12 +59,12 @@ function assertNoConflicts(tenants: readonly Tenant[]): void {
 			hostOwners.set(host, tenant.slug);
 		}
 
-		const secretKeys = [
+		// An optional secret can be declared as undefined, which Object.values leaves out of its type.
+		const secrets: (SecretSource | undefined)[] = [
 			...Object.values(tenant.secrets),
 			...Object.values(tenant.socialPublishing ?? {})
-		]
-			.filter((secret) => secret !== undefined)
-			.map((secret) => secret.key);
+		];
+		const secretKeys = secrets.filter((secret) => secret !== undefined).map((secret) => secret.key);
 
 		for (const key of secretKeys) {
 			const keyOwner = secretKeyOwners.get(key);

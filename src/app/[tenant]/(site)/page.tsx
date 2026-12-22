@@ -78,7 +78,7 @@ export default async function Home() {
 
 	const hasAnnouncements = announcements.length > 0;
 	const logoUrl = siteSettings?.logo
-		? urlFor(tenant.sanity, siteSettings?.logo).width(120).height(120).fit('crop').url()
+		? urlFor(tenant.sanity, siteSettings.logo).width(120).height(120).fit('crop').url()
 		: '';
 
 	const socialLinks = buildSocialLinks({

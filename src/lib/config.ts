@@ -41,7 +41,7 @@ const socialPublishConfigSchema = z.object({
 // Server-only matchday API config schema
 const matchdayConfigSchema = z.object({
 	matchdayApiToken: z.string().min(1, 'Matchday API token is required'),
-	matchdayApiBaseUrl: z.string().url('Matchday API base URL is required')
+	matchdayApiBaseUrl: z.url('Matchday API base URL is required')
 });
 
 const securityHeadersConfigSchema = z.object({
