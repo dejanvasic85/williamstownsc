@@ -59,7 +59,9 @@ const contentLayerConfigValue = {
 					{
 						group: [
 							'**/sanity/lib/client',
+							'**/sanity/lib/client.*',
 							'**/sanity/lib/writeClient',
+							'**/sanity/lib/writeClient.*',
 							'@sanity/client',
 							'@sanity/client/**',
 							'next-sanity/live',

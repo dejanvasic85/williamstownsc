@@ -122,7 +122,7 @@ export async function submitContactForm(
 
 		// Save submission to Sanity
 		try {
-			await saveFormSubmission(data, { userAgent, ipAddress }, tenant);
+			await saveFormSubmission(tenant, data, { userAgent, ipAddress });
 		} catch (error) {
 			log.error({ err: error }, 'failed to save submission to Sanity');
 		}

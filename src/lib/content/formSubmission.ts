@@ -50,9 +50,9 @@ function buildTypeSpecificFields(data: ContactFormData): TypeSpecificFields {
 
 /** Saves a contact form enquiry to the club's own Sanity project. Server only. */
 export async function saveFormSubmission(
+	tenant: Tenant,
 	data: ContactFormData,
-	metadata: SubmissionMetadata,
-	tenant: Tenant
+	metadata: SubmissionMetadata
 ): Promise<void> {
 	await getSanityWriteClient(tenant).create({
 		_type: 'formSubmission',

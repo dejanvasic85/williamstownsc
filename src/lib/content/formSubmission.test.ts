@@ -46,7 +46,7 @@ afterEach(() => {
 
 describe('saveFormSubmission', () => {
 	it('saves the enquiry to that club, with blanks left out', async () => {
-		await saveFormSubmission(coachValue, { userAgent: 'test-agent' }, tenantValue);
+		await saveFormSubmission(tenantValue, coachValue, { userAgent: 'test-agent' });
 
 		expect(getSanityWriteClientMock).toHaveBeenCalledWith(tenantValue);
 		expect(createMock).toHaveBeenCalledWith({
