@@ -5,11 +5,11 @@ import { getClientConfig } from '@/lib/config';
 import { sendContactFormEmails } from '@/lib/contact/contactEmail';
 import { contactFormSchema } from '@/lib/contact/contactFormSchema';
 import { sendEnquiryToStadly } from '@/lib/contact/stadlyEnquiry';
+import { saveFormSubmission } from '@/lib/content/formSubmission';
 import { getSiteSettings } from '@/lib/content/siteSettings';
 import logger from '@/lib/logger';
 import { recaptchaAction } from '@/lib/recaptcha/constants';
 import { verifyRecaptchaToken } from '@/lib/recaptcha/verifyToken';
-import { getSanityWriteClient } from '@/sanity/lib/writeClient';
 import { getTenantFromHeaders } from '@/tenants/request';
 
 const log = logger.child({ module: 'contact-form' });
@@ -122,51 +122,7 @@ export async function submitContactForm(
 
 		// Save submission to Sanity
 		try {
-			const submissionData = {
-				_type: 'formSubmission',
-				contactType: data.contactType,
-				submittedAt: new Date().toISOString(),
-				status: 'new',
-				name: data.name,
-				email: data.email,
-				phone: data.phone || undefined,
-				message: data.message,
-				metadata: {
-					userAgent,
-					ipAddress
-				}
-			};
-
-			// Add type-specific fields based on contact type
-			const typeSpecificFields: Record<string, unknown> = {};
-
-			switch (data.contactType) {
-				case 'player':
-					if (data.ageGroup) typeSpecificFields.ageGroup = data.ageGroup;
-					if (data.experience) typeSpecificFields.experience = data.experience;
-					if (data.position) typeSpecificFields.position = data.position;
-					break;
-				case 'coach':
-					if (data.qualifications) typeSpecificFields.qualifications = data.qualifications;
-					if (data.experience) typeSpecificFields.coachExperience = data.experience;
-					if (data.ageGroupsInterest) typeSpecificFields.ageGroupsInterest = data.ageGroupsInterest;
-					break;
-				case 'sponsor':
-					if (data.organization) typeSpecificFields.organization = data.organization;
-					if (data.sponsorshipTier) typeSpecificFields.sponsorshipTier = data.sponsorshipTier;
-					break;
-				case 'program':
-					if (data.programId) typeSpecificFields.programId = data.programId;
-					break;
-				case 'general':
-					if (data.subject) typeSpecificFields.subject = data.subject;
-					break;
-			}
-
-			await getSanityWriteClient(tenant).create({
-				...submissionData,
-				...typeSpecificFields
-			});
+			await saveFormSubmission(data, { userAgent, ipAddress }, tenant);
 		} catch (error) {
 			log.error({ err: error }, 'failed to save submission to Sanity');
 		}
