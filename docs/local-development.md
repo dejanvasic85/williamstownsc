@@ -32,4 +32,4 @@ PORT=3004 pnpm run test:e2e
 
 Set `PORT` in the shell. It has no effect in `.env.local`.
 
-One Studio field ignores `PORT`: the League list always loads from `SANITY_STUDIO_SITE_URL`, which is port 3003.
+The League list in the standalone Studio ignores `PORT`: it loads from `SANITY_STUDIO_SITE_URL`, which is port 3003. The Studio at `/studio` loads it from its own address.

@@ -6,24 +6,12 @@ import { Autocomplete } from '@sanity/ui/autocomplete';
 import { useQuery } from '@tanstack/react-query';
 import { set, unset } from 'sanity';
 import type { StringInputProps } from 'sanity';
-import { getStudioConfig } from '@/lib/config';
+import { fetchLeagueOptions } from '@/sanity/leagueOptions';
 import type { LeagueOption } from '@/types/matchday';
 
-type LeaguesResponse = { options: LeagueOption[] };
 type AutocompleteOption = LeagueOption & { value: string };
 
 const leaguesQueryKey = ['studio-leagues'];
-
-async function fetchLeagueOptions(): Promise<LeagueOption[]> {
-	const { siteUrl } = getStudioConfig();
-	const leaguesEndpoint = `${siteUrl}/api/studio/leagues`;
-	const response = await fetch(leaguesEndpoint);
-	if (!response.ok) {
-		throw new Error(`Request failed with status ${response.status}`);
-	}
-	const body = (await response.json()) as LeaguesResponse;
-	return body.options;
-}
 
 function toAutocompleteOptions(options: LeagueOption[]): AutocompleteOption[] {
 	return options.map((option) => ({ ...option, value: option.leagueId }));
