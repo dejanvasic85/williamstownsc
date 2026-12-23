@@ -16,7 +16,7 @@ const sanityConfigSchema = z.object({
 });
 
 const studioConfigSchema = z.object({
-	siteUrl: z.url()
+	siteUrl: z.url().optional()
 });
 
 // Server-only AWS config schema
@@ -90,7 +90,8 @@ export function getSanityConfig(): SanityConfig {
 
 /**
  * Get Sanity Studio-bundled config
- * Only reads SANITY_STUDIO_-prefixed vars, the only prefix Sanity's Studio build inlines
+ * Only reads SANITY_STUDIO_-prefixed vars, the only prefix Sanity's Studio build inlines.
+ * Next.js does not inline them, so siteUrl is unset in the Studio at /studio.
  */
 export function getStudioConfig(): StudioConfig {
 	return studioConfigSchema.parse({
