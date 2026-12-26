@@ -116,8 +116,8 @@ importers:
         specifier: 1.5.0
         version: 1.5.0
       '@fontsource/exo':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/outfit':
         specifier: 5.3.0
         version: 5.3.0
@@ -1271,8 +1271,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/exo@5.3.0':
-    resolution: {integrity: sha512-3iaUNz7FvyU9ggXPrJ/7Gp73DRRCSJ6kHrSQLlAeuRt9BZ1IFOkizKkWOPrM1qI9pB8pUchQUcNNX6gKiUnJVw==}
+  '@fontsource/exo@6.0.0':
+    resolution: {integrity: sha512-vyxiDH7seQaWpO5CdNrSYXJQXYDtjPruMKiYd7KkWG7AHjO2+SX0HxWbg9zUP57+ETD+ghm2JeqwpYL6RzV5dg==}
 
   '@fontsource/outfit@5.3.0':
     resolution: {integrity: sha512-0AVHzTTVJSxWDOxPKSfMeHhZeBFDU3cmgrcOb76ZEyhGo0+xgyG3GsLF3h9+X8w0IX7G4jzjJgFQEBiWdX6VgA==}
@@ -9056,7 +9056,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/exo@5.3.0': {}
+  '@fontsource/exo@6.0.0': {}
 
   '@fontsource/outfit@5.3.0': {}
 
