@@ -119,8 +119,8 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/outfit':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 6.0.0
+        version: 6.0.0
       '@next/third-parties':
         specifier: 16.4.6
         version: 16.4.6(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -1274,8 +1274,8 @@ packages:
   '@fontsource/exo@6.0.0':
     resolution: {integrity: sha512-vyxiDH7seQaWpO5CdNrSYXJQXYDtjPruMKiYd7KkWG7AHjO2+SX0HxWbg9zUP57+ETD+ghm2JeqwpYL6RzV5dg==}
 
-  '@fontsource/outfit@5.3.0':
-    resolution: {integrity: sha512-0AVHzTTVJSxWDOxPKSfMeHhZeBFDU3cmgrcOb76ZEyhGo0+xgyG3GsLF3h9+X8w0IX7G4jzjJgFQEBiWdX6VgA==}
+  '@fontsource/outfit@6.0.0':
+    resolution: {integrity: sha512-GubOcuAWgNWAnaJ9fscQBNNB/kL0kPS0xm9sqX9RI9WpP0vqfVOd+186KztcRuWKmOMmBBzOrC8RQTGUyv5xbg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -9058,7 +9058,7 @@ snapshots:
 
   '@fontsource/exo@6.0.0': {}
 
-  '@fontsource/outfit@5.3.0': {}
+  '@fontsource/outfit@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
