@@ -143,7 +143,7 @@ export const newsArticle = defineType({
 			featured: 'featured'
 		},
 		prepare({ title, media, publishedAt, featured }: NewsArticlePreview) {
-			const date = publishedAt ? new Date(publishedAt).toLocaleDateString() : 'No date';
+			const date = publishedAt ? new Date(publishedAt).toLocaleDateString('en-AU') : 'No date';
 			return {
 				title,
 				media,

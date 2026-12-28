@@ -40,7 +40,7 @@ export function MatchCountdownSection({
 	const classes = colorClasses[color];
 
 	const matchDate = parseISO(match.date);
-	const formattedDate = format(matchDate, 'EEE, MMMM d, yyyy');
+	const formattedDate = format(matchDate, 'EEE, d MMMM yyyy');
 	const formattedTime = format(parseISO(`${match.date}T${match.time}`), 'h:mm a');
 
 	return (

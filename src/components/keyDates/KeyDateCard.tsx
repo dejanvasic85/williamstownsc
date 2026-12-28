@@ -13,7 +13,7 @@ function formatKeyDate(dateString: string): string {
 		if (!isValid(date)) {
 			return dateString;
 		}
-		return format(date, 'EEEE, MMMM d, yyyy');
+		return format(date, 'EEEE, d MMMM yyyy');
 	} catch {
 		return dateString;
 	}
