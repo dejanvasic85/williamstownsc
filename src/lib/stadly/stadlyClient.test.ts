@@ -36,7 +36,10 @@ it('sends the club key and returns the list', async () => {
 	});
 	expect(fetchMock).toHaveBeenCalledWith(
 		'https://www.stadly.com.au/api/events',
-		expect.objectContaining({ headers: { authorization: 'Bearer api-key' } })
+		expect.objectContaining({
+			headers: { authorization: 'Bearer api-key' },
+			next: { revalidate: 60, tags: ['williamstown:stadly-events'] }
+		})
 	);
 });
 

@@ -13,7 +13,8 @@ export const williamstown = defineTenant({
 		revalidateSecret: { from: 'env', key: 'WILLIAMSTOWN_REVALIDATE_SECRET' },
 		sanityViewerToken: { from: 'env', key: 'WILLIAMSTOWN_SANITY_VIEWER_TOKEN' },
 		enquiryIntakeUrl: { from: 'env', key: 'WILLIAMSTOWN_STADLY_ENQUIRY_URL' },
-		stadlyApiKey: { from: 'env', key: 'WILLIAMSTOWN_STADLY_API_KEY' }
+		stadlyApiKey: { from: 'env', key: 'WILLIAMSTOWN_STADLY_API_KEY' },
+		stadlyWebhookSecret: { from: 'env', key: 'WILLIAMSTOWN_STADLY_WEBHOOK_SECRET' }
 	},
 	socialPublishing: {
 		metaPageAccessToken: { from: 'env', key: 'WILLIAMSTOWN_META_PAGE_ACCESS_TOKEN' },
