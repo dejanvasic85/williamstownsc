@@ -1,7 +1,7 @@
 # 0004. Cache pages, and clear them when content changes
 
 - Status: decided
-- Date: 2025-12-28, extended for match data on 2026-08-30 and for several clubs on 2026-10-06
+- Date: 2025-12-28, extended for match data on 2026-08-30, for several clubs on 2026-10-06, and for Stadly on 2026-12-28
 
 ## Context
 
@@ -9,10 +9,11 @@ Most pages change a few times a week, but editors expect a publish in Sanity to 
 
 ## Decision
 
-- **Pages are cached, and every Sanity and Matchday fetch carries a cache tag.** A webhook clears the tag when the content behind it changes.
+- **Pages are cached, and every Sanity, Matchday and Stadly fetch carries a cache tag.** A webhook clears the tag when the content behind it changes.
 - **Sanity content is tagged by club and content type**, such as `williamstown:newsArticle`. Sanity calls `/api/revalidate` on publish. Visitors get the old page while the new one is built.
 - **Match data is tagged by league**, such as `matchday:league:<leagueId>`, with no club in the tag. Matchday's webhook expires it at once ([0003](0003-match-data-from-matchday.md)).
-- **Match data also expires after an hour**, in case a webhook is lost.
+- **Stadly lists are tagged by club and list**, such as `williamstown:stadly-events`. Stadly's webhook clears them the same way as Sanity content.
+- **Match data also expires after an hour, and Stadly lists after minutes**, in case a webhook is lost.
 - **Shared layouts and pages do not read cookies or headers.** That would make every page dynamic and turn the cache off. Keep per-visitor state, such as a dismissed banner, in the browser.
 
 [cache-invalidation.md](../cache-invalidation.md) covers the endpoints and setup.

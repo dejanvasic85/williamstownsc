@@ -81,7 +81,42 @@ The following content types can be revalidated:
 
 ## Stadly
 
-Stadly sends no webhook, so its data expires on a timer: events after 5 minutes, open forms after 1 minute.
+Stadly calls the site when a club's public data changes, once per changed item.
+
+**URL:** `/api/webhooks/stadly?secret=<secret>`
+
+**Method:** `POST`
+
+**Request body:**
+
+```json
+{ "type": "events.changed", "id": "cev_trivia00001", "action": "updated" }
+```
+
+| Type                | What the site clears         |
+| ------------------- | ---------------------------- |
+| `events.changed`    | `<club>:stadly-events`       |
+| `forms.changed`     | `<club>:stadly-forms`        |
+| `teams.changed`     | Nothing, not read from there |
+| `committee.changed` | Nothing, not read from there |
+| `closures.changed`  | Nothing, not read from there |
+
+When the site starts to read one of the last three, add it to `findChangedResource` in
+`src/lib/stadly/stadlyWebhookService.ts`.
+
+- **The secret is in the URL**, because Stadly cannot send a header. Treat the whole URL as a secret and keep it out of logs.
+- **The body is only a hint.** The site clears the list, then reads it again with the club's API key.
+- **Visitors may see the old list once** while the new one loads, the same as Sanity content.
+- **A timer covers a lost call**, because Stadly does not retry. Events expire after 5 minutes and open forms after 1 minute.
+
+### Stadly Setup
+
+1. Generate a secret with `openssl rand -hex 32`.
+2. Add it in Vercel as the club's `stadlyWebhookSecret`, such as `WILLIAMSTOWN_STADLY_WEBHOOK_SECRET`, for Production.
+3. Deploy.
+4. In Stadly, open **Club settings**, then **Club website**, and save the webhook URL with the secret in it. Use the club's `www` address. Stadly does not follow redirects, and the address without `www` redirects.
+
+Only production Stadly sends these calls.
 
 ## League Updates Endpoint
 

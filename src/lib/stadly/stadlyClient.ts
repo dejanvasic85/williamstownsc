@@ -3,6 +3,7 @@ import 'server-only';
 import type { z } from 'zod';
 import logger from '@/lib/logger';
 import { type Result, fail, ok } from '@/lib/result';
+import { type StadlyResource, buildStadlyCacheTag } from '@/lib/stadly/stadlyCacheService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { getOptionalTenantSecret } from '@/tenants/secrets/tenantSecrets';
 
@@ -15,7 +16,7 @@ export type StadlyReadError = 'no-api-key' | 'refused' | 'unknown-shape' | 'unav
 
 export type StadlyRead<TSchema extends z.ZodType> = {
 	tenant: Tenant;
-	resource: 'forms' | 'events';
+	resource: StadlyResource;
 	schema: TSchema;
 	revalidateSeconds: number;
 };
@@ -38,7 +39,7 @@ export async function readFromStadly<TSchema extends z.ZodType>({
 		const response = await fetch(`${apiUrl}/${resource}`, {
 			headers: { authorization: `Bearer ${apiKey}` },
 			signal: AbortSignal.timeout(requestTimeoutMs),
-			next: { revalidate: revalidateSeconds }
+			next: { revalidate: revalidateSeconds, tags: [buildStadlyCacheTag(tenant, resource)] }
 		});
 		if (!response.ok) {
 			log.error({ ...context, status: response.status }, 'stadly refused the request');
