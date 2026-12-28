@@ -1,25 +1,28 @@
 import type { Metadata } from 'next';
 import { Calendar } from 'lucide-react';
-import { PortableTextContent } from '@/components/content/PortableTextContent';
+import { KeyDatesIntro } from '@/components/keyDates/KeyDatesIntro';
 import { KeyDatesTimeline } from '@/components/keyDates/KeyDatesTimeline';
 import { PageContainer } from '@/components/layout';
-import { getKeyDatesPageData } from '@/lib/content';
-import { getEditablePageMetadata } from '@/lib/content/page';
+import { getSiteSettings } from '@/lib/content';
+import { getFixedPageMetadata } from '@/lib/content/page';
 import { getKeyDates } from '@/lib/keyDates/keyDatesService';
 import { getCurrentTenant } from '@/tenants/current';
 
+const heading = 'Key Dates';
+const description =
+	'Upcoming club events, season dates, social functions and fundraisers, all in one place.';
 const noKeyDatesMessage = 'Key dates for the upcoming season will be announced soon.';
 const unavailableMessage = "We can't load the key dates right now. Please try again soon.";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const tenant = await getCurrentTenant();
-	return getEditablePageMetadata(tenant, 'keyDatesPage');
+	return getFixedPageMetadata(tenant, { title: heading, description });
 }
 
 export default async function KeyDatesPage() {
 	const tenant = await getCurrentTenant();
-	const [pageData, keyDatesResult] = await Promise.all([
-		getKeyDatesPageData(tenant),
+	const [siteSettings, keyDatesResult] = await Promise.all([
+		getSiteSettings(tenant),
 		getKeyDates(tenant)
 	]);
 
@@ -27,16 +30,8 @@ export default async function KeyDatesPage() {
 	const emptyMessage = keyDatesResult.ok ? noKeyDatesMessage : unavailableMessage;
 
 	return (
-		<PageContainer
-			tenant={tenant}
-			heading={pageData?.heading || 'Key Dates'}
-			featuredImage={pageData?.featuredImage}
-			intro={pageData?.introduction}
-			layout="article"
-		>
-			{pageData?.body && pageData.body.length > 0 && (
-				<PortableTextContent blocks={pageData.body} sanity={tenant.sanity} />
-			)}
+		<PageContainer tenant={tenant} heading={heading} layout="article">
+			<KeyDatesIntro clubName={siteSettings?.clubName} />
 
 			{keyDates.length > 0 ? (
 				<KeyDatesTimeline items={keyDates} />

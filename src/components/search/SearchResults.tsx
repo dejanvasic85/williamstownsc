@@ -21,7 +21,6 @@ const contentTypeLabels: Record<string, string> = {
 	accessibilityPage: 'Page',
 	committeePage: 'Page',
 	contactPage: 'Page',
-	keyDatesPage: 'Page',
 	locationsPage: 'Page',
 	merchandisePage: 'Page',
 	newsPage: 'Page',
