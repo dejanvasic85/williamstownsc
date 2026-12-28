@@ -93,7 +93,8 @@ export const keyDatesPage = createEditablePage('keyDatesPage', 'Key Dates Page',
 			title: 'Key Dates',
 			type: 'array',
 			of: [{ type: 'keyDateItem' }],
-			description: 'List of important dates for the season'
+			description:
+				'Add new dates as public events in Stadly. These only show while Stadly has none.'
 		}
 	]
 });

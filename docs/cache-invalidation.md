@@ -79,6 +79,10 @@ The following content types can be revalidated:
 - `siteSettings` - Site-wide settings
 - Individual page types: `homePage`, `aboutPage`, `teamsPage`, etc.
 
+## Stadly
+
+Stadly sends no webhook, so its data expires on a timer: events after 5 minutes, open forms after 1 minute.
+
 ## League Updates Endpoint
 
 Matchday sends one signed notification after it crawls a subscribed league for Williamstown's

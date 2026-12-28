@@ -18,6 +18,7 @@ How they link:
 - `coach` and `player` sit inside a `team`. They and `committeeMember` each point to a `person`, so a name is edited in one place.
 - A `sponsor` points to a `sponsorType`, which sets its tier.
 - Contact form enquiries are not in Sanity. The site emails them to the club and queues them for Stadly ([deployment.md](deployment.md#contact-enquiry-queue)).
+- Key dates come from the club's public events in Stadly, for the past 12 months and everything ahead (`src/lib/keyDates`). The page heading and intro stay in Sanity. The dates in Sanity only show while Stadly has no public events or cannot be read.
 - Fixtures, results and tables are not in Sanity. They come from the Matchday API. A `team` only stores its league.
 
 `src/sanity/structure.ts` sets the Studio menu. A type that has only one document needs an entry there, and in the filter at the bottom of that file.

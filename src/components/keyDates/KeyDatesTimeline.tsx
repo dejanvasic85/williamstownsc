@@ -3,10 +3,19 @@
 import { useEffect } from 'react';
 import clsx from 'clsx';
 import { differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
+import { KeyDateDetails } from '@/components/keyDates/KeyDateDetails';
 import type { KeyDateItem } from '@/lib/content';
 
 type KeyDatesTimelineProps = {
 	items: KeyDateItem[];
+};
+
+type KeyDateStatus = 'Cancelled' | 'Today' | 'Next up';
+
+const statusClassValue: Record<KeyDateStatus, string> = {
+	Cancelled: 'bg-base-300 text-base-content',
+	Today: 'bg-secondary/20 text-secondary-content border-secondary/30 border',
+	'Next up': 'bg-primary/10 text-primary'
 };
 
 function parseKeyDate(dateString: string) {
@@ -60,7 +69,7 @@ export function KeyDatesTimeline({ items }: KeyDatesTimelineProps) {
 	const closestIndex = getClosestIndex(items, today);
 	const nextUpcomingIndex = items.findIndex((item) => {
 		const parsedDate = parseKeyDate(item.date);
-		return parsedDate ? differenceInCalendarDays(parsedDate, today) >= 0 : false;
+		return parsedDate && !item.cancelled ? differenceInCalendarDays(parsedDate, today) >= 0 : false;
 	});
 
 	useEffect(() => {
@@ -104,9 +113,10 @@ export function KeyDatesTimeline({ items }: KeyDatesTimelineProps) {
 					const isClosest = closestIndex >= 0 && index === closestIndex;
 					const isNextUpcoming = nextUpcomingIndex >= 0 && index === nextUpcomingIndex;
 					const statusLabels = [
-						dayDelta === 0 ? 'Today' : null,
+						item.cancelled ? 'Cancelled' : null,
+						dayDelta === 0 && !item.cancelled ? 'Today' : null,
 						isNextUpcoming && dayDelta !== 0 ? 'Next up' : null
-					].filter((label): label is string => Boolean(label));
+					].filter((label): label is KeyDateStatus => label !== null);
 
 					return (
 						<div key={`${item.title}-${item.date}-${index}`}>
@@ -144,9 +154,7 @@ export function KeyDatesTimeline({ items }: KeyDatesTimelineProps) {
 											key={label}
 											className={clsx(
 												'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase',
-												label === 'Today'
-													? 'bg-secondary/20 text-secondary-content border-secondary/30 border'
-													: 'bg-primary/10 text-primary'
+												statusClassValue[label]
 											)}
 										>
 											{label}
@@ -170,6 +178,7 @@ export function KeyDatesTimeline({ items }: KeyDatesTimelineProps) {
 											<h2 className="text-base-content text-xl font-bold text-balance md:text-2xl">
 												{item.title}
 											</h2>
+											<KeyDateDetails item={item} />
 										</div>
 									</div>
 
