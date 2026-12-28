@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
 import { KeyDateDetails } from '@/components/keyDates/KeyDateDetails';
 import type { KeyDateItem } from '@/lib/content';
+import { toMelbourneDate } from '@/lib/keyDates/keyDateMapper';
 
 type KeyDatesTimelineProps = {
 	items: KeyDateItem[];
@@ -65,7 +66,7 @@ function getClosestIndex(items: KeyDateItem[], today: Date) {
 }
 
 export function KeyDatesTimeline({ items }: KeyDatesTimelineProps) {
-	const today = new Date();
+	const today = parseISO(toMelbourneDate(new Date()));
 	const closestIndex = getClosestIndex(items, today);
 	const nextUpcomingIndex = items.findIndex((item) => {
 		const parsedDate = parseKeyDate(item.date);

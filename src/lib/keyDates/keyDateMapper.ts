@@ -12,6 +12,11 @@ function toMelbourneDay(now: Date): TZDate {
 	return new TZDate(now.getTime(), melbourneTimezone);
 }
 
+/** Today in Melbourne as YYYY-MM-DD, whatever the clock of the server or browser says. */
+export function toMelbourneDate(now: Date): string {
+	return format(toMelbourneDay(now), isoDateFormat);
+}
+
 function formatTime(time: string): string {
 	return format(parse(time, 'HH:mm', new Date(0)), 'h:mmaaa');
 }
@@ -40,6 +45,6 @@ export function filterShownKeyDates(items: KeyDateItem[], now: Date): KeyDateIte
 
 /** The first date from today on that is still going ahead. Expects the earliest first. */
 export function findNextKeyDate(items: KeyDateItem[], now: Date): KeyDateItem | null {
-	const today = format(toMelbourneDay(now), isoDateFormat);
+	const today = toMelbourneDate(now);
 	return items.find((item) => item.date >= today && !item.cancelled) ?? null;
 }
