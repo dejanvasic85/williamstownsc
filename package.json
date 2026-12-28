@@ -14,7 +14,7 @@
 		"start": "next start",
 		"lint": "eslint",
 		"lint-staged": "lint-staged",
-		"dead-code": "fallow dead-code",
+		"dead-code": "fallow dead-code && fallow architecture",
 		"format": "prettier . --write .",
 		"format:check": "prettier . --check",
 		"prepare": "husky",
