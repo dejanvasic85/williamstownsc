@@ -1,14 +1,11 @@
 import Link from 'next/link';
 import { KeyDateCard } from '@/components/keyDates/KeyDateCard';
+import type { KeyDateItem } from '@/lib/keyDates/keyDateMapper';
 
 type KeyDatesSectionProps = {
 	heading?: string;
 	leadingText?: string;
-	nextKeyDate?: {
-		title: string;
-		date: string;
-		description?: string;
-	} | null;
+	nextKeyDate?: KeyDateItem | null;
 };
 
 const defaultLeadingText = 'See all the important dates for the upcoming season.';

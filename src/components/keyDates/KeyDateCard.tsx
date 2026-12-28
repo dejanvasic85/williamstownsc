@@ -1,6 +1,7 @@
 import { format, isValid, parseISO } from 'date-fns';
 import { Calendar } from 'lucide-react';
-import type { KeyDateItem } from '@/lib/content';
+import { KeyDateDetails } from '@/components/keyDates/KeyDateDetails';
+import type { KeyDateItem } from '@/lib/keyDates/keyDateMapper';
 
 type KeyDateCardProps = {
 	item: KeyDateItem;
@@ -26,6 +27,7 @@ export function KeyDateCard({ item }: KeyDateCardProps) {
 				<div>
 					<p className="font-semibold">{item.title}</p>
 					<p className="text-base-content/80 text-sm">{formatKeyDate(item.date)}</p>
+					<KeyDateDetails item={item} />
 					{item.description && (
 						<p className="text-base-content/70 mt-1 text-sm">{item.description}</p>
 					)}

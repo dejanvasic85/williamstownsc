@@ -11,7 +11,6 @@ export { getActivePrograms, getFeaturedPrograms } from './programs';
 export { getHomePageData } from './homePage';
 
 export { getKeyDatesPageData } from './keyDates';
-export type { KeyDateItem } from './keyDates';
 
 export { getPublishedSiteSettings, getSiteSettings } from './siteSettings';
 

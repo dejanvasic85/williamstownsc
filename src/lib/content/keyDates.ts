@@ -1,31 +1,9 @@
-import { format } from 'date-fns';
 import { defineQuery } from 'next-sanity';
-import { filterPresent } from '@/lib/transformers/listTransformer';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { urlFor } from '@/sanity/lib/image';
 import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-
-export type KeyDateItem = {
-	title: string;
-	date: string;
-	description?: string;
-};
-
-type KeyDateRow = {
-	title?: string;
-	date?: string;
-	description?: string;
-};
-
-function toKeyDateItem(row: KeyDateRow | undefined): KeyDateItem | null {
-	if (!row?.title || !row.date) {
-		return null;
-	}
-
-	return { title: row.title, date: row.date, description: row.description };
-}
 
 type KeyDatesPageData = {
 	heading?: string;
@@ -35,7 +13,6 @@ type KeyDatesPageData = {
 		url: string;
 		alt?: string;
 	};
-	keyDates?: KeyDateItem[];
 	seo?: {
 		metaTitle?: string;
 		metaDescription?: string;
@@ -50,13 +27,6 @@ type KeyDatesPageData = {
 	};
 };
 
-const nextKeyDateQuery =
-	defineQuery(`*[_type == "keyDatesPage" && _id == "keyDatesPage"][0].keyDates[date >= $today] | order(date asc)[0]{
-	title,
-	date,
-	description
-}`);
-
 const keyDatesPageQuery = defineQuery(`*[_type == "keyDatesPage" && _id == "keyDatesPage"][0]{
 	heading,
 	introduction,
@@ -64,11 +34,6 @@ const keyDatesPageQuery = defineQuery(`*[_type == "keyDatesPage" && _id == "keyD
 	featuredImage {
 		...,
 		alt
-	},
-	keyDates[] | order(date asc) {
-		title,
-		date,
-		description
 	},
 	seo {
 		...,
@@ -78,25 +43,6 @@ const keyDatesPageQuery = defineQuery(`*[_type == "keyDatesPage" && _id == "keyD
 		}
 	}
 }`);
-
-export async function getNextKeyDate(tenant: Tenant): Promise<KeyDateItem | null> {
-	const today = format(new Date(), 'yyyy-MM-dd');
-
-	const client = await getPageClient(tenant);
-	const data = nullToUndefined(
-		await client.fetch(
-			nextKeyDateQuery,
-			{ today },
-			{
-				next: {
-					tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'keyDatesPage')]
-				}
-			}
-		)
-	);
-
-	return toKeyDateItem(data);
-}
 
 export async function getKeyDatesPageData(tenant: Tenant): Promise<KeyDatesPageData | null> {
 	const client = await getPageClient(tenant);
@@ -126,7 +72,6 @@ export async function getKeyDatesPageData(tenant: Tenant): Promise<KeyDatesPageD
 					alt: data.featuredImage.alt || ''
 				}
 			: undefined,
-		keyDates: filterPresent((data.keyDates ?? []).map(toKeyDateItem)),
 		seo: data.seo
 			? {
 					metaTitle: data.seo.metaTitle || undefined,

@@ -19,8 +19,8 @@ import {
 	getSiteSettings
 } from '@/lib/content';
 import { getHomepageNextMatchTeams } from '@/lib/content/homepageNextMatchTeams';
-import { getNextKeyDate } from '@/lib/content/keyDates';
 import { getPageMetadata } from '@/lib/content/page';
+import { getNextKeyDate } from '@/lib/keyDates/keyDatesService';
 import { getNextMatch } from '@/lib/matches/matchService';
 import { buildSocialLinks } from '@/lib/socialLinks';
 import { urlFor } from '@/sanity/lib/image';
