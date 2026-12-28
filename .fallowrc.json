@@ -13,11 +13,19 @@
 	],
 	// These only warn by default, and a warning does not fail CI.
 	"rules": {
-		"unused-dev-dependencies": "error",
-		"unused-optional-dependencies": "error",
-		"unused-component-props": "error",
-		"unused-server-actions": "error",
-		"stale-suppressions": "error",
-		"require-suppression-reason": "error"
+		"unused-dev-dependency": "error",
+		"unused-optional-dependency": "error",
+		"unused-component-prop": "error",
+		"unused-server-action": "error",
+		"stale-suppression": "error",
+		"missing-suppression-reason": "error",
+		"duplicate-export": "error",
+		"dynamic-segment-name-conflict": "error",
+		"misconfigured-dependency-override": "error",
+		"route-collision": "error",
+		"unresolved-catalog-reference": "error",
+		"unresolved-import": "error",
+		"unused-class-member": "error",
+		"unused-enum-member": "error"
 	}
 }
