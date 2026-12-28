@@ -33,7 +33,7 @@ const secretsSchema = z.object({
 	sanityViewerToken: secretSourceSchema.optional(),
 	// Full stadly intake URL, token included. Unset means the club sends no enquiries there.
 	enquiryIntakeUrl: secretSourceSchema.optional(),
-	// Stadly API key with forms:read. Unset means the contact page shows no open forms.
+	// Stadly API key. Unset means no ground closures, open forms or key dates show.
 	stadlyApiKey: secretSourceSchema.optional(),
 	// Secret in the webhook URL the club saves in stadly. Unset means stadly changes wait for the timer.
 	stadlyWebhookSecret: secretSourceSchema.optional()

@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import clsx from 'clsx';
 import { differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
 import { KeyDateDetails } from '@/components/keyDates/KeyDateDetails';
-import { type KeyDateItem, toMelbourneDate } from '@/lib/keyDates/keyDateMapper';
+import type { KeyDateItem } from '@/lib/keyDates/keyDateMapper';
+import { toMelbourneDate } from '@/lib/melbourneDate';
 
 type KeyDatesTimelineProps = {
 	items: KeyDateItem[];

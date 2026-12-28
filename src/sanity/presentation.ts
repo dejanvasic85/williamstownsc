@@ -20,7 +20,6 @@ const homeRoute = '/';
 const extraRoutesValue: Record<string, string> = {
 	homePage: homeRoute,
 	siteSettings: homeRoute,
-	announcement: homeRoute,
 	sponsor: routes.sponsors(),
 	policyDocument: routes.policies()
 };

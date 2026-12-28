@@ -1,5 +1,5 @@
-import { TZDate } from '@date-fns/tz';
 import { format, parse, subMonths } from 'date-fns';
+import { isoDateFormat, toMelbourneDate, toMelbourneDay } from '@/lib/melbourneDate';
 import type { StadlyEvent } from '@/lib/stadly/stadlyEventSchema';
 
 export type KeyDateItem = {
@@ -14,19 +14,8 @@ export type KeyDateItem = {
 	cancelled: boolean;
 };
 
-const melbourneTimezone = 'Australia/Melbourne';
-const isoDateFormat = 'yyyy-MM-dd';
 /** How far back the key dates page goes. A year keeps a whole season up until the next one starts. */
 const pastMonthsShown = 12;
-
-function toMelbourneDay(now: Date): TZDate {
-	return new TZDate(now.getTime(), melbourneTimezone);
-}
-
-/** Today in Melbourne as YYYY-MM-DD, whatever the clock of the server or browser says. */
-export function toMelbourneDate(now: Date): string {
-	return format(toMelbourneDay(now), isoDateFormat);
-}
 
 function formatTime(time: string): string {
 	return format(parse(time, 'HH:mm', new Date(0)), 'h:mmaaa');

@@ -12,7 +12,6 @@ const log = logger.child({ route: '/api/revalidate' });
 const webhookPayloadSchema = z.object({ _type: z.string().min(1) });
 
 const allowedContentTypes = new Set([
-	'announcement',
 	'newsArticle',
 	'team',
 	'sponsor',

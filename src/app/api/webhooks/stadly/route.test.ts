@@ -32,17 +32,18 @@ beforeEach(() => {
 
 describe('POST /api/webhooks/stadly', () => {
 	it.each([
-		['events.changed', 'williamstown:stadly-events'],
-		['forms.changed', 'williamstown:stadly-forms']
-	])('refreshes the club list for %s', async (type, tag) => {
+		['events.changed', 'williamstown:stadly-events', 'max'],
+		['forms.changed', 'williamstown:stadly-forms', 'max'],
+		['closures.changed', 'williamstown:stadly-closures', { expire: 0 }]
+	])('refreshes the club list for %s', async (type, tag, profile) => {
 		const response = await sendChange({ ...eventChangeValue, type });
 
 		expect(response.status).toBe(200);
 		await expect(response.json()).resolves.toEqual({ accepted: true, revalidated: true });
-		expect(revalidateTagMock).toHaveBeenCalledExactlyOnceWith(tag, 'max');
+		expect(revalidateTagMock).toHaveBeenCalledExactlyOnceWith(tag, profile);
 	});
 
-	it.each(['teams.changed', 'committee.changed', 'closures.changed'])(
+	it.each(['teams.changed', 'committee.changed'])(
 		'accepts %s and refreshes nothing',
 		async (type) => {
 			const response = await sendChange({ ...eventChangeValue, type });

@@ -1,4 +1,3 @@
-import { announcement } from './announcement';
 import { coach } from './coach';
 import { committeeMember } from './committeeMember';
 import { navigationSettings } from './navigationSettings';
@@ -55,7 +54,6 @@ export const schemaTypes = [
 	termsPage,
 
 	// Content types
-	announcement,
 	navigationSettings,
 	newsArticle,
 	person,

@@ -11,12 +11,8 @@ import {
 } from '@/components/home';
 import { KeyDatesSection } from '@/components/home/KeyDatesSection';
 import type { MatchColor } from '@/components/home/MatchCountdownSection';
-import {
-	getAnnouncements,
-	getFeaturedSponsors,
-	getNewsArticles,
-	getSiteSettings
-} from '@/lib/content';
+import { getClosureNotices } from '@/lib/closures/closureNoticesService';
+import { getFeaturedSponsors, getNewsArticles, getSiteSettings } from '@/lib/content';
 import { getHomepageNextMatchTeams } from '@/lib/content/homepageNextMatchTeams';
 import { getPageMetadata } from '@/lib/content/page';
 import { getNextKeyDate } from '@/lib/keyDates/keyDatesService';
@@ -48,14 +44,14 @@ export default async function Home() {
 		carouselArticles,
 		siteSettings,
 		featuredSponsors,
-		announcements,
+		closureNotices,
 		nextMatchTeams,
 		nextKeyDate
 	] = await Promise.all([
 		getNewsArticles(tenant, { limit: 10, featured: true, imageSize: 'large' }),
 		getSiteSettings(tenant),
 		getFeaturedSponsors(tenant),
-		getAnnouncements(tenant),
+		getClosureNotices(tenant),
 		getHomepageNextMatchTeams(tenant),
 		getNextKeyDate(tenant)
 	]);
@@ -73,7 +69,7 @@ export default async function Home() {
 	const cardColumnLayout =
 		cardColumnLayoutValue[upcomingMatchCards.length] ?? cardColumnLayoutValue[0];
 
-	const hasAnnouncements = announcements.length > 0;
+	const hasBanner = closureNotices.length > 0;
 	const logoUrl = siteSettings?.logo
 		? urlFor(tenant.sanity, siteSettings.logo).width(120).height(120).fit('crop').url()
 		: '';
@@ -97,9 +93,7 @@ export default async function Home() {
 				<div
 					className={clsx(
 						'container mx-auto lg:mb-4',
-						hasAnnouncements
-							? 'lg:pt-(--navbar-with-banner-height)'
-							: 'lg:pt-(--navbar-with-offset)'
+						hasBanner ? 'lg:pt-(--navbar-with-banner-height)' : 'lg:pt-(--navbar-with-offset)'
 					)}
 				>
 					<HeroSection articles={carouselArticles} />
