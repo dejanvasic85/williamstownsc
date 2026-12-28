@@ -8,6 +8,9 @@ import { getEditablePageMetadata } from '@/lib/content/page';
 import { getKeyDates } from '@/lib/keyDates/keyDatesService';
 import { getCurrentTenant } from '@/tenants/current';
 
+const noKeyDatesMessage = 'Key dates for the upcoming season will be announced soon.';
+const unavailableMessage = "We can't load the key dates right now. Please try again soon.";
+
 export async function generateMetadata(): Promise<Metadata> {
 	const tenant = await getCurrentTenant();
 	return getEditablePageMetadata(tenant, 'keyDatesPage');
@@ -15,10 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function KeyDatesPage() {
 	const tenant = await getCurrentTenant();
-	const [pageData, keyDates] = await Promise.all([
+	const [pageData, keyDatesResult] = await Promise.all([
 		getKeyDatesPageData(tenant),
 		getKeyDates(tenant)
 	]);
+
+	const keyDates = keyDatesResult.ok ? keyDatesResult.value : [];
+	const emptyMessage = keyDatesResult.ok ? noKeyDatesMessage : unavailableMessage;
 
 	return (
 		<PageContainer
@@ -37,9 +43,7 @@ export default async function KeyDatesPage() {
 			) : (
 				<div className="bg-base-100 mt-10 rounded-xl p-12 text-center">
 					<Calendar className="text-base-content/30 mx-auto h-16 w-16" />
-					<p className="text-base-content/70 mt-4 text-lg">
-						Key dates for the upcoming season will be announced soon.
-					</p>
+					<p className="text-base-content/70 mt-4 text-lg">{emptyMessage}</p>
 				</div>
 			)}
 		</PageContainer>

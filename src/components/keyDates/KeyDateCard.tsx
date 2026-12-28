@@ -1,7 +1,7 @@
 import { format, isValid, parseISO } from 'date-fns';
 import { Calendar } from 'lucide-react';
 import { KeyDateDetails } from '@/components/keyDates/KeyDateDetails';
-import type { KeyDateItem } from '@/lib/content';
+import type { KeyDateItem } from '@/lib/keyDates/keyDateMapper';
 
 type KeyDateCardProps = {
 	item: KeyDateItem;

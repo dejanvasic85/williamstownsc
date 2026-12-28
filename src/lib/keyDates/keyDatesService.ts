@@ -1,14 +1,18 @@
 import 'server-only';
-import { type KeyDateItem, getSanityKeyDates } from '@/lib/content/keyDates';
-import { filterShownKeyDates, findNextKeyDate, toKeyDate } from '@/lib/keyDates/keyDateMapper';
-import { readFromStadly } from '@/lib/stadly/stadlyClient';
+import {
+	type KeyDateItem,
+	filterShownKeyDates,
+	findNextKeyDate,
+	toKeyDate
+} from '@/lib/keyDates/keyDateMapper';
+import { type Result, ok } from '@/lib/result';
+import { type StadlyReadError, readFromStadly } from '@/lib/stadly/stadlyClient';
 import { stadlyEventsResponseSchema } from '@/lib/stadly/stadlyEventSchema';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
 const eventsRevalidateSeconds = 300;
 
-/** The club's public Stadly events. Its Sanity key dates stand in until Stadly has some to show. */
-async function getAllKeyDates(tenant: Tenant): Promise<KeyDateItem[]> {
+async function getAllKeyDates(tenant: Tenant): Promise<Result<KeyDateItem[], StadlyReadError>> {
 	const result = await readFromStadly({
 		tenant,
 		resource: 'events',
@@ -16,15 +20,17 @@ async function getAllKeyDates(tenant: Tenant): Promise<KeyDateItem[]> {
 		revalidateSeconds: eventsRevalidateSeconds
 	});
 
-	return result.ok && result.value.events.length > 0
-		? result.value.events.map(toKeyDate)
-		: getSanityKeyDates(tenant);
+	return result.ok ? ok(result.value.events.map(toKeyDate)) : result;
 }
 
-export async function getKeyDates(tenant: Tenant): Promise<KeyDateItem[]> {
-	return filterShownKeyDates(await getAllKeyDates(tenant), new Date());
+/** The club's public Stadly events, from the past year on. */
+export async function getKeyDates(tenant: Tenant): Promise<Result<KeyDateItem[], StadlyReadError>> {
+	const result = await getAllKeyDates(tenant);
+	return result.ok ? ok(filterShownKeyDates(result.value, new Date())) : result;
 }
 
+/** The next event going ahead. Null when there is none, or Stadly cannot be read. */
 export async function getNextKeyDate(tenant: Tenant): Promise<KeyDateItem | null> {
-	return findNextKeyDate(await getAllKeyDates(tenant), new Date());
+	const result = await getAllKeyDates(tenant);
+	return result.ok ? findNextKeyDate(result.value, new Date()) : null;
 }

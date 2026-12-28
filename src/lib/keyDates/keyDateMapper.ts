@@ -1,7 +1,18 @@
 import { TZDate } from '@date-fns/tz';
 import { format, parse, subMonths } from 'date-fns';
-import type { KeyDateItem } from '@/lib/content/keyDates';
 import type { StadlyEvent } from '@/lib/stadly/stadlyEventSchema';
+
+export type KeyDateItem = {
+	title: string;
+	/** YYYY-MM-DD. */
+	date: string;
+	description?: string;
+	/** Such as "6:00pm to 9:00pm". Left out when no time is set. */
+	time?: string;
+	place?: string;
+	linkUrl?: string;
+	cancelled: boolean;
+};
 
 const melbourneTimezone = 'Australia/Melbourne';
 const isoDateFormat = 'yyyy-MM-dd';

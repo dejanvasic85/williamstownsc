@@ -11,14 +11,14 @@ The schema lives in `src/sanity/schema/`. `index.ts` registers every type.
 | Settings       | `siteSettings`, `navigationSettings`                                                                   | One document each. The document id is the type name.                        |
 | Pages          | `homePage`, `newsPage`, `contactPage` and the rest of `pages.ts`                                       | One document each. Most share the same heading, intro, body and SEO fields. |
 | Content        | `announcement`, `newsArticle`, `team`, `person`, `program`, `sponsor`, `sponsorType`, `policyDocument` | Many documents each.                                                        |
-| Nested objects | `coach`, `player`, `committeeMember`, `keyDateItem`, `contactTypeContent`, `seo`                       | Live inside another document.                                               |
+| Nested objects | `coach`, `player`, `committeeMember`, `contactTypeContent`, `seo`                                      | Live inside another document.                                               |
 
 How they link:
 
 - `coach` and `player` sit inside a `team`. They and `committeeMember` each point to a `person`, so a name is edited in one place.
 - A `sponsor` points to a `sponsorType`, which sets its tier.
 - Contact form enquiries are not in Sanity. The site emails them to the club and queues them for Stadly ([deployment.md](deployment.md#contact-enquiry-queue)).
-- Key dates come from the club's public events in Stadly, for the past 12 months and everything ahead (`src/lib/keyDates`). The page heading and intro stay in Sanity. The dates in Sanity only show while Stadly has no public events or cannot be read.
+- Key dates are not in Sanity. They are the club's public events in Stadly, for the past 12 months and everything ahead (`src/lib/keyDates`). The page heading and intro stay in Sanity.
 - Fixtures, results and tables are not in Sanity. They come from the Matchday API. A `team` only stores its league.
 
 `src/sanity/structure.ts` sets the Studio menu. A type that has only one document needs an entry there, and in the filter at the bottom of that file.

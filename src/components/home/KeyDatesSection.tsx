@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { KeyDateCard } from '@/components/keyDates/KeyDateCard';
-import type { KeyDateItem } from '@/lib/content';
+import type { KeyDateItem } from '@/lib/keyDates/keyDateMapper';
 
 type KeyDatesSectionProps = {
 	heading?: string;

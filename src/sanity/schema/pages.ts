@@ -86,18 +86,7 @@ export const homePage = createPage('homePage', 'Home Page', {
 
 // Editable content pages
 export const aboutPage = createEditablePage('aboutPage', 'About Page');
-export const keyDatesPage = createEditablePage('keyDatesPage', 'Key Dates Page', {
-	additionalFields: [
-		{
-			name: 'keyDates',
-			title: 'Key Dates',
-			type: 'array',
-			of: [{ type: 'keyDateItem' }],
-			description:
-				'Add new dates as public events in Stadly. These only show while Stadly has none.'
-		}
-	]
-});
+export const keyDatesPage = createEditablePage('keyDatesPage', 'Key Dates Page');
 export const accessibilityPage = createEditablePage('accessibilityPage', 'Accessibility Statement');
 export const committeePage = createEditablePage('committeePage', 'Committee Page', {
 	additionalFields: [

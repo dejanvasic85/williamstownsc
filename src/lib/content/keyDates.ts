@@ -1,35 +1,9 @@
 import { defineQuery } from 'next-sanity';
-import { filterPresent } from '@/lib/transformers/listTransformer';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { urlFor } from '@/sanity/lib/image';
 import { getPageClient } from '@/sanity/lib/pageClient';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-
-export type KeyDateItem = {
-	title: string;
-	date: string;
-	description?: string;
-	/** Such as "6:00pm to 9:00pm". Left out when no time is set. */
-	time?: string;
-	place?: string;
-	linkUrl?: string;
-	cancelled?: boolean;
-};
-
-type KeyDateRow = {
-	title?: string;
-	date?: string;
-	description?: string;
-};
-
-function toKeyDateItem(row: KeyDateRow | undefined): KeyDateItem | null {
-	if (!row?.title || !row.date) {
-		return null;
-	}
-
-	return { title: row.title, date: row.date, description: row.description };
-}
 
 type KeyDatesPageData = {
 	heading?: string;
@@ -53,13 +27,6 @@ type KeyDatesPageData = {
 	};
 };
 
-const keyDatesQuery =
-	defineQuery(`*[_type == "keyDatesPage" && _id == "keyDatesPage"][0].keyDates[] | order(date asc) {
-	title,
-	date,
-	description
-}`);
-
 const keyDatesPageQuery = defineQuery(`*[_type == "keyDatesPage" && _id == "keyDatesPage"][0]{
 	heading,
 	introduction,
@@ -76,23 +43,6 @@ const keyDatesPageQuery = defineQuery(`*[_type == "keyDatesPage" && _id == "keyD
 		}
 	}
 }`);
-
-export async function getSanityKeyDates(tenant: Tenant): Promise<KeyDateItem[]> {
-	const client = await getPageClient(tenant);
-	const data = nullToUndefined(
-		await client.fetch(
-			keyDatesQuery,
-			{},
-			{
-				next: {
-					tags: [buildTenantCacheTag(tenant, 'page'), buildTenantCacheTag(tenant, 'keyDatesPage')]
-				}
-			}
-		)
-	);
-
-	return filterPresent((data ?? []).map(toKeyDateItem));
-}
 
 export async function getKeyDatesPageData(tenant: Tenant): Promise<KeyDatesPageData | null> {
 	const client = await getPageClient(tenant);

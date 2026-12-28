@@ -1,4 +1,4 @@
-import type { KeyDateItem } from '@/lib/content';
+import type { KeyDateItem } from '@/lib/keyDates/keyDateMapper';
 
 type KeyDateDetailsProps = {
 	item: KeyDateItem;

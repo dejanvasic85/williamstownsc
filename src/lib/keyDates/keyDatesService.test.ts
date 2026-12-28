@@ -1,46 +1,50 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-import { getKeyDates } from './keyDatesService';
+import { getKeyDates, getNextKeyDate } from './keyDatesService';
 
-const { readMock, sanityMock } = vi.hoisted(() => ({ readMock: vi.fn(), sanityMock: vi.fn() }));
+const { readMock } = vi.hoisted(() => ({ readMock: vi.fn() }));
 
 vi.mock('@/lib/stadly/stadlyClient', () => ({ readFromStadly: readMock }));
-vi.mock('@/lib/content/keyDates', () => ({ getSanityKeyDates: sanityMock }));
 
 const tenantValue = { slug: 'williamstown' } as Tenant;
-const sanityDateValue = { title: 'From Sanity', date: '2026-11-12' };
-const stadlyEventValue = {
-	title: 'From Stadly',
-	date: '2027-03-20',
-	startsAt: null,
-	endsAt: null,
-	place: null,
-	description: null,
-	linkUrl: null,
-	cancelled: false
-};
+
+function toEvent(date: string) {
+	return {
+		title: date,
+		date,
+		startsAt: null,
+		endsAt: null,
+		place: null,
+		description: null,
+		linkUrl: null,
+		cancelled: false
+	};
+}
 
 beforeEach(() => {
 	vi.useFakeTimers({ now: new Date('2026-12-28T00:00:00Z') });
-	sanityMock.mockResolvedValue([sanityDateValue]);
 });
 
 afterEach(() => {
 	vi.useRealTimers();
 });
 
-it('shows Stadly events once there are some', async () => {
-	readMock.mockResolvedValue({ ok: true, value: { events: [stadlyEventValue] } });
+it('keeps past events on the page and picks the next one for the homepage', async () => {
+	const events = ['2025-01-01', '2026-11-12', '2027-03-20'].map(toEvent);
+	readMock.mockResolvedValue({ ok: true, value: { events } });
 
 	const keyDates = await getKeyDates(tenantValue);
-	expect(keyDates.map((item) => item.title)).toEqual(['From Stadly']);
+	expect(keyDates.ok && keyDates.value.map((item) => item.date)).toEqual([
+		'2026-11-12',
+		'2027-03-20'
+	]);
+	await expect(getNextKeyDate(tenantValue)).resolves.toMatchObject({ date: '2027-03-20' });
 });
 
-it.each([
-	['Stadly has none yet', { ok: true, value: { events: [] } }],
-	['Stadly cannot be read', { ok: false, error: 'unavailable' }]
-])('shows the Sanity dates when %s', async (_reason, result) => {
-	readMock.mockResolvedValue(result);
+it('passes on a failed read, and shows no next date', async () => {
+	const failure = { ok: false, error: 'unavailable' };
+	readMock.mockResolvedValue(failure);
 
-	await expect(getKeyDates(tenantValue)).resolves.toEqual([sanityDateValue]);
+	await expect(getKeyDates(tenantValue)).resolves.toEqual(failure);
+	await expect(getNextKeyDate(tenantValue)).resolves.toBeNull();
 });
