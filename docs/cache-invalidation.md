@@ -97,17 +97,17 @@ Stadly calls the site when a club's public data changes, once per changed item.
 | ------------------- | ---------------------------- |
 | `events.changed`    | `<club>:stadly-events`       |
 | `forms.changed`     | `<club>:stadly-forms`        |
+| `closures.changed`  | `<club>:stadly-closures`     |
 | `teams.changed`     | Nothing, not read from there |
 | `committee.changed` | Nothing, not read from there |
-| `closures.changed`  | Nothing, not read from there |
 
-When the site starts to read one of the last three, add it to `findChangedResource` in
+When the site starts to read one of the last two, add it to `findChangedResource` in
 `src/lib/stadly/stadlyWebhookService.ts`.
 
 - **The secret is in the URL**, because Stadly cannot send a header. Treat the whole URL as a secret and keep it out of logs.
 - **The body is only a hint.** The site clears the list, then reads it again with the club's API key.
-- **Visitors may see the old list until the new one has loaded**, the same as Sanity content.
-- **A timer covers a lost call**, because Stadly does not retry. Events expire after 5 minutes and open forms after 1 minute.
+- **Visitors may see old events and forms until the new list has loaded**, the same as Sanity content. A closure changes at once, because an old one could send someone to a closed ground.
+- **A timer covers a lost call**, because Stadly does not retry. Events expire after 5 minutes, open forms after 1 minute and closures after 15 minutes.
 
 ### Stadly Setup
 

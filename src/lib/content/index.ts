@@ -1,5 +1,3 @@
-export { getAnnouncements } from './announcement';
-
 export { getNewsArticles, getArticleBySlug } from './news';
 export type { TransformedNewsArticle } from './news';
 

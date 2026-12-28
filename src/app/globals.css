@@ -85,11 +85,17 @@
 }
 
 :root {
-	--banner-height: 2rem;
+	--banner-height: 3rem;
 	--navbar-height-desktop: 5rem;
 	--navbar-with-banner-height: calc(var(--banner-height) + var(--navbar-height-desktop));
 	--navbar-with-offset: calc(var(--navbar-height-desktop) + 3rem);
 	--team-nav-height: 3.5rem;
+}
+
+@media (width >= 64rem) {
+	:root {
+		--banner-height: 2rem;
+	}
 }
 
 body {

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import { PortableTextContent } from '@/components/content/PortableTextContent';
 import { TeamDetailNav } from '@/components/teams/TeamDetailNav';
-import { getAnnouncements } from '@/lib/content';
+import { getClosureNotices } from '@/lib/closures/closureNoticesService';
 import { getTeamBySlug } from '@/lib/content/teamDetail';
 import { getAllTeamsForSitemap } from '@/lib/content/teams';
 import { getTeamMatches } from '@/lib/matches/matchService';
@@ -27,10 +27,10 @@ export default async function TeamDetailLayout({ children, params }: TeamDetailL
 	const { slug } = await params;
 	const tenant = await getCurrentTenant();
 
-	const [team, teamMatches, announcements, tableData] = await Promise.all([
+	const [team, teamMatches, closureNotices, tableData] = await Promise.all([
 		getTeamBySlug(tenant, slug),
 		getTeamMatches(tenant, slug),
-		getAnnouncements(tenant),
+		getClosureNotices(tenant),
 		getTableForTeam(tenant, slug)
 	]);
 
@@ -38,14 +38,14 @@ export default async function TeamDetailLayout({ children, params }: TeamDetailL
 		notFound();
 	}
 
-	const hasAnnouncements = announcements.length > 0;
+	const hasBanner = closureNotices.length > 0;
 
 	return (
 		<div
 			className={clsx(
 				'bg-base-100 min-h-screen',
 				'py-6 pb-36',
-				hasAnnouncements ? 'lg:pt-(--navbar-with-banner-height)' : 'lg:pt-(--navbar-with-offset)'
+				hasBanner ? 'lg:pt-(--navbar-with-banner-height)' : 'lg:pt-(--navbar-with-offset)'
 			)}
 		>
 			<div className="container mx-auto px-4">

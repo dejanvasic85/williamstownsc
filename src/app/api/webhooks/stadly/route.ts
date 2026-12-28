@@ -1,8 +1,7 @@
-import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
 import logger from '@/lib/logger';
-import { buildStadlyCacheTag } from '@/lib/stadly/stadlyCacheService';
+import { refreshStadlyList } from '@/lib/stadly/stadlyCacheService';
 import { type StadlyWebhookError, readStadlyWebhook } from '@/lib/stadly/stadlyWebhookService';
 import { getTenantFromHeaders } from '@/tenants/request';
 import { getOptionalTenantSecret } from '@/tenants/secrets/tenantSecrets';
@@ -39,7 +38,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
 		const { change, resource } = result.value;
 		if (resource) {
-			revalidateTag(buildStadlyCacheTag(tenant, resource), 'max');
+			refreshStadlyList(tenant, resource);
 		}
 
 		const revalidated = resource !== null;

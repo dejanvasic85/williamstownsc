@@ -22,7 +22,7 @@ type DesktopNavbarProps = {
 		youtube?: string;
 	};
 	homeGroundLink?: string;
-	hasAnnouncements?: boolean;
+	hasBanner?: boolean;
 };
 
 export function DesktopNavbar({
@@ -32,7 +32,7 @@ export function DesktopNavbar({
 	clubName,
 	socials,
 	homeGroundLink,
-	hasAnnouncements
+	hasBanner
 }: DesktopNavbarProps) {
 	const pathname = useActivePathname();
 	const { open: openSearchModal } = useSearchModal();
@@ -180,7 +180,7 @@ export function DesktopNavbar({
 			aria-label="Primary"
 			className={clsx(
 				'fixed right-0 left-0 z-50 hidden lg:block',
-				hasAnnouncements ? 'top-(--banner-height)' : 'top-4'
+				hasBanner ? 'top-(--banner-height)' : 'top-4'
 			)}
 		>
 			<div className="container mx-auto flex flex-col items-center">

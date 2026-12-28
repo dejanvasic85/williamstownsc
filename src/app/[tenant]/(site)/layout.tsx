@@ -6,7 +6,8 @@ import { Banner, Footer, Navbar } from '@/components/layout';
 import { DraftPreview } from '@/components/preview/DraftPreview';
 import { SearchModal, SearchModalProvider } from '@/components/search';
 import { formatAddress } from '@/lib/address';
-import { getAnnouncements, getNavigationVisibility, getSiteSettings } from '@/lib/content';
+import { getClosureNotices } from '@/lib/closures/closureNoticesService';
+import { getNavigationVisibility, getSiteSettings } from '@/lib/content';
 import { navItems } from '@/lib/navigation';
 import { buildFooterNavLinks, filterNavItems } from '@/lib/navigationTransformer';
 import { QueryProvider } from '@/lib/providers/QueryProvider';
@@ -54,13 +55,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: PropsWithChildren) {
 	const tenant = await getCurrentTenant();
 	const { isEnabled: isPreview } = await draftMode();
-	const [siteSettings, announcements, visibility] = await Promise.all([
+	const [siteSettings, closureNotices, visibility] = await Promise.all([
 		getSiteSettings(tenant),
-		getAnnouncements(tenant),
+		getClosureNotices(tenant),
 		getNavigationVisibility(tenant)
 	]);
 
-	const hasAnnouncements = announcements.length > 0;
+	const hasBanner = closureNotices.length > 0;
 
 	const filteredNavItems = filterNavItems(navItems, visibility);
 	const footerNavLinks = buildFooterNavLinks(visibility);
@@ -99,13 +100,7 @@ export default async function SiteLayout({ children }: PropsWithChildren) {
 				>
 					Skip to main content
 				</a>
-				<Banner
-					messages={announcements.map(({ _id, message, type }) => ({
-						id: _id,
-						message,
-						type
-					}))}
-				/>
+				<Banner notices={closureNotices} />
 				<Navbar
 					navItems={filteredNavItems}
 					logoUrl={logoUrl}
@@ -113,11 +108,11 @@ export default async function SiteLayout({ children }: PropsWithChildren) {
 					clubName={siteSettings?.clubName}
 					socials={siteSettings?.socials}
 					homeGroundLink={homeGroundLink}
-					hasAnnouncements={hasAnnouncements}
+					hasBanner={hasBanner}
 				/>
 				<main
 					id="main-content"
-					className={clsx('mb-8', hasAnnouncements ? 'mt-(--banner-height)' : 'mt-0')}
+					className={clsx('mb-8', hasBanner ? 'mt-(--banner-height)' : 'mt-0')}
 				>
 					{children}
 				</main>

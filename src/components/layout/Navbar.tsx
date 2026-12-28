@@ -13,7 +13,7 @@ type NavbarProps = {
 		youtube?: string;
 	};
 	homeGroundLink?: string;
-	hasAnnouncements?: boolean;
+	hasBanner?: boolean;
 };
 
 export function Navbar({
@@ -23,7 +23,7 @@ export function Navbar({
 	clubName,
 	socials,
 	homeGroundLink,
-	hasAnnouncements
+	hasBanner
 }: NavbarProps) {
 	return (
 		<>
@@ -35,7 +35,7 @@ export function Navbar({
 				clubName={clubName}
 				socials={socials}
 				homeGroundLink={homeGroundLink}
-				hasAnnouncements={hasAnnouncements}
+				hasBanner={hasBanner}
 			/>
 		</>
 	);

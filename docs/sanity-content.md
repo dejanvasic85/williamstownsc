@@ -6,18 +6,19 @@ How content is modelled in Sanity and how it reaches a page. Each club has its o
 
 The schema lives in `src/sanity/schema/`. `index.ts` registers every type.
 
-| Kind           | Types                                                                                                  | Notes                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| Settings       | `siteSettings`, `navigationSettings`                                                                   | One document each. The document id is the type name.                        |
-| Pages          | `homePage`, `newsPage`, `contactPage` and the rest of `pages.ts`                                       | One document each. Most share the same heading, intro, body and SEO fields. |
-| Content        | `announcement`, `newsArticle`, `team`, `person`, `program`, `sponsor`, `sponsorType`, `policyDocument` | Many documents each.                                                        |
-| Nested objects | `coach`, `player`, `committeeMember`, `contactTypeContent`, `seo`                                      | Live inside another document.                                               |
+| Kind           | Types                                                                                  | Notes                                                                       |
+| -------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Settings       | `siteSettings`, `navigationSettings`                                                   | One document each. The document id is the type name.                        |
+| Pages          | `homePage`, `newsPage`, `contactPage` and the rest of `pages.ts`                       | One document each. Most share the same heading, intro, body and SEO fields. |
+| Content        | `newsArticle`, `team`, `person`, `program`, `sponsor`, `sponsorType`, `policyDocument` | Many documents each.                                                        |
+| Nested objects | `coach`, `player`, `committeeMember`, `contactTypeContent`, `seo`                      | Live inside another document.                                               |
 
 How they link:
 
 - `coach` and `player` sit inside a `team`. They and `committeeMember` each point to a `person`, so a name is edited in one place.
 - A `sponsor` points to a `sponsorType`, which sets its tier.
 - Contact form enquiries are not in Sanity. The site emails them to the club and queues them for Stadly ([deployment.md](deployment.md#contact-enquiry-queue)).
+- Ground closures are not in Sanity. The banner on every page shows the club's closures in Stadly, from 7 days before they start (`src/lib/closures`).
 - Key dates are not in Sanity. They are the club's public events in Stadly, for the past 12 months and everything ahead (`src/lib/keyDates`). The page's words are in the code. Only the switch that shows it in the menu is in Sanity.
 - Fixtures, results and tables are not in Sanity. They come from the Matchday API. A `team` only stores its league.
 

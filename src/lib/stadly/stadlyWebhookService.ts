@@ -48,9 +48,10 @@ function findChangedResource(type: StadlyChange['type']): StadlyResource | null 
 			return 'events';
 		case 'forms.changed':
 			return 'forms';
+		case 'closures.changed':
+			return 'closures';
 		case 'teams.changed':
 		case 'committee.changed':
-		case 'closures.changed':
 			return null;
 	}
 }
