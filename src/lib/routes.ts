@@ -45,7 +45,6 @@ export const contentTypeRoutes: Partial<Record<string, (slug?: string) => string
 	accessibilityPage: () => routes.accessibility(),
 	committeePage: () => routes.committee(),
 	contactPage: () => routes.contact(),
-	keyDatesPage: () => routes.keyDates(),
 	locationsPage: () => routes.locations(),
 	merchandisePage: () => routes.merchandise(),
 	newsPage: () => routes.news(),

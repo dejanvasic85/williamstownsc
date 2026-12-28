@@ -5,7 +5,6 @@ import { navigationSettings } from './navigationSettings';
 import { newsArticle } from './newsArticle';
 // Objects
 import { contactTypeContent } from './objects/contactTypeContent';
-import { keyDateItem } from './objects/keyDateItem';
 import { seo } from './objects/seo';
 // Pages
 import {
@@ -14,7 +13,6 @@ import {
 	committeePage,
 	contactPage,
 	homePage,
-	keyDatesPage,
 	locationsPage,
 	merchandisePage,
 	newsPage,
@@ -38,7 +36,6 @@ export const schemaTypes = [
 	// Objects
 	committeeMember,
 	contactTypeContent,
-	keyDateItem,
 	seo,
 
 	// Pages
@@ -47,7 +44,6 @@ export const schemaTypes = [
 	committeePage,
 	contactPage,
 	homePage,
-	keyDatesPage,
 	locationsPage,
 	merchandisePage,
 	newsPage,

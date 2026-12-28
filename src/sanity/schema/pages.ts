@@ -42,12 +42,12 @@ function createEditablePage(name: string, title: string, options?: PageOptions) 
  * Creates a page with SEO-only fields (no heading or body content)
  * Use for pages where content is hardcoded in the app (e.g., Homepage)
  */
-function createPage(name: string, title: string, options?: PageOptions) {
+function createPage(name: string, title: string) {
 	return defineType({
 		name,
 		title,
 		type: 'document',
-		fields: [...(options?.additionalFields || []), seoField],
+		fields: [seoField],
 		preview: {
 			prepare() {
 				return {
@@ -59,44 +59,10 @@ function createPage(name: string, title: string, options?: PageOptions) {
 }
 
 // SEO-only pages (content is hardcoded in app)
-export const homePage = createPage('homePage', 'Home Page', {
-	additionalFields: [
-		{
-			name: 'keyDatesSection',
-			title: 'Key Dates Section',
-			type: 'object',
-			description: 'Configuration for the key dates section on the homepage',
-			fields: [
-				{
-					name: 'heading',
-					title: 'Heading',
-					type: 'string',
-					description: 'Section heading (e.g., "Key Dates 2026")'
-				},
-				{
-					name: 'leadingText',
-					title: 'Leading Text',
-					type: 'string',
-					description: 'Brief description shown below the heading'
-				}
-			]
-		}
-	]
-});
+export const homePage = createPage('homePage', 'Home Page');
 
 // Editable content pages
 export const aboutPage = createEditablePage('aboutPage', 'About Page');
-export const keyDatesPage = createEditablePage('keyDatesPage', 'Key Dates Page', {
-	additionalFields: [
-		{
-			name: 'keyDates',
-			title: 'Key Dates',
-			type: 'array',
-			of: [{ type: 'keyDateItem' }],
-			description: 'List of important dates for the season'
-		}
-	]
-});
 export const accessibilityPage = createEditablePage('accessibilityPage', 'Accessibility Statement');
 export const committeePage = createEditablePage('committeePage', 'Committee Page', {
 	additionalFields: [

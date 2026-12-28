@@ -180,6 +180,7 @@ Server code gets the tenant six ways, depending on where it runs. They are not i
 | Route Handlers under `[tenant]`: sitemap, robots, manifest | the `params` prop                            |
 | `global-not-found.tsx`                                     | nothing, it is club-neutral                  |
 | `/api/revalidate`                                          | the validated `Host`, bound to the secret    |
+| `/api/webhooks/stadly`                                     | the validated `Host`, bound to the secret    |
 | `/api/webhooks/league-updates`                             | the payload, after the signature verifies    |
 | `/api/queues/*`                                            | the queued message, which our own code wrote |
 | Every other Route Handler, and Server Actions              | the `x-tenant` request header                |
@@ -275,7 +276,7 @@ from the registry.
 
 ## Secrets
 
-Six secrets are per club, read through `getTenantSecret(name, tenant)`, which resolves them from
+These secrets are per club, read through `getTenantSecret(name, tenant)`, which resolves them from
 that club's manifest:
 
 | Per club                 | Used by                    | Required             |
@@ -283,6 +284,9 @@ that club's manifest:
 | `sanityWriteToken`       | nothing at the moment      | yes                  |
 | `revalidateSecret`       | that club's Sanity webhook | yes                  |
 | `sanityViewerToken`      | draft previews             | no                   |
+| `enquiryIntakeUrl`       | contact form enquiries     | no                   |
+| `stadlyApiKey`           | reading from Stadly        | no                   |
+| `stadlyWebhookSecret`    | that club's Stadly webhook | no                   |
 | `metaPageAccessToken`    | social publishing          | only with that group |
 | `metaFacebookPageId`     | social publishing          | only with that group |
 | `metaInstagramAccountId` | social publishing          | only with that group |
@@ -473,12 +477,13 @@ another club's data.
    request body. A handler with a missing or unknown `x-tenant` returns 400. The queue consumers in
    `/api/queues` read the club from the message. That is safe because only Vercel Queues can call
    them, and the server action that queued the message took the club from `x-tenant`.
-5. **Webhook handlers never let an unauthenticated caller name the club.** The two handlers do this
+5. **Webhook handlers never let an unauthenticated caller name the club.** The handlers do this
    differently, because their senders differ:
    - `/api/revalidate` takes the club from the validated `Host` and checks the request secret
      against **that club's** `revalidateSecret`. Each club has its own Sanity project, so each has
      its own secret and points its webhook at its own domain. A shared secret plus a caller-named
      club would let anyone holding it clear any club's cache.
+   - `/api/webhooks/stadly` works the same way, with that club's `stadlyWebhookSecret`.
    - `/api/webhooks/league-updates` verifies `X-Matchday-Signature` against the system-wide
      `MATCHDAY_WEBHOOK_SECRET`, then revalidates `matchday:league:<leagueId>`. It needs no club
      binding, because the payload names a **league**, not a club, and a league spans clubs. The tag
