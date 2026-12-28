@@ -63,6 +63,22 @@ function getDismissedServerSnapshot(): string[] {
 	return emptyDismissed;
 }
 
+const bannerHeightProperty = '--banner-height';
+
+// The navbar and page sit below the banner by this height, and a long notice takes more lines.
+function trackBannerHeight(banner: HTMLDivElement): () => void {
+	const { style } = document.documentElement;
+	const observer = new ResizeObserver(() => {
+		style.setProperty(bannerHeightProperty, `${banner.offsetHeight}px`);
+	});
+	observer.observe(banner);
+
+	return () => {
+		observer.disconnect();
+		style.removeProperty(bannerHeightProperty);
+	};
+}
+
 export const Banner = ({ notices }: BannerProps) => {
 	const dismissedIds = useSyncExternalStore(
 		subscribeToDismissed,
@@ -84,7 +100,10 @@ export const Banner = ({ notices }: BannerProps) => {
 	const [notice] = activeNotices;
 
 	return (
-		<div className="bg-base-100 fixed top-0 right-0 left-0 z-50 flex min-h-(--banner-height)">
+		<div
+			ref={trackBannerHeight}
+			className="bg-base-100 fixed top-0 right-0 left-0 z-50 flex min-h-12 lg:min-h-8"
+		>
 			<div className="mx-auto flex w-full text-sm lg:container">
 				<div
 					key={notice.id}
