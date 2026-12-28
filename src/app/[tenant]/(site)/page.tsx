@@ -14,7 +14,6 @@ import type { MatchColor } from '@/components/home/MatchCountdownSection';
 import {
 	getAnnouncements,
 	getFeaturedSponsors,
-	getHomePageData,
 	getNewsArticles,
 	getSiteSettings
 } from '@/lib/content';
@@ -48,7 +47,6 @@ export default async function Home() {
 	const [
 		carouselArticles,
 		siteSettings,
-		homePageData,
 		featuredSponsors,
 		announcements,
 		nextMatchTeams,
@@ -56,7 +54,6 @@ export default async function Home() {
 	] = await Promise.all([
 		getNewsArticles(tenant, { limit: 10, featured: true, imageSize: 'large' }),
 		getSiteSettings(tenant),
-		getHomePageData(tenant),
 		getFeaturedSponsors(tenant),
 		getAnnouncements(tenant),
 		getHomepageNextMatchTeams(tenant),
@@ -124,11 +121,7 @@ export default async function Home() {
 							<ContactSection />
 						</div>
 						<div className={cardColumnLayout.keyDates}>
-							<KeyDatesSection
-								heading={homePageData?.keyDatesSection?.heading}
-								leadingText={homePageData?.keyDatesSection?.leadingText}
-								nextKeyDate={nextKeyDate}
-							/>
+							<KeyDatesSection nextKeyDate={nextKeyDate} />
 						</div>
 					</div>
 					<div className="mt-12">

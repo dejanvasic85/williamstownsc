@@ -15,7 +15,6 @@ export type PageName =
 	| 'committeePage'
 	| 'contactPage'
 	| 'homePage'
-	| 'keyDatesPage'
 	| 'locationsPage'
 	| 'merchandisePage'
 	| 'newsPage'
@@ -191,7 +190,7 @@ function processSeoWithOgImage(
 function buildPageMetadata(
 	pageData: PageData | EditablePageData | null,
 	siteSettings: SiteSettingsData | undefined,
-	pageName: PageName,
+	pageName: string,
 	sanity: SanityImageProject
 ): Metadata {
 	if (!pageData) {
@@ -231,6 +230,20 @@ function buildPageMetadata(
 			follow: !pageData.seo?.noIndex
 		}
 	});
+}
+
+type FixedPage = {
+	title: string;
+	description: string;
+};
+
+/** Metadata for a page whose words live in the code. The share image still comes from site settings. */
+export async function getFixedPageMetadata(
+	tenant: Tenant,
+	{ title, description }: FixedPage
+): Promise<Metadata> {
+	const pageData = { seo: { metaTitle: title, metaDescription: description } };
+	return buildPageMetadata(pageData, await getSiteSettings(tenant), title, tenant.sanity);
 }
 
 export async function getPageMetadata(tenant: Tenant, pageName: PageName): Promise<Metadata> {

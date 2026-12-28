@@ -8,10 +8,6 @@ export type { SponsorTier } from './sponsors';
 
 export { getActivePrograms, getFeaturedPrograms } from './programs';
 
-export { getHomePageData } from './homePage';
-
-export { getKeyDatesPageData } from './keyDates';
-
 export { getPublishedSiteSettings, getSiteSettings } from './siteSettings';
 
 export { getNavigationVisibility } from './navigationSettings';

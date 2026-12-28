@@ -52,9 +52,6 @@ export const structure = (S: StructureBuilder) =>
 							S.listItem()
 								.title('Sponsors')
 								.child(S.document().schemaType('sponsorsPage').documentId('sponsorsPage')),
-							S.listItem()
-								.title('Key Dates')
-								.child(S.document().schemaType('keyDatesPage').documentId('keyDatesPage')),
 							S.divider(),
 							S.listItem()
 								.title('Privacy Policy')
@@ -80,7 +77,6 @@ export const structure = (S: StructureBuilder) =>
 						'committeePage',
 						'contactPage',
 						'homePage',
-						'keyDatesPage',
 						'locationsPage',
 						'merchandisePage',
 						'newsPage',

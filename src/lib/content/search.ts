@@ -20,7 +20,7 @@ function sanitizeSearchTerm(term: string): string {
 
 const searchQuery = defineQuery(`
 	*[
-		_type in ["newsArticle", "team", "program", "aboutPage", "accessibilityPage", "committeePage", "contactPage", "keyDatesPage", "locationsPage", "merchandisePage", "newsPage", "policiesPage", "privacyPage", "programsPage", "sponsorsPage", "teamsPage", "termsPage"]
+		_type in ["newsArticle", "team", "program", "aboutPage", "accessibilityPage", "committeePage", "contactPage", "locationsPage", "merchandisePage", "newsPage", "policiesPage", "privacyPage", "programsPage", "sponsorsPage", "teamsPage", "termsPage"]
 		&& (_type != "newsArticle" || (publishedAt <= now() && (!defined(expiryDate) || expiryDate > now())))
 		&& (
 			title match $searchTerm ||
