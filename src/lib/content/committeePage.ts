@@ -1,13 +1,9 @@
 import { defineQuery } from 'next-sanity';
-import { filterPresent } from '@/lib/transformers/listTransformer';
-import { type NullToUndefined, nullToUndefined } from '@/lib/transformers/nullToUndefined';
-import { toPerson } from '@/lib/transformers/teamTransformer';
+import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { urlFor } from '@/sanity/lib/image';
 import { getPageClient } from '@/sanity/lib/pageClient';
-import type { CommitteePageQueryResult } from '@/sanity/sanity.types';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-import type { CommitteeMember } from '@/types/committee';
 
 type CommitteePageData = {
 	heading?: string;
@@ -17,7 +13,6 @@ type CommitteePageData = {
 		url: string;
 		alt?: string;
 	};
-	committeeMembers?: CommitteeMember[];
 	seo?: {
 		metaTitle?: string;
 		metaDescription?: string;
@@ -41,29 +36,6 @@ const committeePageQuery = defineQuery(`*[_type == "committeePage" && _id == "co
 		...,
 		alt
 	},
-	committeeMembers[] {
-		photo {
-			asset-> { _ref, url },
-			alt,
-			crop,
-			hotspot
-		},
-		person-> {
-			_id,
-			name,
-			photo {
-				asset-> {
-					_ref,
-					url
-				},
-				alt,
-				crop,
-				hotspot
-			}
-		},
-		title,
-		order
-	},
 	seo {
 		...,
 		ogImage {
@@ -73,26 +45,6 @@ const committeePageQuery = defineQuery(`*[_type == "committeePage" && _id == "co
 	},
 	lastUpdated
 }`);
-
-type CommitteeMemberRow = NonNullable<
-	NonNullable<NullToUndefined<CommitteePageQueryResult>>['committeeMembers']
->[number];
-
-const defaultMemberOrder = 0;
-
-function toCommitteeMember(member: CommitteeMemberRow): CommitteeMember | null {
-	const person = toPerson(member.person);
-	if (!person) {
-		return null;
-	}
-
-	return {
-		person,
-		photo: member.photo,
-		title: member.title ?? '',
-		order: member.order ?? defaultMemberOrder
-	};
-}
 
 export async function getCommitteePageData(tenant: Tenant): Promise<CommitteePageData | null> {
 	const client = await getPageClient(tenant);
@@ -122,7 +74,6 @@ export async function getCommitteePageData(tenant: Tenant): Promise<CommitteePag
 					alt: data.featuredImage.alt || ''
 				}
 			: undefined,
-		committeeMembers: filterPresent((data.committeeMembers ?? []).map(toCommitteeMember)),
 		seo: data.seo
 			? {
 					metaTitle: data.seo.metaTitle || undefined,

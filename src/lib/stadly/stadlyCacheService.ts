@@ -2,17 +2,21 @@ import { revalidateTag } from 'next/cache';
 import { buildTenantCacheTag } from '@/tenants/cacheTagService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
-export type StadlyResource = 'forms' | 'events' | 'closures';
+export type StadlyResource = 'forms' | 'events' | 'closures' | 'committee';
+
+// Nobody sees an old copy of these: an old closure could send someone to a closed ground, and
+// Stadly closes a committee photo's link as soon as the photo changes.
+const refreshedAtOnce: StadlyResource[] = ['closures', 'committee'];
 
 /** The tag on one of the club's stadly lists. */
 export function buildStadlyCacheTag(tenant: Tenant, resource: StadlyResource): string {
 	return buildTenantCacheTag(tenant, `stadly-${resource}`);
 }
 
-/** Clears one of the club's lists. Nobody sees an old closure: they could drive to a closed ground. */
+/** Clears one of the club's lists. */
 export function refreshStadlyList(tenant: Tenant, resource: StadlyResource): void {
 	revalidateTag(
 		buildStadlyCacheTag(tenant, resource),
-		resource === 'closures' ? { expire: 0 } : 'max'
+		refreshedAtOnce.includes(resource) ? { expire: 0 } : 'max'
 	);
 }

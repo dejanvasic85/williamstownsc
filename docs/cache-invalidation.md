@@ -74,7 +74,7 @@ The following content types can be revalidated:
 - `sponsor` - Sponsor information
 - `program` - Programs
 - `page` - Generic pages
-- `committeePage` - Committee page
+- `committeePage` - Committee page's own words
 - `contactPage` - Contact page
 - `siteSettings` - Site-wide settings
 - Individual page types: `homePage`, `aboutPage`, `teamsPage`, etc.
@@ -98,16 +98,16 @@ Stadly calls the site when a club's public data changes, once per changed item.
 | `events.changed`    | `<club>:stadly-events`       |
 | `forms.changed`     | `<club>:stadly-forms`        |
 | `closures.changed`  | `<club>:stadly-closures`     |
+| `committee.changed` | `<club>:stadly-committee`    |
 | `teams.changed`     | Nothing, not read from there |
-| `committee.changed` | Nothing, not read from there |
 
-When the site starts to read one of the last two, add it to `findChangedResource` in
+When the site starts to read teams, add them to `findChangedResource` in
 `src/lib/stadly/stadlyWebhookService.ts`.
 
 - **The secret is in the URL**, because Stadly cannot send a header. Treat the whole URL as a secret and keep it out of logs.
 - **The body is only a hint.** The site clears the list, then reads it again with the club's API key.
-- **Visitors may see old events and forms until the new list has loaded**, the same as Sanity content. A closure changes at once, because an old one could send someone to a closed ground.
-- **A timer covers a lost call**, because Stadly does not retry. Events expire after 5 minutes, open forms after 1 minute and closures after 15 minutes.
+- **Visitors may see old events and forms until the new list has loaded**, the same as Sanity content. A closure changes at once, because an old one could send someone to a closed ground. So does the committee, because Stadly closes a photo's link as soon as the photo changes.
+- **A timer covers a lost call**, because Stadly does not retry. Events and the committee expire after 5 minutes, open forms after 1 minute and closures after 15 minutes. The first visitor after that can still see the old list while the new one loads.
 
 ### Stadly Setup
 

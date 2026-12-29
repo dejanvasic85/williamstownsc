@@ -1,5 +1,4 @@
 import { coach } from './coach';
-import { committeeMember } from './committeeMember';
 import { navigationSettings } from './navigationSettings';
 import { newsArticle } from './newsArticle';
 // Objects
@@ -33,7 +32,6 @@ import { team } from './team';
 
 export const schemaTypes = [
 	// Objects
-	committeeMember,
 	contactTypeContent,
 	seo,
 
