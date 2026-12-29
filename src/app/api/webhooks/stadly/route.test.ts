@@ -34,7 +34,8 @@ describe('POST /api/webhooks/stadly', () => {
 	it.each([
 		['events.changed', 'williamstown:stadly-events', 'max'],
 		['forms.changed', 'williamstown:stadly-forms', 'max'],
-		['closures.changed', 'williamstown:stadly-closures', { expire: 0 }]
+		['closures.changed', 'williamstown:stadly-closures', { expire: 0 }],
+		['committee.changed', 'williamstown:stadly-committee', { expire: 0 }]
 	])('refreshes the club list for %s', async (type, tag, profile) => {
 		const response = await sendChange({ ...eventChangeValue, type });
 
@@ -43,16 +44,13 @@ describe('POST /api/webhooks/stadly', () => {
 		expect(revalidateTagMock).toHaveBeenCalledExactlyOnceWith(tag, profile);
 	});
 
-	it.each(['teams.changed', 'committee.changed'])(
-		'accepts %s and refreshes nothing',
-		async (type) => {
-			const response = await sendChange({ ...eventChangeValue, type });
+	it('accepts teams.changed and refreshes nothing', async () => {
+		const response = await sendChange({ ...eventChangeValue, type: 'teams.changed' });
 
-			expect(response.status).toBe(200);
-			await expect(response.json()).resolves.toEqual({ accepted: true, revalidated: false });
-			expect(revalidateTagMock).not.toHaveBeenCalled();
-		}
-	);
+		expect(response.status).toBe(200);
+		await expect(response.json()).resolves.toEqual({ accepted: true, revalidated: false });
+		expect(revalidateTagMock).not.toHaveBeenCalled();
+	});
 
 	it.each(['', '?secret=', '?secret=wrong-secret'])('rejects the query "%s"', async (query) => {
 		const response = await POST(makeRequest(query, JSON.stringify(eventChangeValue)));

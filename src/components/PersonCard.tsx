@@ -16,12 +16,16 @@ const variantStyles: Record<PersonCardVariant, string> = {
 	highlighted: 'bg-primary text-primary-content border-base-300 dark:border-primary border'
 };
 
+const sanityImageOrigin = 'https://cdn.sanity.io/';
+
 export function PersonCard({
 	photoUrl,
 	photoAlt,
 	variant = 'standard',
 	children
 }: PersonCardProps) {
+	const isSanityPhoto = photoUrl.startsWith(sanityImageOrigin);
+
 	return (
 		<div
 			className={clsx(
@@ -31,7 +35,8 @@ export function PersonCard({
 		>
 			<div className="relative aspect-square">
 				<Image
-					loader={sanityImageLoader}
+					loader={isSanityPhoto ? sanityImageLoader : undefined}
+					unoptimized={!isSanityPhoto}
 					src={photoUrl}
 					alt={photoAlt}
 					fill
