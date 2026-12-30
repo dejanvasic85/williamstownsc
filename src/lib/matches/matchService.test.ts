@@ -1,4 +1,6 @@
+import { addHours } from 'date-fns';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { parseFixtureDateTime } from '@/lib/matches/fixtureDateTimeService';
 import type { StadlyCompetition } from '@/lib/stadly/stadlyTeamSchema';
 import { buildFixture } from './fixtureTestData';
 import { getSeasonResults, getTeamFixtures, getTeamMatches } from './matchService';
@@ -66,6 +68,16 @@ it('shows no matches for a team without a league', async () => {
 });
 
 it('knows when the season is over', async () => {
+	await expect(getSeasonResults(competitionValue)).resolves.toMatchObject({
+		value: { isFinished: false }
+	});
+
+	const hourAfterLastKickoff = addHours(
+		parseFixtureDateTime(upcomingValue.date, upcomingValue.time),
+		1
+	);
+	vi.setSystemTime(hourAfterLastKickoff);
+
 	await expect(getSeasonResults(competitionValue)).resolves.toMatchObject({
 		value: { isFinished: false }
 	});

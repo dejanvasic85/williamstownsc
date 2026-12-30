@@ -5,6 +5,7 @@ import { PastSeasonNav } from '@/components/teams/PastSeasonNav';
 import { SeasonSummary } from '@/components/teams/SeasonSummary';
 import { TeamPageShell } from '@/components/teams/TeamPageShell';
 import { TeamResults } from '@/components/teams/TeamResults';
+import { getClosureNotices } from '@/lib/closures/closureNoticesService';
 import { getSiteSettings } from '@/lib/content';
 import { withClubSuffix } from '@/lib/metadata/clubText';
 import { routes } from '@/lib/routes';
@@ -56,14 +57,17 @@ export async function generateMetadata({ params }: PastSeasonPageProps): Promise
 
 export default async function PastSeasonPage({ params }: PastSeasonPageProps) {
 	const tenant = await getCurrentTenant();
-	const past = await requirePastSeason(tenant, await params);
+	const [past, closureNotices] = await Promise.all([
+		requirePastSeason(tenant, await params),
+		getClosureNotices(tenant)
+	]);
 	const { team, season, competition, table, results } = past;
 	const teamRef = competition.matchdayTeamRef;
 	const ourEntry = table?.entries.find(({ teamId }) => teamId === teamRef);
 
 	return (
 		<TeamPageShell
-			tenant={tenant}
+			hasBanner={closureNotices.length > 0}
 			teamName={team.name}
 			seasonName={season.name}
 			seasonOptions={past.seasonOptions}

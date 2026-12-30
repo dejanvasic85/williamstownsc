@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
-import { getClosureNotices } from '@/lib/closures/closureNoticesService';
 import type { SeasonOption } from '@/lib/teams/pastSeasonService';
-import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { SeasonPicker } from './SeasonPicker';
 
 type TeamPageShellProps = {
-	tenant: Tenant;
+	/** The closure banner pushes the page down. */
+	hasBanner: boolean;
 	teamName: string;
 	seasonName: string;
 	seasonOptions: SeasonOption[];
@@ -16,8 +15,8 @@ type TeamPageShellProps = {
 };
 
 /** The heading, season picker and tabs that every season of a team shares. */
-export async function TeamPageShell({
-	tenant,
+export function TeamPageShell({
+	hasBanner,
 	teamName,
 	seasonName,
 	seasonOptions,
@@ -25,9 +24,6 @@ export async function TeamPageShell({
 	nav,
 	children
 }: TeamPageShellProps) {
-	const closureNotices = await getClosureNotices(tenant);
-	const hasBanner = closureNotices.length > 0;
-
 	return (
 		<div
 			className={clsx(

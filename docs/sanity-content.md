@@ -20,7 +20,7 @@ How they link:
 - Ground closures are not in Sanity. The banner on every page shows the club's closures in Stadly, from 7 days before they start (`src/lib/closures`).
 - Key dates are not in Sanity. They are the club's public events in Stadly, for the past 12 months and everything ahead (`src/lib/keyDates`). The page's words are in the code. Only the switch that shows it in the menu is in Sanity.
 - The committee is not in Sanity. Names, titles, photos and order come from the club's committee list in Stadly (`src/lib/committee`). The page's heading, intro and body are still in Sanity.
-- Teams, coaches, players and team photos are not in Sanity. They come from Stadly, by season (`src/lib/teams`, see [Team pages](#team-pages)). A Sanity `team` still holds two things: its description, and whether it shows on the homepage. The other `team` fields, and `person`, are no longer read.
+- Teams, coaches, players and team photos are not in Sanity. They come from Stadly, by season (`src/lib/teams`, see [Team pages](#team-pages)). A Sanity `team` still holds the team page's description, and everything on the homepage team cards: the name, address, photo, words and order. Its people, and `person`, are no longer read.
 - Fixtures, results and tables are not in Sanity. They come from the Matchday API. Stadly says which league, and which side in it, belongs to a team.
 
 `src/sanity/structure.ts` sets the Studio menu. A type that has only one document needs an entry there, and in the filter at the bottom of that file.

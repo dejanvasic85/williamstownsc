@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/nextjs';
+import { subDays } from 'date-fns';
 import logger from '@/lib/logger';
 import { getLeagueMeta } from '@/lib/matchday/matchdayLeagueMetaService';
 import { getMatchdayFixturesForLeague } from '@/lib/matchday/matchdayMatchService';
@@ -36,14 +37,17 @@ export type SeasonResults = {
 
 const noMatchesValue: TeamMatches = { hasFixtures: false, nextMatch: null, previousMatch: null };
 
-/** A match from an earlier day that was never played does not keep a season open. */
+/** Long enough for a match under way to finish and its score to arrive. A match older than this that
+ * was never played does not keep a season open. */
+const scoreWaitDays = 1;
+
 function hasMatchToPlay(fixtures: EnrichedFixture[]): boolean {
-	const now = new Date();
+	const oldestWaiting = subDays(new Date(), scoreWaitDays);
 	return fixtures.some(
 		({ date, time, status }) =>
 			!isFixtureComplete(status) &&
 			!isFixtureCancelled(status) &&
-			parseFixtureDateTime(date, time) > now
+			parseFixtureDateTime(date, time) > oldestWaiting
 	);
 }
 

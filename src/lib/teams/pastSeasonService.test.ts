@@ -141,6 +141,10 @@ it('tells an outage from a missing season', async () => {
 	await expect(
 		getPastSeason(tenantValue, { teamSlug: 'under-16-girls', seasonSlug: '2026' })
 	).resolves.toEqual(fail('unavailable'));
+	await expect(findMovedTeamHref(tenantValue, 'thirds')).resolves.toEqual(fail('unavailable'));
+	await expect(
+		getPastSeasonOptions(tenantValue, teamsBySeasonValue['2027'][0].history)
+	).resolves.toEqual([]);
 });
 
 it.each(['no-api-key', 'refused', 'unknown-shape', 'unavailable'])(

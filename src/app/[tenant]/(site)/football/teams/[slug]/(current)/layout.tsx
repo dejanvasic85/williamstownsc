@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { PortableTextContent } from '@/components/content/PortableTextContent';
 import { TeamDetailNav } from '@/components/teams/TeamDetailNav';
 import { TeamPageShell } from '@/components/teams/TeamPageShell';
+import { getClosureNotices } from '@/lib/closures/closureNoticesService';
 import { getTeamDescription } from '@/lib/content/teamDescription';
 import { getTeamMatches } from '@/lib/matches/matchService';
 import { getTeamTable } from '@/lib/matches/tableService';
@@ -28,16 +29,17 @@ export default async function TeamDetailLayout({ children, params }: TeamDetailL
 	const tenant = await getCurrentTenant();
 	const { season, team } = await requireCurrentTeam(tenant, slug);
 
-	const [matches, table, description, pastOptions] = await Promise.all([
+	const [matches, table, description, pastOptions, closureNotices] = await Promise.all([
 		getTeamMatches(team.primaryCompetition),
 		getTeamTable(team.primaryCompetition),
 		getTeamDescription(tenant, team),
-		getPastSeasonOptions(tenant, team.history)
+		getPastSeasonOptions(tenant, team.history),
+		getClosureNotices(tenant)
 	]);
 
 	return (
 		<TeamPageShell
-			tenant={tenant}
+			hasBanner={closureNotices.length > 0}
 			teamName={team.name}
 			seasonName={season.name}
 			seasonOptions={[toCurrentOption(season, team), ...pastOptions]}

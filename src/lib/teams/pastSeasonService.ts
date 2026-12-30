@@ -46,27 +46,34 @@ function toPastOption(season: StadlySeason, team: StadlyTeam, hasTable: boolean)
 	};
 }
 
+/** Null when the team has no results that season. */
 async function getPastOption(
 	tenant: Tenant,
 	season: StadlySeason,
 	teamId: string
-): Promise<SeasonOption | null> {
+): Promise<Result<SeasonOption | null, StadlyReadError>> {
 	const teams = await getSeasonTeams(tenant, season.slug);
-	const team = teams.ok ? teams.value.find(({ id }) => id === teamId) : undefined;
+	if (!teams.ok) {
+		return teams;
+	}
+
+	const team = teams.value.find(({ id }) => id === teamId);
 	if (!team?.primaryCompetition) {
-		return null;
+		return ok(null);
 	}
 
 	const [played, table] = await Promise.all([
 		getSeasonResults(team.primaryCompetition),
 		getTeamTable(team.primaryCompetition)
 	]);
-	return played.ok && played.value.results.length > 0
-		? toPastOption(season, team, table !== null)
-		: null;
+	if (!played.ok) {
+		return played;
+	}
+	return ok(played.value.results.length > 0 ? toPastOption(season, team, table !== null) : null);
 }
 
-/** The squad's earlier seasons that have results to show, newest first. */
+/** The squad's earlier seasons that have results to show, newest first. Leaves out a season that
+ * can't be read, so the rest of the page still shows. */
 export async function getPastSeasonOptions(
 	tenant: Tenant,
 	history: StadlyTeamHistory[]
@@ -79,7 +86,8 @@ export async function getPastSeasonOptions(
 	const options = await Promise.all(
 		history.map(async (past) => {
 			const season = seasons.value.find(({ slug }) => slug === past.season);
-			return season ? getPastOption(tenant, season, past.id) : null;
+			const option = season ? await getPastOption(tenant, season, past.id) : null;
+			return option?.ok ? option.value : null;
 		})
 	);
 	return options.filter((option) => option !== null);
@@ -148,7 +156,7 @@ export async function getPastSeason(
 }
 
 /** Where an address that no current team uses should go: the latest season that has results under
- * that name, or the list of teams. */
+ * that name, or the list of teams. Fails in an outage, because a guess would go to the wrong place. */
 export async function findMovedTeamHref(
 	tenant: Tenant,
 	slug: string
@@ -165,9 +173,12 @@ export async function findMovedTeamHref(
 		}
 
 		const team = teams.value.find((candidate) => candidate.slug === slug);
-		const option = team ? await getPastOption(tenant, season, team.id) : null;
-		if (option) {
-			return ok(option.href);
+		const option = team ? await getPastOption(tenant, season, team.id) : ok(null);
+		if (!option.ok) {
+			return option;
+		}
+		if (option.value) {
+			return ok(option.value.href);
 		}
 	}
 
