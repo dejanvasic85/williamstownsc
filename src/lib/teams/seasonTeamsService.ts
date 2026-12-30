@@ -8,6 +8,7 @@ import {
 	stadlySeasonTeamsResponseSchema,
 	stadlySeasonsResponseSchema
 } from '@/lib/stadly/stadlyTeamSchema';
+import { mustHidePlayers } from '@/lib/teams/ageGroupService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
 const teamsRevalidateSeconds = 300;
@@ -17,6 +18,11 @@ export type CurrentSeasonTeams = {
 	season: StadlySeason | null;
 	teams: StadlyTeam[];
 };
+
+/** Stadly leaves these players out already. This is a second check, so a slip there names no child. */
+function hideYoungPlayers(team: StadlyTeam): StadlyTeam {
+	return mustHidePlayers(team.ageGroup) ? { ...team, players: [] } : team;
+}
 
 /** The season the club shows now and the ones before it, newest first. */
 export const getSeasons = cache(async function getSeasons(
@@ -46,7 +52,7 @@ export const getSeasonTeams = cache(async function getSeasonTeams(
 		revalidateSeconds: teamsRevalidateSeconds
 	});
 
-	return result.ok ? ok(result.value.teams) : result;
+	return result.ok ? ok(result.value.teams.map(hideYoungPlayers)) : result;
 });
 
 export const getCurrentSeasonTeams = cache(async function getCurrentSeasonTeams(

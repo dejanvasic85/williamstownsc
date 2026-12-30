@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isJuniorAgeGroup, mayShowPlayers } from './ageGroupService';
+import { isJuniorAgeGroup, mayShowPlayers, mustHidePlayers } from './ageGroupService';
 
 it.each([
 	['Under 6', true, false],
@@ -13,4 +13,15 @@ it.each([
 ])('%s: junior %s, may show players %s', (ageGroup, isJunior, showsPlayers) => {
 	expect(isJuniorAgeGroup(ageGroup)).toBe(isJunior);
 	expect(mayShowPlayers(ageGroup)).toBe(showsPlayers);
+});
+
+it.each([
+	['Under 6', true],
+	['Under 14', true],
+	['Under 15', false],
+	['Under 16', false],
+	['Seniors', false],
+	[null, false]
+])('%s: must hide players %s', (ageGroup, hidesPlayers) => {
+	expect(mustHidePlayers(ageGroup)).toBe(hidesPlayers);
 });

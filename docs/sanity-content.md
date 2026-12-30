@@ -42,7 +42,7 @@ How they link:
 | `/football/teams/<team>/<season>` | That season's results and table, never people. `<team>` is the name the squad had **that year**. |
 | An address no current team uses   | A temporary redirect to the latest season with results under that name, or to the list of teams. |
 
-- **Publishing a team in Stadly only adds its players.** Coaches, the team photo and matches never wait for it.
+- **Publishing a team in Stadly only adds its players.** Coaches, the team photo and matches never wait for it. Stadly decides which players may show. The site also drops every player of an Under 14 or younger team, in case Stadly sends one.
 - **A past season needs published scores.** Without them it is not in the season picker. MiniRoos (Under 11 and below) have none.
 - **Our side is found by its Matchday team id**, not by club, because the club can have several sides in one league. When Stadly does not know the id, the site shows no results for that team and does not guess.
 - **A homepage team keeps its old address in Sanity.** The next match card follows the squad to its team this season.

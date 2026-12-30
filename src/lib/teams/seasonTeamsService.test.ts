@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
+import type { StadlyPlayer } from '@/lib/stadly/stadlyTeamSchema';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { findTeamFollowing, getCurrentTeam, searchTeams } from './currentTeamService';
 import { getCurrentSeasonTeams } from './seasonTeamsService';
@@ -37,6 +38,29 @@ it("reads the teams of the club's current season", async () => {
 	expect(readMock).toHaveBeenLastCalledWith(
 		expect.objectContaining({ resource: 'teams', path: 'seasons/2027/teams' })
 	);
+});
+
+it.each([
+	['Under 14', 0],
+	['Under 15', 1],
+	['Under 16', 1]
+])('keeps the players Stadly sends for %s: %i', async (ageGroup, playerCount) => {
+	const player: StadlyPlayer = {
+		name: 'Alex Example',
+		position: null,
+		squadNumber: null,
+		captaincy: null,
+		photoUrl: null
+	};
+	const team = buildTeam({ ageGroup, status: 'published', players: [player] });
+	replyWith({
+		seasons: { ok: true, value: { seasons: [seasonValue] } },
+		teams: { ok: true, value: { season: seasonValue, teams: [team] } }
+	});
+
+	const current = await getCurrentTeam(tenantValue, team.slug);
+
+	expect(current.ok && current.value.team.players).toHaveLength(playerCount);
 });
 
 it('has no teams until the club picks a season', async () => {
