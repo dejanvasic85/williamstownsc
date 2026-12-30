@@ -87,7 +87,7 @@ export default async function PastSeasonPage({ params }: PastSeasonPageProps) {
 				)}
 				<section>
 					<h2 className="text-xl font-bold">Results</h2>
-					<p className="mb-2 text-(--color-base-content-secondary)">
+					<p className="mb-4 text-(--color-base-content-secondary)">
 						Latest first, our goals first
 					</p>
 					<TeamResults results={results} />
