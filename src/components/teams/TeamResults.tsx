@@ -54,14 +54,31 @@ function TeamResultRow({ result }: TeamResultRowProps) {
 	);
 }
 
+type MonthResults = { month: string; results: TeamResult[] };
+
+function groupByMonth(results: TeamResult[]): MonthResults[] {
+	const months = Map.groupBy(results, ({ date }) => format(parseISO(date), 'MMMM'));
+	return Array.from(months, ([month, monthResults]) => ({ month, results: monthResults }));
+}
+
 export function TeamResults({ results }: TeamResultsProps) {
 	return (
-		<ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
-			{results.map((result) => (
-				<li key={result.id} className="bg-surface grid items-center rounded-xl px-4 py-3.5">
-					<TeamResultRow result={result} />
-				</li>
+		<div className="gap-5 md:columns-2 xl:columns-3">
+			{groupByMonth(results).map(({ month, results: monthResults }) => (
+				<section
+					key={month}
+					className="bg-surface mb-5 break-inside-avoid rounded-xl px-5 pt-4 pb-1"
+				>
+					<h3 className="border-secondary border-b-2 pb-2 text-lg font-bold">{month}</h3>
+					<ul className="divide-base-content/15 divide-y">
+						{monthResults.map((result) => (
+							<li key={result.id} className="py-3">
+								<TeamResultRow result={result} />
+							</li>
+						))}
+					</ul>
+				</section>
 			))}
-		</ul>
+		</div>
 	);
 }
