@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { FixtureAutoScroll } from '@/components/matches/FixtureAutoScroll';
 import { MatchList } from '@/components/matches/MatchList';
 import { getSiteSettings } from '@/lib/content';
-import { getTeamBySlug } from '@/lib/content/teamDetail';
-import { getFixturesForTeam } from '@/lib/matches/matchService';
+import { getTeamFixtures } from '@/lib/matches/matchService';
 import { atClub, withClubSuffix } from '@/lib/metadata/clubText';
+import { routes } from '@/lib/routes';
 import { getCurrentTenant } from '@/tenants/current';
 import type { EnrichedFixture } from '@/types/matches';
+import { requireCurrentTeam } from '../requireCurrentTeam';
 
 // Fixtures come from the live matchday API; results land during a match day.
 export const revalidate = 3600;
@@ -27,16 +28,10 @@ type TeamMatchesPageProps = {
 export async function generateMetadata({ params }: TeamMatchesPageProps): Promise<Metadata> {
 	const { slug } = await params;
 	const tenant = await getCurrentTenant();
-	const team = await getTeamBySlug(tenant, slug);
+	const { team } = await requireCurrentTeam(tenant, slug);
 	const siteSettings = await getSiteSettings(tenant);
 
-	if (!team) {
-		return {
-			title: withClubSuffix('Team Not Found', siteSettings?.clubName)
-		};
-	}
-
-	const fixtureData = await getFixturesForTeam(tenant, slug);
+	const fixtureData = await getTeamFixtures(team.primaryCompetition);
 
 	return {
 		title: withClubSuffix(`${team.name} - Matches`, siteSettings?.clubName),
@@ -55,16 +50,12 @@ export async function generateMetadata({ params }: TeamMatchesPageProps): Promis
 export default async function TeamMatchesPage({ params }: TeamMatchesPageProps) {
 	const { slug } = await params;
 	const tenant = await getCurrentTenant();
-	const team = await getTeamBySlug(tenant, slug);
+	const { team } = await requireCurrentTeam(tenant, slug);
 
-	if (!team) {
-		notFound();
-	}
-
-	const fixtureData = await getFixturesForTeam(tenant, slug);
+	const fixtureData = await getTeamFixtures(team.primaryCompetition);
 
 	if (!fixtureData) {
-		notFound();
+		redirect(routes.team(team.slug));
 	}
 
 	const currentRound = findCurrentRound(fixtureData.fixtures);

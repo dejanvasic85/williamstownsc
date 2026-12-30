@@ -70,7 +70,7 @@ curl -X POST http://localhost:3003/api/revalidate \
 The following content types can be revalidated:
 
 - `newsArticle` - News articles
-- `team` - Team information
+- `team` - Team descriptions and homepage choices
 - `sponsor` - Sponsor information
 - `program` - Programs
 - `page` - Generic pages
@@ -93,21 +93,18 @@ Stadly calls the site when a club's public data changes, once per changed item.
 { "type": "events.changed", "id": "cev_trivia00001", "action": "updated" }
 ```
 
-| Type                | What the site clears         |
-| ------------------- | ---------------------------- |
-| `events.changed`    | `<club>:stadly-events`       |
-| `forms.changed`     | `<club>:stadly-forms`        |
-| `closures.changed`  | `<club>:stadly-closures`     |
-| `committee.changed` | `<club>:stadly-committee`    |
-| `teams.changed`     | Nothing, not read from there |
-
-When the site starts to read teams, add them to `findChangedResource` in
-`src/lib/stadly/stadlyWebhookService.ts`.
+| Type                | What the site clears      |
+| ------------------- | ------------------------- |
+| `events.changed`    | `<club>:stadly-events`    |
+| `forms.changed`     | `<club>:stadly-forms`     |
+| `closures.changed`  | `<club>:stadly-closures`  |
+| `committee.changed` | `<club>:stadly-committee` |
+| `teams.changed`     | `<club>:stadly-teams`     |
 
 - **The secret is in the URL**, because Stadly cannot send a header. Treat the whole URL as a secret and keep it out of logs.
 - **The body is only a hint.** The site clears the list, then reads it again with the club's API key.
-- **Visitors may see old events and forms until the new list has loaded**, the same as Sanity content. A closure changes at once, because an old one could send someone to a closed ground. So does the committee, because Stadly closes a photo's link as soon as the photo changes.
-- **A timer covers a lost call**, because Stadly does not retry. Events and the committee expire after 5 minutes, open forms after 1 minute and closures after 15 minutes. The first visitor after that can still see the old list while the new one loads.
+- **Visitors may see old events and forms until the new list has loaded**, the same as Sanity content. A closure changes at once, because an old one could send someone to a closed ground. So do the committee and teams, because Stadly closes a photo's link as soon as the photo changes, and a hidden player must go at once.
+- **A timer covers a lost call**, because Stadly does not retry. Events, the committee and teams expire after 5 minutes, open forms after 1 minute and closures after 15 minutes. The first visitor after that can still see the old list while the new one loads. Stadly sends nothing when a past season changes, so only the timer covers that.
 
 ### Stadly Setup
 

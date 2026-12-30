@@ -1,109 +1,118 @@
 import * as Sentry from '@sentry/nextjs';
-import { getMatchdayClubId } from '@/lib/content/siteSettings';
-import { getTeamLeagueId } from '@/lib/content/teamDetail';
 import logger from '@/lib/logger';
 import { getLeagueMeta } from '@/lib/matchday/matchdayLeagueMetaService';
 import { getMatchdayFixturesForLeague } from '@/lib/matchday/matchdayMatchService';
+import { parseFixtureDateTime } from '@/lib/matches/fixtureDateTimeService';
+import { isFixtureCancelled, isFixtureComplete } from '@/lib/matches/fixtureStatusService';
 import {
 	resolveMatchdayNextMatch,
 	resolveMatchdayPreviousMatch
 } from '@/lib/matches/matchResolverService';
-import type { Tenant } from '@/tenants/schema/tenantSchema';
+import { type TeamResult, toTeamResults } from '@/lib/matches/teamResultsService';
+import { type Result, fail, ok } from '@/lib/result';
+import type { StadlyCompetition } from '@/lib/stadly/stadlyTeamSchema';
 import type { EnrichedFixture } from '@/types/matches';
 
 const log = logger.child({ service: 'matchService' });
 
-type MatchdayContext = {
-	fixtures: EnrichedFixture[];
-	matchdayClubId: string | null;
-};
-
-/** Returns null on API failure, so an outage degrades to "no next/previous match" rather than
- * a 500. */
-async function loadMatchdayContext(
-	tenant: Tenant,
-	leagueId: string
-): Promise<MatchdayContext | null> {
-	try {
-		const [fixtures, matchdayClubId] = await Promise.all([
-			getMatchdayFixturesForLeague(leagueId),
-			getMatchdayClubId(tenant)
-		]);
-		return { fixtures, matchdayClubId };
-	} catch (error) {
-		Sentry.captureException(error);
-		log.error({ err: error, leagueId }, 'failed to load matchday fixtures');
-		return null;
-	}
-}
-
-export async function getFixturesForTeam(
-	tenant: Tenant,
-	slug: string
-): Promise<{
+export type TeamFixtures = {
+	/** Every match in the league, not only this team's. */
 	fixtures: EnrichedFixture[];
 	competition: string;
 	season: number;
-} | null> {
-	const leagueId = await getTeamLeagueId(tenant, slug);
-	if (!leagueId) {
-		return null;
-	}
+};
 
-	try {
-		const [fixtures, { competition, season }] = await Promise.all([
-			getMatchdayFixturesForLeague(leagueId),
-			getLeagueMeta(leagueId)
-		]);
-		return { fixtures, competition, season };
-	} catch (error) {
-		Sentry.captureException(error);
-		log.error({ err: error, leagueId }, 'failed to load matchday fixtures');
-		return null;
-	}
-}
-
-export async function getTeamMatches(
-	tenant: Tenant,
-	teamSlug: string
-): Promise<{
+export type TeamMatches = {
 	hasFixtures: boolean;
 	nextMatch: EnrichedFixture | null;
 	previousMatch: EnrichedFixture | null;
-}> {
-	const leagueId = await getTeamLeagueId(tenant, teamSlug);
-	if (!leagueId) {
-		return { hasFixtures: false, nextMatch: null, previousMatch: null };
-	}
+};
 
-	const context = await loadMatchdayContext(tenant, leagueId);
+export type SeasonResults = {
+	results: TeamResult[];
+	/** False while the league still has a match to play. */
+	isFinished: boolean;
+};
 
-	if (!context || context.fixtures.length === 0 || !context.matchdayClubId) {
-		return {
-			hasFixtures: Boolean(context?.fixtures.length),
-			nextMatch: null,
-			previousMatch: null
-		};
-	}
+const noMatchesValue: TeamMatches = { hasFixtures: false, nextMatch: null, previousMatch: null };
 
-	return {
-		hasFixtures: true,
-		nextMatch: resolveMatchdayNextMatch(context.fixtures, context.matchdayClubId),
-		previousMatch: resolveMatchdayPreviousMatch(context.fixtures, context.matchdayClubId)
-	};
+/** A match from an earlier day that was never played does not keep a season open. */
+function hasMatchToPlay(fixtures: EnrichedFixture[]): boolean {
+	const now = new Date();
+	return fixtures.some(
+		({ date, time, status }) =>
+			!isFixtureComplete(status) &&
+			!isFixtureCancelled(status) &&
+			parseFixtureDateTime(date, time) > now
+	);
 }
 
-export async function getNextMatch(
-	tenant: Tenant,
-	teamSlug: string
-): Promise<EnrichedFixture | null> {
-	const leagueId = await getTeamLeagueId(tenant, teamSlug);
-	if (!leagueId) {
+function reportMatchdayFailure(error: unknown, leagueId: string): void {
+	Sentry.captureException(error);
+	log.error({ err: error, leagueId }, 'failed to load matchday fixtures');
+}
+
+/** Null when the team has no league yet, or Matchday is down. */
+export async function getTeamFixtures(
+	competition: StadlyCompetition | null
+): Promise<TeamFixtures | null> {
+	if (!competition) {
 		return null;
 	}
 
-	const context = await loadMatchdayContext(tenant, leagueId);
-	return context?.matchdayClubId
-		? resolveMatchdayNextMatch(context.fixtures, context.matchdayClubId)
-		: null;
+	const leagueId = competition.matchdayLeagueRef;
+	try {
+		const [fixtures, meta] = await Promise.all([
+			getMatchdayFixturesForLeague(leagueId),
+			getLeagueMeta(leagueId)
+		]);
+		return { fixtures, competition: meta.competition, season: meta.season };
+	} catch (error) {
+		reportMatchdayFailure(error, leagueId);
+		return null;
+	}
+}
+
+/** An outage reads as "no matches", so the rest of the team page still shows. */
+export async function getTeamMatches(competition: StadlyCompetition | null): Promise<TeamMatches> {
+	if (!competition) {
+		return noMatchesValue;
+	}
+
+	const { matchdayLeagueRef, matchdayTeamRef } = competition;
+	try {
+		const fixtures = await getMatchdayFixturesForLeague(matchdayLeagueRef);
+		return {
+			hasFixtures: fixtures.length > 0,
+			nextMatch: matchdayTeamRef ? resolveMatchdayNextMatch(fixtures, matchdayTeamRef) : null,
+			previousMatch: matchdayTeamRef
+				? resolveMatchdayPreviousMatch(fixtures, matchdayTeamRef)
+				: null
+		};
+	} catch (error) {
+		reportMatchdayFailure(error, matchdayLeagueRef);
+		return noMatchesValue;
+	}
+}
+
+/** One side's scores in a league. Empty when Stadly does not know which side is ours: the club can
+ * have several in one league, so a guess could show another team's results. */
+export async function getSeasonResults({
+	matchdayLeagueRef,
+	matchdayTeamRef
+}: StadlyCompetition): Promise<Result<SeasonResults, 'unavailable'>> {
+	if (!matchdayTeamRef) {
+		return ok({ results: [], isFinished: false });
+	}
+
+	try {
+		const fixtures = await getMatchdayFixturesForLeague(matchdayLeagueRef);
+		return ok({
+			results: toTeamResults(fixtures, matchdayTeamRef),
+			isFinished: !hasMatchToPlay(fixtures)
+		});
+	} catch (error) {
+		reportMatchdayFailure(error, matchdayLeagueRef);
+		return fail('unavailable');
+	}
 }

@@ -17,6 +17,8 @@ export type StadlyReadError = 'no-api-key' | 'refused' | 'unknown-shape' | 'unav
 export type StadlyRead<TSchema extends z.ZodType> = {
 	tenant: Tenant;
 	resource: StadlyResource;
+	/** Where the list lives, when that is not the resource's own name. */
+	path?: string;
 	schema: TSchema;
 	revalidateSeconds: number;
 };
@@ -25,10 +27,11 @@ export type StadlyRead<TSchema extends z.ZodType> = {
 export async function readFromStadly<TSchema extends z.ZodType>({
 	tenant,
 	resource,
+	path = resource,
 	schema,
 	revalidateSeconds
 }: StadlyRead<TSchema>): Promise<Result<z.infer<TSchema>, StadlyReadError>> {
-	const context = { tenant: tenant.slug, resource };
+	const context = { tenant: tenant.slug, path };
 	const apiKey = getOptionalTenantSecret('stadlyApiKey', tenant);
 	if (!apiKey) {
 		log.warn(context, 'no stadly API key set');
@@ -36,7 +39,7 @@ export async function readFromStadly<TSchema extends z.ZodType>({
 	}
 
 	try {
-		const response = await fetch(`${apiUrl}/${resource}`, {
+		const response = await fetch(`${apiUrl}/${path}`, {
 			headers: { authorization: `Bearer ${apiKey}` },
 			signal: AbortSignal.timeout(requestTimeoutMs),
 			next: { revalidate: revalidateSeconds, tags: [buildStadlyCacheTag(tenant, resource)] }

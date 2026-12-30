@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 import * as Sentry from '@sentry/nextjs';
 import { getAllArticlesForSitemap } from '@/lib/content/news';
 import { getPublishedSiteSettings } from '@/lib/content/siteSettings';
-import { getAllTeamsForSitemap } from '@/lib/content/teams';
 import logger from '@/lib/logger';
+import { getCurrentSeasonTeams } from '@/lib/teams/seasonTeamsService';
 import { buildUrl } from '@/lib/url/buildUrl';
 import { escapeXml } from '@/lib/url/escapeXml';
 import { getAllTenants, getTenantBySlug } from '@/tenants';
@@ -170,7 +170,8 @@ export async function GET(_request: Request, { params }: SitemapRouteParams) {
 
 	try {
 		const articles = await getAllArticlesForSitemap(tenant);
-		const teams = await getAllTeamsForSitemap(tenant);
+		const current = await getCurrentSeasonTeams(tenant);
+		const teams = current.ok ? current.value.teams : [];
 
 		const newsRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
 			url: `${baseUrl}/news/${article.slug}`,

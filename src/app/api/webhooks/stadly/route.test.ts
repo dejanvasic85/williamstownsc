@@ -35,21 +35,14 @@ describe('POST /api/webhooks/stadly', () => {
 		['events.changed', 'williamstown:stadly-events', 'max'],
 		['forms.changed', 'williamstown:stadly-forms', 'max'],
 		['closures.changed', 'williamstown:stadly-closures', { expire: 0 }],
-		['committee.changed', 'williamstown:stadly-committee', { expire: 0 }]
+		['committee.changed', 'williamstown:stadly-committee', { expire: 0 }],
+		['teams.changed', 'williamstown:stadly-teams', { expire: 0 }]
 	])('refreshes the club list for %s', async (type, tag, profile) => {
 		const response = await sendChange({ ...eventChangeValue, type });
 
 		expect(response.status).toBe(200);
 		await expect(response.json()).resolves.toEqual({ accepted: true, revalidated: true });
 		expect(revalidateTagMock).toHaveBeenCalledExactlyOnceWith(tag, profile);
-	});
-
-	it('accepts teams.changed and refreshes nothing', async () => {
-		const response = await sendChange({ ...eventChangeValue, type: 'teams.changed' });
-
-		expect(response.status).toBe(200);
-		await expect(response.json()).resolves.toEqual({ accepted: true, revalidated: false });
-		expect(revalidateTagMock).not.toHaveBeenCalled();
 	});
 
 	it.each(['', '?secret=', '?secret=wrong-secret'])('rejects the query "%s"', async (query) => {

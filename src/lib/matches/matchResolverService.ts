@@ -1,22 +1,19 @@
 import { addMinutes, isBefore } from 'date-fns';
 import { parseFixtureDateTime } from '@/lib/matches/fixtureDateTimeService';
 import { isFixtureComplete } from '@/lib/matches/fixtureStatusService';
+import { isTeamFixture } from '@/lib/matches/teamResultsService';
 import type { EnrichedFixture } from '@/types/matches';
 
 const matchDurationMinutes = 120;
 
-function isClubFixture(fixture: EnrichedFixture, clubId: string): boolean {
-	return fixture.homeTeam.externalId === clubId || fixture.awayTeam.externalId === clubId;
-}
-
-/** Soonest fixture for `clubId` that hasn't finished yet (kickoff plus match duration). */
+/** Soonest fixture for `teamRef` that hasn't finished yet (kickoff plus match duration). */
 export function resolveMatchdayNextMatch(
 	fixtures: EnrichedFixture[],
-	clubId: string
+	teamRef: string
 ): EnrichedFixture | null {
 	const now = new Date();
 	const upcoming = fixtures
-		.filter((fixture) => isClubFixture(fixture, clubId))
+		.filter((fixture) => isTeamFixture(fixture, teamRef))
 		.map((fixture) => ({
 			fixture,
 			matchDateTime: parseFixtureDateTime(fixture.date, fixture.time)
@@ -31,14 +28,14 @@ export function resolveMatchdayNextMatch(
 	return upcoming[0].fixture;
 }
 
-/** Most recent completed fixture for `clubId`. */
+/** Most recent completed fixture for `teamRef`. */
 export function resolveMatchdayPreviousMatch(
 	fixtures: EnrichedFixture[],
-	clubId: string
+	teamRef: string
 ): EnrichedFixture | null {
 	const now = new Date();
 	const completed = fixtures
-		.filter((fixture) => isFixtureComplete(fixture.status) && isClubFixture(fixture, clubId))
+		.filter((fixture) => isFixtureComplete(fixture.status) && isTeamFixture(fixture, teamRef))
 		.map((fixture) => ({
 			fixture,
 			matchDateTime: parseFixtureDateTime(fixture.date, fixture.time)

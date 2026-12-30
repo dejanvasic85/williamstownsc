@@ -16,8 +16,9 @@ import { getFeaturedSponsors, getNewsArticles, getSiteSettings } from '@/lib/con
 import { getHomepageNextMatchTeams } from '@/lib/content/homepageNextMatchTeams';
 import { getPageMetadata } from '@/lib/content/page';
 import { getNextKeyDate } from '@/lib/keyDates/keyDatesService';
-import { getNextMatch } from '@/lib/matches/matchService';
+import { getTeamMatches } from '@/lib/matches/matchService';
 import { buildSocialLinks } from '@/lib/socialLinks';
+import { findTeamFollowing } from '@/lib/teams/currentTeamService';
 import { urlFor } from '@/sanity/lib/image';
 import { getCurrentTenant } from '@/tenants/current';
 
@@ -57,11 +58,16 @@ export default async function Home() {
 	]);
 
 	const nextMatchCards = await Promise.all(
-		nextMatchTeams.map(async (team, index) => ({
-			...team,
-			match: await getNextMatch(tenant, team.slug),
-			color: nextMatchCardColors[index]
-		}))
+		nextMatchTeams.map(async ({ slug, displayName }, index) => {
+			const team = await findTeamFollowing(tenant, slug);
+			const { nextMatch } = await getTeamMatches(team?.primaryCompetition ?? null);
+			return {
+				slug: team?.slug ?? slug,
+				displayName,
+				match: nextMatch,
+				color: nextMatchCardColors[index]
+			};
+		})
 	);
 	const upcomingMatchCards = nextMatchCards.filter(
 		(card): card is typeof card & { match: NonNullable<typeof card.match> } => card.match !== null

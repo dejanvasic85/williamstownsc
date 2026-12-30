@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CalendarArrowDown, ExternalLink, LayoutList } from 'lucide-react';
+import { CalendarArrowDown } from 'lucide-react';
 import { useActivePathname } from '@/lib/hooks/useActivePathname';
+import { routes } from '@/lib/routes';
+import { AllTeamsLink } from './AllTeamsLink';
 
 type Tab = {
 	label: string;
 	shortLabel?: string;
 	href: string;
-	isExternal: boolean;
 	isVisible: boolean;
 	matchFn: (pathname: string) => boolean;
 };
@@ -18,8 +19,8 @@ type TeamDetailNavProps = {
 	teamSlug: string;
 	teamName: string;
 	hasFixtures: boolean;
-	hasTable?: boolean;
-	fixturesUrl?: string;
+	hasTable: boolean;
+	hasCalendar: boolean;
 };
 
 export function TeamDetailNav({
@@ -27,10 +28,10 @@ export function TeamDetailNav({
 	teamName,
 	hasFixtures,
 	hasTable,
-	fixturesUrl
+	hasCalendar
 }: TeamDetailNavProps) {
 	const pathname = useActivePathname();
-	const basePath = `/football/teams/${teamSlug}`;
+	const basePath = routes.team(teamSlug);
 	const [isStuck, setIsStuck] = useState(false);
 	const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -46,31 +47,24 @@ export function TeamDetailNav({
 		return () => observer.disconnect();
 	}, []);
 
-	const hasFixturesTab = hasFixtures || !!fixturesUrl;
-	const fixturesHref = hasFixtures ? `${basePath}/matches` : (fixturesUrl ?? '');
-	const isExternalUrl = (href: string) => href.startsWith('http://') || href.startsWith('https://');
-
 	const tabs: Tab[] = [
 		{
 			label: 'Team details',
 			shortLabel: 'Details',
 			href: basePath,
-			isExternal: false,
 			isVisible: true,
 			matchFn: (p) => p === basePath
 		},
 		{
 			label: 'Matches',
-			href: fixturesHref,
-			isExternal: isExternalUrl(fixturesHref),
-			isVisible: hasFixturesTab,
+			href: `${basePath}/matches`,
+			isVisible: hasFixtures,
 			matchFn: (p) => p.startsWith(`${basePath}/matches`)
 		},
 		{
 			label: 'Table',
 			href: `${basePath}/table`,
-			isExternal: false,
-			isVisible: !!hasTable,
+			isVisible: hasTable,
 			matchFn: (p) => p.startsWith(`${basePath}/table`)
 		}
 	];
@@ -101,23 +95,6 @@ export function TeamDetailNav({
 					{visibleTabs.map((tab) => {
 						const isActive = tab.matchFn(pathname);
 
-						if (tab.isExternal) {
-							return (
-								<li key={tab.label}>
-									<a
-										href={tab.href}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="text-base-content/60 hover:text-base-content hover:bg-base-200 flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all lg:gap-1.5 lg:px-5 lg:py-2 lg:text-sm"
-									>
-										<span className="sm:hidden">{tab.shortLabel ?? tab.label}</span>
-										<span className="hidden sm:inline">{tab.label}</span>
-										<ExternalLink className="h-3 w-3 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
-									</a>
-								</li>
-							);
-						}
-
 						return (
 							<li key={tab.label}>
 								<Link
@@ -135,7 +112,7 @@ export function TeamDetailNav({
 							</li>
 						);
 					})}
-					{hasFixtures && (
+					{hasCalendar && (
 						<li>
 							<a
 								href={`/api/calendar/${teamSlug}`}
@@ -149,14 +126,7 @@ export function TeamDetailNav({
 						</li>
 					)}
 					<li className="ml-auto">
-						<Link
-							href="/football/teams"
-							className="text-base-content/50 hover:text-base-content hover:bg-base-200 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all lg:px-4 lg:py-2"
-							aria-label="All teams"
-						>
-							<LayoutList className="h-4 w-4 shrink-0" aria-hidden="true" />
-							<span className="hidden sm:inline">All Teams</span>
-						</Link>
+						<AllTeamsLink />
 					</li>
 				</ul>
 			</nav>

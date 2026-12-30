@@ -80,61 +80,50 @@ test.describe('Homepage', () => {
 	});
 });
 
-test.describe('Matches Page', () => {
-	const fixturesUrl = '/football/teams/state-league-2-men-s-north-west/matches';
+test.describe('Team pages', () => {
+	test('open from the list of teams and always say who the team is', async ({ page }) => {
+		await page.goto('/football/teams');
+		const firstTeam = page.getByRole('main').getByRole('listitem').getByRole('link').first();
+		const teamName = (await firstTeam.innerText()).trim();
+		await firstTeam.click();
 
-	test.beforeEach(async ({ page }) => {
-		await page.goto(fixturesUrl);
+		await expect(page.getByRole('heading', { level: 1, name: teamName })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Team details' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
 	});
 
-	test('loads with correct title', async ({ page }) => {
-		await expect(page).toHaveTitle(/Matches.*Williamstown SC/i);
-	});
+	test('send an address no team uses to the list of teams', async ({ page }) => {
+		await page.goto('/football/teams/a-team-that-never-existed');
 
-	test('renders at least one round', async ({ page }) => {
-		const rounds = page.getByRole('heading', { name: /Round \d+/i });
-		await expect(rounds.first()).toBeVisible();
-	});
-
-	test('Matches nav tab is active', async ({ page }) => {
-		const matchesTab = page.getByRole('link', { name: 'Matches' });
-		await expect(matchesTab).toBeVisible();
-		await expect(matchesTab).toHaveAttribute('aria-current', 'page');
+		await expect(page).toHaveURL(/\/football\/teams$/);
 	});
 });
 
-test.describe('League Table Page', () => {
-	const tableUrl = '/football/teams/state-league-2-men-s-north-west/table';
-
+test.describe('Past season page', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.goto(tableUrl);
+		await page.goto('/football/teams/state-league-2-men-s-north-west/2026');
 	});
 
-	test('loads with correct title', async ({ page }) => {
-		await expect(page).toHaveTitle(/League Table.*Williamstown SC/i);
-	});
-
-	test('renders standings table', async ({ page }) => {
-		await expect(page.getByRole('table')).toBeVisible();
-	});
-
-	test('table has expected column headers', async ({ page }) => {
-		const headers = page.getByRole('columnheader');
-		await expect(headers.filter({ hasText: '#' })).toBeVisible();
+	test('shows the results and the table', async ({ page }) => {
+		await expect(page).toHaveTitle(/2026.*Williamstown SC/i);
+		await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible();
+		const headers = page.getByRole('table').getByRole('columnheader');
 		await expect(headers.filter({ hasText: 'Team' })).toBeVisible();
 		await expect(headers.filter({ hasText: 'Pts' })).toBeVisible();
 	});
 
-	test('WSC row is present and highlighted', async ({ page }) => {
-		const wscRow = page.getByRole('row').filter({ hasText: 'Williamstown SC' });
-		await expect(wscRow).toBeVisible();
-		await expect(wscRow).toHaveClass(/bg-secondary/);
+	test('highlights our side in the table', async ({ page }) => {
+		const ourRow = page.getByRole('row').filter({ hasText: 'Williamstown SC' });
+		await expect(ourRow).toHaveClass(/bg-secondary/);
 	});
 
-	test('Table nav tab is active', async ({ page }) => {
-		const tableTab = page.getByRole('link', { name: 'Table' });
-		await expect(tableTab).toBeVisible();
-		await expect(tableTab).toHaveAttribute('aria-current', 'page');
+	test('goes back to the current season from the season picker', async ({ page }) => {
+		await page.getByRole('button', { name: 'Season 2026' }).click();
+		await page.getByRole('link', { name: 'Current season' }).click();
+
+		await expect(page).toHaveURL(/\/football\/teams\/[^/]+$/);
 	});
 });
 

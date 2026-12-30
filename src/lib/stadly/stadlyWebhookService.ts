@@ -27,8 +27,8 @@ export type StadlyWebhookInput = {
 
 export type AcceptedStadlyWebhook = {
 	change: StadlyChange;
-	/** The list to refresh. Null when the site does not read that list from stadly. */
-	resource: StadlyResource | null;
+	/** The list to refresh. */
+	resource: StadlyResource;
 };
 
 export type StadlyWebhookError = 'unauthorized' | 'invalid-payload';
@@ -42,7 +42,7 @@ function parseChange(rawBody: string): StadlyChange | null {
 	}
 }
 
-function findChangedResource(type: StadlyChange['type']): StadlyResource | null {
+function findChangedResource(type: StadlyChange['type']): StadlyResource {
 	switch (type) {
 		case 'events.changed':
 			return 'events';
@@ -53,7 +53,7 @@ function findChangedResource(type: StadlyChange['type']): StadlyResource | null 
 		case 'committee.changed':
 			return 'committee';
 		case 'teams.changed':
-			return null;
+			return 'teams';
 	}
 }
 

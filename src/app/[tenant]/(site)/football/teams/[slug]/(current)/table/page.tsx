@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { LeagueTable } from '@/components/teams/LeagueTable';
 import { getSiteSettings } from '@/lib/content';
-import { getTeamBySlug } from '@/lib/content/teamDetail';
-import { getTableForTeam } from '@/lib/matches/tableService';
+import { getTeamTable } from '@/lib/matches/tableService';
 import { atClub, withClubSuffix } from '@/lib/metadata/clubText';
+import { routes } from '@/lib/routes';
 import { getCurrentTenant } from '@/tenants/current';
+import { requireCurrentTeam } from '../requireCurrentTeam';
 
 // The ladder comes from the live matchday API; results land during a match day.
 export const revalidate = 3600;
@@ -17,16 +18,12 @@ type TeamTablePageProps = {
 export async function generateMetadata({ params }: TeamTablePageProps): Promise<Metadata> {
 	const { slug } = await params;
 	const tenant = await getCurrentTenant();
-	const [team, siteSettings] = await Promise.all([
-		getTeamBySlug(tenant, slug),
+	const [{ team }, siteSettings] = await Promise.all([
+		requireCurrentTeam(tenant, slug),
 		getSiteSettings(tenant)
 	]);
 
-	if (!team) {
-		return { title: withClubSuffix('Team Not Found', siteSettings?.clubName) };
-	}
-
-	const tableData = await getTableForTeam(tenant, slug);
+	const tableData = await getTeamTable(team.primaryCompetition);
 	const description = tableData
 		? `${team.name} league standings in the ${tableData.competition} ${tableData.season} season.`
 		: `League table for ${team.name}${atClub(siteSettings?.clubName)}.`;
@@ -45,13 +42,11 @@ export default async function TeamTablePage({ params }: TeamTablePageProps) {
 	const { slug } = await params;
 	const tenant = await getCurrentTenant();
 
-	const [team, tableData] = await Promise.all([
-		getTeamBySlug(tenant, slug),
-		getTableForTeam(tenant, slug)
-	]);
+	const { team } = await requireCurrentTeam(tenant, slug);
+	const tableData = await getTeamTable(team.primaryCompetition);
 
-	if (!team || !tableData) {
-		notFound();
+	if (!tableData) {
+		redirect(routes.team(team.slug));
 	}
 
 	return (
@@ -60,7 +55,10 @@ export default async function TeamTablePage({ params }: TeamTablePageProps) {
 			<p className="text-base-content/60 mb-6 text-lg">
 				{tableData.competition} {tableData.season}
 			</p>
-			<LeagueTable entries={tableData.entries} />
+			<LeagueTable
+				entries={tableData.entries}
+				teamRef={team.primaryCompetition?.matchdayTeamRef ?? null}
+			/>
 		</div>
 	);
 }
