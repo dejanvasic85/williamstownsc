@@ -15,13 +15,13 @@ The schema lives in `src/sanity/schema/`. `index.ts` registers every type.
 
 How they link:
 
-- `coach` and `player` sit inside a `team`. Each points to a `person`, so a name is edited in one place.
 - A `sponsor` points to a `sponsorType`, which sets its tier.
 - Contact form enquiries are not in Sanity. The site emails them to the club and queues them for Stadly ([deployment.md](deployment.md#contact-enquiry-queue)).
 - Ground closures are not in Sanity. The banner on every page shows the club's closures in Stadly, from 7 days before they start (`src/lib/closures`).
 - Key dates are not in Sanity. They are the club's public events in Stadly, for the past 12 months and everything ahead (`src/lib/keyDates`). The page's words are in the code. Only the switch that shows it in the menu is in Sanity.
 - The committee is not in Sanity. Names, titles, photos and order come from the club's committee list in Stadly (`src/lib/committee`). The page's heading, intro and body are still in Sanity.
-- Fixtures, results and tables are not in Sanity. They come from the Matchday API. A `team` only stores its league.
+- Teams, coaches, players and team photos are not in Sanity. They come from Stadly, by season (`src/lib/teams`, see [Team pages](#team-pages)). A Sanity `team` still holds the team page's description, and everything on the homepage team cards: the name, address, photo, words and order. Its people, and `person`, are no longer read.
+- Fixtures, results and tables are not in Sanity. They come from the Matchday API. Stadly says which league, and which side in it, belongs to a team.
 
 `src/sanity/structure.ts` sets the Studio menu. A type that has only one document needs an entry there, and in the filter at the bottom of that file.
 
@@ -32,7 +32,21 @@ How they link:
 3. `nullToUndefined` turns Sanity's `null` values into optional fields.
 4. A transformer maps the result to an app type and leaves out records missing a field the page needs.
 
-`src/lib/content/teams.ts` is a good example to copy.
+`src/lib/content/homepageTeams.ts` is a good example to copy.
+
+## Team pages
+
+| Address                           | Shows                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `/football/teams/<team>`          | The team this season. While it is forming, a message takes the place of the players.             |
+| `/football/teams/<team>/<season>` | That season's results and table, never people. `<team>` is the name the squad had **that year**. |
+| An address no current team uses   | A temporary redirect to the latest season with results under that name, or to the list of teams. |
+
+- **Publishing a team in Stadly only adds its players.** Coaches, the team photo and matches never wait for it. Stadly decides which players may show. The site also drops every player of an Under 14 or younger team, in case Stadly sends one.
+- **A past season needs published scores.** Without them it is not in the season picker. MiniRoos (Under 11 and below) have none.
+- **Our side is found by its Matchday team id**, not by club, because the club can have several sides in one league. When Stadly does not know the id, the site shows no results for that team and does not guess.
+- **A homepage team keeps its old address in Sanity.** The next match card follows the squad to its team this season.
+- A Sanity description shows on the team with the same address or the same name.
 
 ## Draft previews
 

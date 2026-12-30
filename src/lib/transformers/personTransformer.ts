@@ -1,11 +1,4 @@
-import type { PersonPhoto } from '@/types/team';
-
-export function resolvePersonPhoto(
-	rolePhoto: PersonPhoto | null | undefined,
-	personPhoto: PersonPhoto | undefined
-): PersonPhoto | undefined {
-	return rolePhoto ?? personPhoto;
-}
+export const placeholderPhotoUrl = '/img/player-alt.webp';
 
 export function splitPersonName(fullName: string): { firstName: string; lastName: string } {
 	const parts = fullName.trim().split(' ');

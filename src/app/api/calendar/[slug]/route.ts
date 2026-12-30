@@ -1,7 +1,8 @@
 import { TZDate } from '@date-fns/tz';
 import { addHours } from 'date-fns';
-import { getMatchdayClubId } from '@/lib/content/siteSettings';
-import { getFixturesForTeam } from '@/lib/matches/matchService';
+import { getTeamFixtures } from '@/lib/matches/matchService';
+import { isTeamFixture } from '@/lib/matches/teamResultsService';
+import { getCurrentTeam } from '@/lib/teams/currentTeamService';
 import { getTenantFromHeaders } from '@/tenants/request';
 import type { EnrichedFixture } from '@/types/matches';
 
@@ -87,20 +88,21 @@ export async function GET(_request: Request, { params }: RouteParams) {
 		return new Response('Unknown club', { status: 400 });
 	}
 
-	const fixtureData = await getFixturesForTeam(tenant, slug);
+	const current = await getCurrentTeam(tenant, slug);
+	if (!current.ok && current.error !== 'not-found') {
+		return new Response('Unavailable', { status: 503 });
+	}
 
-	if (!fixtureData) {
+	const competition = current.ok ? current.value.team.primaryCompetition : null;
+	const teamRef = competition?.matchdayTeamRef;
+	const fixtureData = await getTeamFixtures(competition);
+
+	if (!fixtureData || !teamRef) {
 		return new Response('Not Found', { status: 404 });
 	}
 
-	const wscClubId = await getMatchdayClubId(tenant);
-	const wscFixtures = wscClubId
-		? fixtureData.fixtures.filter(
-				(f) => f.homeTeam.externalId === wscClubId || f.awayTeam.externalId === wscClubId
-			)
-		: [];
-
-	const ical = buildIcal(wscFixtures, fixtureData.competition, fixtureData.season, slug);
+	const teamFixtures = fixtureData.fixtures.filter((fixture) => isTeamFixture(fixture, teamRef));
+	const ical = buildIcal(teamFixtures, fixtureData.competition, fixtureData.season, slug);
 
 	return new Response(ical, {
 		headers: {

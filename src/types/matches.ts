@@ -27,10 +27,14 @@ export const clubSchema = z.object({
 export type Club = z.infer<typeof clubSchema>;
 
 export type EnrichedFixture = {
+	id: string;
 	round: number;
 	date: string;
 	day: string;
 	time: string;
+	/** Matchday's id for the side. One club can have several sides in a league. */
+	homeTeamId: string;
+	awayTeamId: string;
 	homeTeam: Club;
 	awayTeam: Club;
 	homeTeamDisplayName: string;

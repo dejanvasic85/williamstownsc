@@ -1,12 +1,10 @@
 import type { CommitteeMember } from '@/lib/stadly/stadlyCommitteeSchema';
-import { splitPersonName } from '@/lib/transformers/personTransformer';
+import { placeholderPhotoUrl, splitPersonName } from '@/lib/transformers/personTransformer';
 import { CommitteeMemberCard } from './CommitteeMemberCard';
 
 type CommitteeMemberGridProps = {
 	members: CommitteeMember[];
 };
-
-const placeholderPhotoUrl = '/img/player-alt.webp';
 
 export function CommitteeMemberGrid({ members }: CommitteeMemberGridProps) {
 	return (

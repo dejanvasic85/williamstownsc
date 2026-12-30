@@ -55,9 +55,6 @@ const matchdayWebhookConfigSchema = z.object({
 	matchdayWebhookSecret: z.string().min(1, 'Matchday webhook secret is required')
 });
 
-export type ClubConfig = {
-	wscClubName: string;
-};
 export type ClientConfig = z.infer<typeof clientConfigSchema>;
 export type SanityConfig = z.infer<typeof sanityConfigSchema>;
 export type StudioConfig = z.infer<typeof studioConfigSchema>;
@@ -147,10 +144,6 @@ export function getSocialPublishConfig(): SocialPublishConfig {
 	return socialPublishConfigSchema.parse({
 		socialPublishSecret: process.env.SOCIAL_PUBLISH_SECRET
 	});
-}
-
-export function getClubConfig(): ClubConfig {
-	return { wscClubName: 'Williamstown' };
 }
 
 /**

@@ -11,7 +11,6 @@ export type SearchResult = {
 	title: string;
 	excerpt?: string;
 	url: string;
-	_score: number;
 };
 
 function sanitizeSearchTerm(term: string): string {
@@ -20,7 +19,7 @@ function sanitizeSearchTerm(term: string): string {
 
 const searchQuery = defineQuery(`
 	*[
-		_type in ["newsArticle", "team", "program", "aboutPage", "accessibilityPage", "committeePage", "contactPage", "locationsPage", "merchandisePage", "newsPage", "policiesPage", "privacyPage", "programsPage", "sponsorsPage", "teamsPage", "termsPage"]
+		_type in ["newsArticle", "program", "aboutPage", "accessibilityPage", "committeePage", "contactPage", "locationsPage", "merchandisePage", "newsPage", "policiesPage", "privacyPage", "programsPage", "sponsorsPage", "teamsPage", "termsPage"]
 		&& (_type != "newsArticle" || (publishedAt <= now() && (!defined(expiryDate) || expiryDate > now())))
 		&& (
 			title match $searchTerm ||
@@ -82,8 +81,7 @@ export async function searchContent(tenant: Tenant, searchTerm: string): Promise
 			_type: result._type,
 			title,
 			excerpt,
-			url,
-			_score: result._score
+			url
 		};
 	});
 }

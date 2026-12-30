@@ -5,16 +5,16 @@ import { TeamPhotoPlaceholder } from '@/components/teams/TeamPhotoPlaceholder';
 import { GradientBackground } from '@/components/ui';
 import { getFeaturedPrograms } from '@/lib/content';
 import { getHomepageTeams } from '@/lib/content/homepageTeams';
+import type { TeamDescription } from '@/lib/content/teamDescription';
 import { sanityImageLoader } from '@/lib/sanityImageLoader';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-import type { RichText } from '@/types/team';
 
 function formatDate(dateString: string): string {
 	const date = new Date(dateString);
 	return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 }
 
-function extractTextFromPortableText(blocks: RichText | undefined): string {
+function extractTextFromPortableText(blocks: TeamDescription | undefined): string {
 	if (!blocks || blocks.length === 0) return '';
 
 	return blocks

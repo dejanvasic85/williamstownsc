@@ -6,6 +6,9 @@ import { buildAddressDirectionsUrl } from '@/lib/address';
 import type { EnrichedFixture } from '@/types/matches';
 
 type TeamMatchesPreviewProps = {
+	teamName: string;
+	/** The photo sits beside the matches. Without one, the matches stand alone. */
+	photoUrl: string | null;
 	nextMatch: EnrichedFixture | null;
 	previousMatch: EnrichedFixture | null;
 };
@@ -33,6 +36,7 @@ function MatchTeamRow({
 				width={36}
 				height={36}
 				className="h-9 w-9 object-contain"
+				unoptimized
 			/>
 			<span className="text-sm font-medium">{displayName}</span>
 			{score != null && <span className="text-lg font-bold tabular-nums">{score}</span>}
@@ -41,6 +45,8 @@ function MatchTeamRow({
 }
 
 const melbourneTimezone = 'Australia/Melbourne';
+const teamPhotoWidth = 1200;
+const teamPhotoHeight = 750;
 
 function MatchPreviewCard({ title, fixture, showScore = false }: MatchPreviewCardProps) {
 	const [year, month, day] = fixture.date.split('-').map(Number);
@@ -85,8 +91,39 @@ function MatchPreviewCard({ title, fixture, showScore = false }: MatchPreviewCar
 	);
 }
 
-export function TeamMatchesPreview({ nextMatch, previousMatch }: TeamMatchesPreviewProps) {
-	if (!nextMatch && !previousMatch) {
+export function TeamMatchesPreview({
+	teamName,
+	photoUrl,
+	nextMatch,
+	previousMatch
+}: TeamMatchesPreviewProps) {
+	const hasMatches = nextMatch !== null || previousMatch !== null;
+
+	if (photoUrl) {
+		return (
+			<div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+				<Image
+					src={photoUrl}
+					alt={`${teamName} team photo`}
+					width={teamPhotoWidth}
+					height={teamPhotoHeight}
+					className="aspect-[16/10] w-full rounded-xl object-cover"
+					priority
+					unoptimized
+				/>
+				{hasMatches && (
+					<div className="grid grid-cols-1 gap-4">
+						{nextMatch && <MatchPreviewCard title="Next Match" fixture={nextMatch} />}
+						{previousMatch && (
+							<MatchPreviewCard title="Last Result" fixture={previousMatch} showScore />
+						)}
+					</div>
+				)}
+			</div>
+		);
+	}
+
+	if (!hasMatches) {
 		return null;
 	}
 

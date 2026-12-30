@@ -75,10 +75,13 @@ function mapFixture(
 	const { date, time, day } = formatKickoff(fixture.kickoffAt);
 
 	return {
+		id: fixture.id,
 		round: fixture.round,
 		date,
 		day,
 		time,
+		homeTeamId: fixture.homeTeamId,
+		awayTeamId: fixture.awayTeamId,
 		homeTeam: homeTeam.club,
 		awayTeam: awayTeam.club,
 		homeTeamDisplayName: homeTeam.displayName,

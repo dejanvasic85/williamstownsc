@@ -7,6 +7,7 @@ export const routes = {
 	// Dynamic routes
 	newsArticle: (slug: string) => `/news/${slug}`,
 	team: (slug: string) => `/football/teams/${slug}`,
+	teamSeason: (slug: string, season: string) => `/football/teams/${slug}/${season}`,
 
 	// Football section
 	program: () => '/football/programs',

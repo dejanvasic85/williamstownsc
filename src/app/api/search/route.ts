@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
-import { searchContent } from '@/lib/content/search';
 import logger from '@/lib/logger';
+import { searchSite } from '@/lib/searchService';
 import { getTenantFromHeaders } from '@/tenants/request';
 
 const log = logger.child({ route: '/api/search' });
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 			);
 		}
 
-		const results = await searchContent(tenant, trimmedQuery);
+		const results = await searchSite(tenant, trimmedQuery);
 
 		return NextResponse.json({
 			results,

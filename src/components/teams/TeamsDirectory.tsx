@@ -1,29 +1,14 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type { TabCategory, TeamBase, TeamsByTab } from '@/types/team';
+import { routes } from '@/lib/routes';
+import type { TeamGroup } from '@/lib/teams/teamGroupService';
 
 type TeamsDirectoryProps = {
-	teamsByTab: TeamsByTab<TeamBase>;
+	groups: TeamGroup[];
 };
 
-type GroupConfig = {
-	key: TabCategory;
-	label: string;
-};
-
-const groupConfigs: GroupConfig[] = [
-	{ key: 'seniors', label: 'Seniors' },
-	{ key: 'reserves', label: 'Reserves' },
-	{ key: 'juniorGirls', label: 'Junior Girls' },
-	{ key: 'juniorBoys', label: 'Junior Boys' },
-	{ key: 'masters', label: 'Masters' },
-	{ key: 'metros', label: 'Metros' }
-];
-
-export function TeamsDirectory({ teamsByTab }: TeamsDirectoryProps) {
-	const activeGroups = groupConfigs.filter(({ key }) => teamsByTab[key].length > 0);
-
-	if (activeGroups.length === 0) {
+export function TeamsDirectory({ groups }: TeamsDirectoryProps) {
+	if (groups.length === 0) {
 		return (
 			<div className="bg-base-200 text-base-content/70 rounded-2xl px-5 py-6">
 				No teams are available right now. Please check back soon.
@@ -33,9 +18,9 @@ export function TeamsDirectory({ teamsByTab }: TeamsDirectoryProps) {
 
 	return (
 		<div className="space-y-6">
-			{activeGroups.map(({ key, label }, groupIndex) => (
+			{groups.map(({ label, teams }, groupIndex) => (
 				<section
-					key={key}
+					key={label}
 					style={{ animationDelay: `${groupIndex * 80}ms` }}
 					className="animate-[fade-slide-in_0.4s_ease_both] overflow-hidden rounded-2xl"
 				>
@@ -43,10 +28,10 @@ export function TeamsDirectory({ teamsByTab }: TeamsDirectoryProps) {
 						<h2 className="text-base font-bold tracking-widest uppercase">{label}</h2>
 					</div>
 					<ul className="bg-base-200">
-						{teamsByTab[key].map((team) => (
-							<li key={team._id}>
+						{teams.map((team) => (
+							<li key={team.id}>
 								<Link
-									href={`/football/teams/${team.slug}`}
+									href={routes.team(team.slug)}
 									className="group text-base-content hover:bg-base-300 flex items-center justify-between px-5 py-4 transition-colors duration-150"
 								>
 									<span className="text-base font-medium lg:text-lg">{team.name}</span>

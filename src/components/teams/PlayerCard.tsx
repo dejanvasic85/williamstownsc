@@ -1,41 +1,27 @@
 import clsx from 'clsx';
 import { PersonCard } from '@/components/PersonCard';
-import type { RichText } from '@/types/team';
 
 type PlayerCardProps = {
 	firstName: string;
 	lastName: string;
-	shirtNumber: number;
-	position: string;
+	squadNumber: number | null;
+	position: string | null;
 	photoUrl: string;
 	photoAlt: string;
 	isCaptain?: boolean;
 	isViceCaptain?: boolean;
-	intro?: RichText;
 };
-
-function extractIntroText(intro?: RichText): string | null {
-	if (!intro || intro.length === 0) return null;
-
-	return intro
-		.map((block) => {
-			return (block.children ?? []).map((child) => child.text ?? '').join('');
-		})
-		.join(' ');
-}
 
 export function PlayerCard({
 	firstName,
 	lastName,
-	shirtNumber,
+	squadNumber,
 	position,
 	photoUrl,
 	photoAlt,
 	isCaptain = false,
-	isViceCaptain = false,
-	intro
+	isViceCaptain = false
 }: PlayerCardProps) {
-	const introText = extractIntroText(intro);
 	const secondaryTextClass = isCaptain
 		? 'text-primary-content opacity-70'
 		: 'text-(--color-base-content-secondary)';
@@ -60,7 +46,7 @@ export function PlayerCard({
 							{firstName}
 						</div>
 						<div className="truncate text-2xl leading-tight font-black uppercase">{lastName}</div>
-						<div className={clsx('text-sm', secondaryTextClass)}>{position}</div>
+						{position && <div className={clsx('text-sm', secondaryTextClass)}>{position}</div>}
 					</div>
 					<div className="flex shrink-0 flex-col items-end gap-2">
 						{isCaptain && (
@@ -73,19 +59,18 @@ export function PlayerCard({
 								Vice Captain
 							</div>
 						)}
-						<div
-							className={clsx(
-								'text-5xl font-black opacity-50 dark:opacity-100',
-								isCaptain ? 'text-secondary' : 'text-primary'
-							)}
-						>
-							{shirtNumber}
-						</div>
+						{squadNumber !== null && (
+							<div
+								className={clsx(
+									'text-5xl font-black opacity-50 dark:opacity-100',
+									isCaptain ? 'text-secondary' : 'text-primary'
+								)}
+							>
+								{squadNumber}
+							</div>
+						)}
 					</div>
 				</div>
-				{introText && (
-					<p className={clsx('text-sm leading-relaxed', secondaryTextClass)}>{introText}</p>
-				)}
 			</div>
 		</PersonCard>
 	);

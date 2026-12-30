@@ -43,6 +43,19 @@ it('sends the club key and returns the list', async () => {
 	);
 });
 
+it('reads a list from another path under the same tag', async () => {
+	fetchMock.mockResolvedValue(Response.json({ events: [] }));
+
+	await readFromStadly({ ...requestValue, path: 'seasons/2027/events' });
+
+	expect(fetchMock).toHaveBeenCalledWith(
+		'https://www.stadly.com.au/api/seasons/2027/events',
+		expect.objectContaining({
+			next: { revalidate: 60, tags: ['williamstown:stadly-events'] }
+		})
+	);
+});
+
 it('makes no request without a key', async () => {
 	getSecretMock.mockReturnValue(undefined);
 

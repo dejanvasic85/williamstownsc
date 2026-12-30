@@ -1,9 +1,10 @@
 import Image from 'next/image';
-import { getClubConfig } from '@/lib/config';
 import type { TableEntry } from '@/types/table';
 
 type LeagueTableProps = {
 	entries: TableEntry[];
+	/** Our side's Matchday id. Null when Stadly does not know it, so no row stands out. */
+	teamRef: string | null;
 };
 
 type Column = {
@@ -44,8 +45,7 @@ function truncateMiddle(text: string): string {
 	return `${text.slice(0, maxNameLength - backChars - 3)}...${text.slice(-backChars)}`;
 }
 
-export function LeagueTable({ entries }: LeagueTableProps) {
-	const { wscClubName } = getClubConfig();
+export function LeagueTable({ entries, teamRef }: LeagueTableProps) {
 	const duplicateClubNames = buildDuplicateClubNames(entries);
 
 	return (
@@ -71,11 +71,11 @@ export function LeagueTable({ entries }: LeagueTableProps) {
 				</thead>
 				<tbody>
 					{entries.map((entry) => {
-						const isWsc = entry.clubName.includes(wscClubName);
+						const isOurTeam = entry.teamId === teamRef;
 						return (
 							<tr
 								key={entry.teamId}
-								className={isWsc ? 'bg-secondary/10 font-semibold' : undefined}
+								className={isOurTeam ? 'bg-secondary/10 font-semibold' : undefined}
 							>
 								<td className="px-1 text-center tabular-nums md:px-4">{entry.position}</td>
 								<td className="max-w-0 min-w-0 md:max-w-64">
