@@ -78,14 +78,14 @@ export default async function PastSeasonPage({ params }: PastSeasonPageProps) {
 					isFinished={past.isFinished}
 				/>
 			)}
-			<div className="mt-10 grid grid-cols-1 items-start gap-x-14 gap-y-10 xl:grid-cols-[1.45fr_1fr]">
+			<div className="mt-10 space-y-12">
 				{table && (
-					<section className="min-w-0">
+					<section>
 						<h2 className="mb-4 text-xl font-bold">{past.isFinished ? 'Final table' : 'Table'}</h2>
 						<LeagueTable entries={table.entries} teamRef={teamRef} />
 					</section>
 				)}
-				<section className="min-w-0">
+				<section>
 					<h2 className="text-xl font-bold">Results</h2>
 					<p className="mb-2 text-(--color-base-content-secondary)">
 						Latest first, our goals first
