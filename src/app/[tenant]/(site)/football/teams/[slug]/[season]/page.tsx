@@ -67,7 +67,7 @@ export default async function PastSeasonPage({ params }: PastSeasonPageProps) {
 			teamName={team.name}
 			seasonName={season.name}
 			seasonOptions={past.seasonOptions}
-			intro={`${competition.competitionName} ${season.name}`}
+			intro={[competition.competitionName, season.name].filter(Boolean).join(' ')}
 			nav={<PastSeasonNav currentOption={past.currentOption} />}
 		>
 			{table && ourEntry && (

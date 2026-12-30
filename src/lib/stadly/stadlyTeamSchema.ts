@@ -19,9 +19,15 @@ const stadlyCompetitionSchema = z.object({
 	matchdayLeagueRef: z.string().min(1),
 	/** Which side in the league is this team. Null when Stadly does not know. */
 	matchdayTeamRef: z.string().min(1).nullable(),
-	leagueName: z.string(),
-	competitionName: z.string()
+	leagueName: z.string().nullable(),
+	competitionName: z.string().nullable()
 });
+
+type LinkedCompetition = z.infer<typeof stadlyCompetitionSchema> & { isPrimary: boolean };
+
+function findPrimaryCompetition(competitions: LinkedCompetition[]): StadlyCompetition | null {
+	return competitions.find((competition) => competition.isPrimary) ?? null;
+}
 
 const stadlyTeamHistorySchema = z.object({
 	season: slugSchema,
@@ -43,7 +49,7 @@ const stadlyPlayerSchema = z.object({
 	photoUrl: photoUrlSchema
 });
 
-const stadlyTeamSchema = z.object({
+const stadlyTeamReplySchema = z.object({
 	id: z.string().min(1),
 	slug: slugSchema,
 	name: z.string().min(1),
@@ -52,12 +58,19 @@ const stadlyTeamSchema = z.object({
 	gender: z.enum(['Male', 'Female', 'Mixed']).nullable(),
 	status: z.enum(['forming', 'published', 'past']),
 	photoUrl: photoUrlSchema,
-	primaryCompetition: stadlyCompetitionSchema.nullable(),
+	/** Every linked competition, cups included. The club may not have picked a main one. */
+	competitions: z.array(stadlyCompetitionSchema.extend({ isPrimary: z.boolean() })),
 	/** The same squad in earlier seasons, newest first. */
 	history: z.array(stadlyTeamHistorySchema),
 	coaches: z.array(stadlyCoachSchema),
 	players: z.array(stadlyPlayerSchema)
 });
+
+/** The site shows one league per team, so only the main one is kept. */
+const stadlyTeamSchema = stadlyTeamReplySchema.transform(({ competitions, ...team }) => ({
+	...team,
+	primaryCompetition: findPrimaryCompetition(competitions)
+}));
 
 export const stadlySeasonTeamsResponseSchema = z.object({
 	season: stadlySeasonSchema,

@@ -10,12 +10,15 @@ const teamValue = {
 	gender: 'Female',
 	status: 'published',
 	photoUrl: null,
-	primaryCompetition: {
-		matchdayLeagueRef: 'league-1',
-		matchdayTeamRef: null,
-		leagueName: 'Girls 16A',
-		competitionName: 'Junior Girls'
-	},
+	competitions: [
+		{
+			matchdayLeagueRef: 'league-1',
+			matchdayTeamRef: null,
+			leagueName: 'Girls 16A',
+			competitionName: 'Junior Girls',
+			isPrimary: true
+		}
+	],
 	history: [{ season: '2026', id: 'team-0', slug: 'under-15-girls' }],
 	coaches: [{ name: 'Sam Example', title: 'Head Coach', photoUrl: null }],
 	players: [
@@ -42,7 +45,7 @@ it('takes a full team, and one with nothing filled in', () => {
 		acceptsTeam({
 			ageGroup: null,
 			gender: null,
-			primaryCompetition: null,
+			competitions: [],
 			history: [],
 			coaches: [],
 			players: []
@@ -66,4 +69,24 @@ it('refuses a season slug that could change the address it is read from', () => 
 		stadlySeasonsResponseSchema.safeParse({ seasons: [{ ...seasonValue, slug: '../forms' }] })
 			.success
 	).toBe(false);
+});
+
+const cupValue = {
+	matchdayLeagueRef: 'cup-1',
+	matchdayTeamRef: null,
+	leagueName: null,
+	competitionName: null,
+	isPrimary: false
+};
+
+it.each([
+	{ competitions: [cupValue, ...teamValue.competitions], expected: 'league-1' },
+	{ competitions: [cupValue], expected: undefined },
+	{ competitions: [], expected: undefined }
+])('keeps only the main competition: $expected', ({ competitions, expected }) => {
+	const { teams } = stadlySeasonTeamsResponseSchema.parse({
+		season: seasonValue,
+		teams: [{ ...teamValue, competitions }]
+	});
+	expect(teams[0].primaryCompetition?.matchdayLeagueRef).toBe(expected);
 });
