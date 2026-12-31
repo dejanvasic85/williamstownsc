@@ -1,4 +1,3 @@
-import { coach } from './coach';
 import { navigationSettings } from './navigationSettings';
 import { newsArticle } from './newsArticle';
 // Objects
@@ -21,14 +20,11 @@ import {
 	teamsPage,
 	termsPage
 } from './pages';
-import { person } from './person';
-import { player } from './player';
 import { policyDocument } from './policyDocument';
 import { program } from './program';
 import { siteSettings } from './siteSettings';
 import { sponsor } from './sponsor';
 import { sponsorType } from './sponsorType';
-import { team } from './team';
 
 export const schemaTypes = [
 	// Objects
@@ -54,11 +50,7 @@ export const schemaTypes = [
 	// Content types
 	navigationSettings,
 	newsArticle,
-	person,
 	policyDocument,
-	team,
-	coach,
-	player,
 	program,
 	siteSettings,
 	sponsor,

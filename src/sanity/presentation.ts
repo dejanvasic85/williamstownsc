@@ -26,8 +26,7 @@ const extraRoutesValue: Record<string, string> = {
 
 // These have a page per document, so their address needs the slug.
 const slugTypesValue: SlugType[] = [
-	{ type: 'newsArticle', titleField: 'title', buildRoute: routes.newsArticle },
-	{ type: 'team', titleField: 'name', buildRoute: routes.team }
+	{ type: 'newsArticle', titleField: 'title', buildRoute: routes.newsArticle }
 ];
 
 const isSlugType = (type: string) => slugTypesValue.some((slugType) => slugType.type === type);

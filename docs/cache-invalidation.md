@@ -24,7 +24,7 @@ league data is shared across clubs. See Rule 8 in [the multi-tenant design](./mu
 
 **Request Body:**
 
-- `_type`: The content type to revalidate (e.g., `newsArticle`, `team`, `sponsor`, etc.)`
+- `_type`: The content type to revalidate (e.g., `newsArticle`, `program`, `sponsor`, etc.)`
 
 **Response:**
 
@@ -47,15 +47,6 @@ curl -X POST http://localhost:3003/api/revalidate \
   -d '{"_type": "newsArticle"}'
 ```
 
-### Revalidate Teams
-
-```bash
-curl -X POST http://localhost:3003/api/revalidate \
-  -H "Content-Type: application/json" \
-  -H "x-revalidate-secret: your-secret-token-here" \
-  -d '{"_type": "team"}'
-```
-
 ### Revalidate Site Settings
 
 ```bash
@@ -70,7 +61,6 @@ curl -X POST http://localhost:3003/api/revalidate \
 The following content types can be revalidated:
 
 - `newsArticle` - News articles
-- `team` - Team descriptions
 - `sponsor` - Sponsor information
 - `program` - Programs
 - `page` - Generic pages

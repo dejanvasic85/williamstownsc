@@ -13,7 +13,6 @@ const webhookPayloadSchema = z.object({ _type: z.string().min(1) });
 
 const allowedContentTypes = new Set([
 	'newsArticle',
-	'team',
 	'sponsor',
 	'program',
 	'page',

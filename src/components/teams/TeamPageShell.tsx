@@ -9,7 +9,8 @@ type TeamPageShellProps = {
 	teamName: string;
 	seasonName: string;
 	seasonOptions: SeasonOption[];
-	intro: ReactNode;
+	/** Such as the league a past season was in. */
+	intro?: string;
 	nav: ReactNode;
 	children: ReactNode;
 };
@@ -40,7 +41,7 @@ export function TeamPageShell({
 						</h1>
 						<SeasonPicker selectedName={seasonName} options={seasonOptions} />
 					</div>
-					{intro && <div className="text-lg">{intro}</div>}
+					{intro && <p className="text-lg">{intro}</p>}
 				</div>
 
 				{nav}

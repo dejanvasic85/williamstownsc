@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Calendar, Users } from 'lucide-react';
 import { GradientBackground } from '@/components/ui';
 import { getFeaturedPrograms } from '@/lib/content';
-import type { TeamDescription } from '@/lib/content/teamDescription';
+import type { ProgramWithImage } from '@/lib/content/programs';
 import { sanityImageLoader } from '@/lib/sanityImageLoader';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
@@ -12,7 +12,7 @@ function formatDate(dateString: string): string {
 	return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 }
 
-function extractTextFromPortableText(blocks: TeamDescription | undefined): string {
+function extractTextFromPortableText(blocks: ProgramWithImage['description']): string {
 	if (!blocks || blocks.length === 0) return '';
 
 	return blocks

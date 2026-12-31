@@ -15,10 +15,6 @@ const sanityConfigSchema = z.object({
 	apiVersion: z.string().default('2024-01-01')
 });
 
-const studioConfigSchema = z.object({
-	siteUrl: z.url().optional()
-});
-
 // Server-only AWS config schema
 const awsConfigSchema = z.object({
 	awsRegion: z.string().min(1, 'AWS region is required'),
@@ -57,7 +53,6 @@ const matchdayWebhookConfigSchema = z.object({
 
 export type ClientConfig = z.infer<typeof clientConfigSchema>;
 export type SanityConfig = z.infer<typeof sanityConfigSchema>;
-export type StudioConfig = z.infer<typeof studioConfigSchema>;
 export type AwsConfig = z.infer<typeof awsConfigSchema>;
 export type RecaptchaConfig = z.infer<typeof recaptchaConfigSchema>;
 export type SocialPublishConfig = z.infer<typeof socialPublishConfigSchema>;
@@ -82,17 +77,6 @@ export function getClientConfig(): ClientConfig {
 export function getSanityConfig(): SanityConfig {
 	return sanityConfigSchema.parse({
 		apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION
-	});
-}
-
-/**
- * Get Sanity Studio-bundled config
- * Only reads SANITY_STUDIO_-prefixed vars, the only prefix Sanity's Studio build inlines.
- * Next.js does not inline them, so siteUrl is unset in the Studio at /studio.
- */
-export function getStudioConfig(): StudioConfig {
-	return studioConfigSchema.parse({
-		siteUrl: process.env.SANITY_STUDIO_SITE_URL
 	});
 }
 

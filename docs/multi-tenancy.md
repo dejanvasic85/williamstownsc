@@ -300,8 +300,8 @@ Everything else is system-wide and stays a plain environment variable:
 | `MATCHDAY_GITHUB_TOKEN`                             | `pnpm install` only, never read by the app |
 | AWS SES, reCAPTCHA, Sentry, `SOCIAL_PUBLISH_SECRET` | unchanged                                  |
 
-Matchday is one service with one token. The club is identified by `siteSettings.matchday.clubId`,
-not by a per-club credential.
+Matchday is one service with one token. Stadly says which league, and which
+side in it, belongs to a team, so a club needs no Matchday setup of its own.
 
 ## Cache tags
 
@@ -489,8 +489,8 @@ another club's data.
      binding, because the payload names a **league**, not a club, and a league spans clubs. The tag
      it clears is exactly the data that webhook owns, so its blast radius is already correct.
 6. **Every cache is keyed by tenant slug.** The `cachedClientConfig` singleton becomes a map keyed
-   by slug. `React.cache` wrappers such as `getMatchdayClubId` take the tenant as their first
-   argument, so the slug lands in the cache key.
+   by slug. `React.cache` wrappers take the tenant as their first argument, so the slug lands in
+   the cache key.
 7. **No module-level Sanity client or config.** A value computed at import time cannot vary by club,
    and will serve one club's data to another.
 8. **Readers and invalidators adopt prefixed cache tags in the same change.** Half-migrated, either

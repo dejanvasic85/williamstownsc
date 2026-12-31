@@ -133,9 +133,6 @@ importers:
       '@sanity/image-url':
         specifier: 2.1.1
         version: 2.1.1
-      '@sanity/ui':
-        specifier: 4.0.7
-        version: 4.0.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@sanity/vision':
         specifier: 7.0.0
         version: 7.0.0(684197fd403cde9882c2111a68616e5a)
