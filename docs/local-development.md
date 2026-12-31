@@ -31,5 +31,3 @@ PORT=3004 pnpm run test:e2e
 **Give each worktree its own port when you run the e2e tests.** Playwright uses a dev server that is already running on the port, so without `PORT` it can test another worktree's code.
 
 Set `PORT` in the shell. It has no effect in `.env.local`.
-
-The League list in the standalone Studio ignores `PORT`: it loads from `SANITY_STUDIO_SITE_URL`, which is port 3003. The Studio at `/studio` loads it from its own address.

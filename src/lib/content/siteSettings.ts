@@ -1,4 +1,3 @@
-import { cache } from 'react';
 import { type SanityClient, defineQuery } from 'next-sanity';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
@@ -20,8 +19,7 @@ const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
 	contactEmails,
 	canonicalUrl,
 	foundingDate,
-	contact,
-	matchday
+	contact
 }`);
 
 async function fetchSiteSettings(client: SanityClient, tenant: Tenant) {
@@ -45,11 +43,3 @@ export async function getPublishedSiteSettings(tenant: Tenant) {
 }
 
 export type SiteSettingsData = NonNullable<Awaited<ReturnType<typeof getSiteSettings>>>;
-
-/** The matchday club id fixture/table code compares against to identify "our" side. */
-export const getMatchdayClubId = cache(async function getMatchdayClubId(
-	tenant: Tenant
-): Promise<string | null> {
-	const siteSettings = await getSiteSettings(tenant);
-	return siteSettings?.matchday?.clubId ?? null;
-});

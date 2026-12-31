@@ -16,7 +16,9 @@ describe('presentation options', () => {
 	});
 
 	it('asks for a slug when a document has none', () => {
-		expect(resolveLocation('team', { title: 'Under 12s' })).toMatchObject({ tone: 'caution' });
+		expect(resolveLocation('newsArticle', { title: 'Trials open' })).toMatchObject({
+			tone: 'caution'
+		});
 	});
 
 	it('links a page document to its fixed address', () => {

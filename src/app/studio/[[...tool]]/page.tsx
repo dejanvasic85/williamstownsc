@@ -4,7 +4,6 @@ import { visionTool } from '@sanity/vision';
 import { NextStudio } from 'next-sanity/studio';
 import { presentationTool } from 'sanity/presentation';
 import { structureTool } from 'sanity/structure';
-import { StudioLayout } from '@/sanity/components/StudioLayout';
 import { presentationOptionsValue } from '@/sanity/presentation';
 import { schemaTypes } from '@/sanity/schema/index';
 import { structure } from '@/sanity/structure';
@@ -24,11 +23,6 @@ export default function StudioPage() {
 				],
 				schema: {
 					types: schemaTypes
-				},
-				studio: {
-					components: {
-						layout: StudioLayout
-					}
 				}
 			}}
 		/>

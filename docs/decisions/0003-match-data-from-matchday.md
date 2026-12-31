@@ -12,7 +12,7 @@ That worked for one club. But every data update needed a commit and a deploy, an
 ## Decision
 
 - **Matchday owns crawling.** It is a separate service that crawls Dribl and serves the data through an API. This repo has no crawler and stores no match data.
-- **The site reads from the Matchday API** through `matchday-sdk`. A team in Sanity stores only its Matchday league id. A team without one shows no fixtures.
+- **The site reads from the Matchday API** through `matchday-sdk`. Stadly holds the Matchday league id for each team. A team without one shows no fixtures.
 - **Matchday tells the site when a league changes.** After each crawl of a league we follow, it sends a signed webhook to `/api/webhooks/league-updates` with the league id and whether anything changed.
 - **The webhook carries no match data.** The site clears that league's cache, then reads fresh data from the API ([0004](0004-cache-until-told-otherwise.md)).
 
