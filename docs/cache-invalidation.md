@@ -70,7 +70,7 @@ curl -X POST http://localhost:3003/api/revalidate \
 The following content types can be revalidated:
 
 - `newsArticle` - News articles
-- `team` - Team descriptions and homepage choices
+- `team` - Team descriptions
 - `sponsor` - Sponsor information
 - `program` - Programs
 - `page` - Generic pages

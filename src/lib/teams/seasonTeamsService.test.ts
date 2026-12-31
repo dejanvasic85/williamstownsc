@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { StadlyPlayer } from '@/lib/stadly/stadlyTeamSchema';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
-import { findTeamFollowing, getCurrentTeam, searchTeams } from './currentTeamService';
+import { getCurrentTeam, searchTeams } from './currentTeamService';
 import { getCurrentSeasonTeams } from './seasonTeamsService';
 import { buildSeason, buildTeam } from './teamTestData';
 
@@ -89,7 +89,6 @@ it.each(['no-api-key', 'refused', 'unknown-shape', 'unavailable'])(
 			ok: false,
 			error
 		});
-		await expect(findTeamFollowing(tenantValue, teamValue.slug)).resolves.toBeNull();
 	}
 );
 
@@ -102,11 +101,6 @@ it('finds a team by its address this season only', async () => {
 		ok: false,
 		error: 'not-found'
 	});
-});
-
-it('follows a squad from the name it used last season', async () => {
-	await expect(findTeamFollowing(tenantValue, 'under-15-girls')).resolves.toBe(teamValue);
-	await expect(findTeamFollowing(tenantValue, 'under-9-girls')).resolves.toBeNull();
 });
 
 it('searches team names by every word', async () => {
