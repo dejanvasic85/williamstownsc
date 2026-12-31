@@ -62,12 +62,17 @@ The following content types can be revalidated:
 
 - `newsArticle` - News articles
 - `sponsor` - Sponsor information
+- `sponsorType` - Sponsor tiers
 - `program` - Programs
+- `policyDocument` - Policy documents
 - `page` - Generic pages
 - `committeePage` - Committee page's own words
 - `contactPage` - Contact page
 - `siteSettings` - Site-wide settings
+- `navigationSettings` - Menu settings
 - Individual page types: `homePage`, `aboutPage`, `teamsPage`, etc.
+
+Every valid request also clears the club's `search` tag, because search results come from several content types.
 
 ## Stadly
 

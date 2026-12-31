@@ -14,13 +14,17 @@ const webhookPayloadSchema = z.object({ _type: z.string().min(1) });
 const allowedContentTypes = new Set([
 	'newsArticle',
 	'sponsor',
+	'sponsorType',
 	'program',
+	'policyDocument',
 	'page',
 	'committeePage',
 	'contactPage',
 	'siteSettings',
 	'navigationSettings'
 ]);
+
+const searchCacheTag = 'search';
 
 const pageNamePattern = /^[a-zA-Z]+Page$/;
 
@@ -70,6 +74,8 @@ export async function POST(request: NextRequest) {
 		}
 
 		revalidateTag(buildTenantCacheTag(tenant, contentType), 'max');
+		// Search reads several content types under one tag, so any publish may change its results.
+		revalidateTag(buildTenantCacheTag(tenant, searchCacheTag), 'max');
 
 		return NextResponse.json({
 			revalidated: true,
@@ -102,7 +108,7 @@ export function GET() {
 			'x-revalidate-secret': 'secret token for authentication'
 		},
 		expectedBody: {
-			_type: 'content type to revalidate (e.g., newsArticle, team, sponsor, etc.)'
+			_type: 'content type to revalidate (e.g., newsArticle, program, sponsor, etc.)'
 		}
 	});
 }

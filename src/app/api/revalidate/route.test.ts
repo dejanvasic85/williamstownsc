@@ -56,6 +56,26 @@ describe('POST /api/revalidate', () => {
 		expect(revalidateTagMock).not.toHaveBeenCalledWith('newsArticle', 'max');
 	});
 
+	it.each(['policyDocument', 'sponsorType', 'aboutPage'])(
+		'revalidates only the %s and search tags of the resolved tenant',
+		async (contentType) => {
+			const response = await POST(makeRequest(validSecret, { _type: contentType }));
+
+			expect(response.status).toBe(200);
+			expect(revalidateTagMock.mock.calls).toEqual([
+				[`williamstown:${contentType}`, 'max'],
+				['williamstown:search', 'max']
+			]);
+		}
+	);
+
+	it('returns 400 and revalidates nothing when the content type is unknown', async () => {
+		const response = await POST(makeRequest(validSecret, { _type: 'unknownType' }));
+
+		expect(response.status).toBe(400);
+		expect(revalidateTagMock).not.toHaveBeenCalled();
+	});
+
 	it('returns 400 and revalidates nothing when no tenant resolves', async () => {
 		getTenantFromHeadersMock.mockResolvedValue(null);
 
