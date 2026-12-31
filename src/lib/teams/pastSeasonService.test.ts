@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { fail, ok } from '@/lib/result';
-import type { StadlyTeam } from '@/lib/stadly/stadlyTeamSchema';
+import type { StadlySeason, StadlyTeam } from '@/lib/stadly/stadlyTeamSchema';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { findMovedTeamHref, getPastSeason, getPastSeasonOptions } from './pastSeasonService';
 import { buildSeason, buildTeam } from './teamTestData';
@@ -17,6 +17,7 @@ vi.mock('@/lib/matches/tableService', () => ({ getTeamTable: tableMock }));
 
 const tenantValue = { slug: 'williamstown' } as Tenant;
 const seasonsValue = [buildSeason('2027', true), buildSeason('2026'), buildSeason('2025')];
+const gapSeasonsValue = seasonsValue.filter(({ name }) => name !== '2026');
 const playedValue = ok({ results: [{ id: 'result' }], isFinished: true });
 const unplayedValue = ok({ results: [], isFinished: true });
 
@@ -66,13 +67,20 @@ const lastOptionValue = {
 	detail: 'Results and table'
 };
 
-beforeEach(() => {
+/** Stadly answers 404 for the teams of a season the club does not show. */
+function showSeasons(seasons: StadlySeason[]) {
 	readMock.mockImplementation(({ path }: { path: string }) => {
-		const season = path.split('/')[1];
-		return Promise.resolve(
-			season ? ok({ teams: teamsBySeasonValue[season] }) : ok({ seasons: seasonsValue })
-		);
+		const slug = path.split('/')[1];
+		if (!slug) {
+			return Promise.resolve(ok({ seasons }));
+		}
+		const isPublic = seasons.some((season) => season.slug === slug);
+		return Promise.resolve(isPublic ? ok({ teams: teamsBySeasonValue[slug] }) : fail('refused'));
 	});
+}
+
+beforeEach(() => {
+	showSeasons(seasonsValue);
 	resultsMock.mockResolvedValue(playedValue);
 	tableMock.mockResolvedValue({ entries: [] });
 });
@@ -169,4 +177,48 @@ it.each([
 	['never-existed', '/football/teams']
 ])('sends the old address %s to %s', async (slug, href) => {
 	await expect(findMovedTeamHref(tenantValue, slug)).resolves.toEqual(ok(href));
+});
+
+it('leaves out a season the club turned off, and keeps the ones around it', async () => {
+	showSeasons(gapSeasonsValue);
+
+	const past = await getPastSeason(tenantValue, {
+		teamSlug: 'under-15-girls',
+		seasonSlug: '2025'
+	});
+
+	expect(past).toMatchObject({
+		ok: true,
+		value: {
+			currentOption: currentOptionValue,
+			seasonOptions: [{ name: '2027' }, { name: '2025' }]
+		}
+	});
+	await expect(
+		getPastSeason(tenantValue, { teamSlug: 'under-16-girls', seasonSlug: '2026' })
+	).resolves.toEqual(fail('not-found'));
+	await expect(findMovedTeamHref(tenantValue, 'thirds')).resolves.toEqual(
+		ok('/football/teams/thirds/2025')
+	);
+});
+
+it('moves a team to its past season once a newer season is on', async () => {
+	showSeasons([buildSeason('2026', true)]);
+	await expect(
+		getPastSeason(tenantValue, { teamSlug: 'thirds', seasonSlug: '2026' })
+	).resolves.toEqual(fail('current-season'));
+
+	showSeasons(seasonsValue);
+	await expect(findMovedTeamHref(tenantValue, 'thirds')).resolves.toEqual(
+		ok('/football/teams/thirds/2026')
+	);
+});
+
+it('has no past seasons while the club shows none', async () => {
+	showSeasons([]);
+
+	await expect(
+		getPastSeason(tenantValue, { teamSlug: 'thirds', seasonSlug: '2026' })
+	).resolves.toEqual(fail('not-found'));
+	await expect(findMovedTeamHref(tenantValue, 'thirds')).resolves.toEqual(ok('/football/teams'));
 });

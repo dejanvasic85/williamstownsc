@@ -14,7 +14,7 @@ import type { Tenant } from '@/tenants/schema/tenantSchema';
 const teamsRevalidateSeconds = 300;
 
 export type CurrentSeasonTeams = {
-	/** Null until the club picks the season it shows. */
+	/** Null while the club shows no season. */
 	season: StadlySeason | null;
 	teams: StadlyTeam[];
 };
@@ -24,7 +24,7 @@ function hideYoungPlayers(team: StadlyTeam): StadlyTeam {
 	return mustHidePlayers(team.ageGroup) ? { ...team, players: [] } : team;
 }
 
-/** The season the club shows now and the ones before it, newest first. */
+/** The seasons the club shows, newest first. A year can be missing, and the list can be empty. */
 export const getSeasons = cache(async function getSeasons(
 	tenant: Tenant
 ): Promise<Result<StadlySeason[], StadlyReadError>> {

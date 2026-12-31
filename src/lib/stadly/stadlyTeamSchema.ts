@@ -10,7 +10,7 @@ const stadlySeasonSchema = z.object({
 	current: z.boolean()
 });
 
-/** The season the club shows now and every one before it, newest first. */
+/** The seasons the club shows, newest first. The newest is the current one. */
 export const stadlySeasonsResponseSchema = z.object({
 	seasons: z.array(stadlySeasonSchema)
 });

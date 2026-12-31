@@ -37,10 +37,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 		}
 
 		const { change, resource } = result.value;
-		refreshStadlyList(tenant, resource);
+		if (resource) {
+			refreshStadlyList(tenant, resource);
+		}
 
 		log.info({ tenant: tenant.slug, ...change }, 'stadly webhook accepted');
-		return NextResponse.json({ accepted: true, revalidated: true });
+		return NextResponse.json({ accepted: true, revalidated: resource !== null });
 	} catch (error) {
 		Sentry.captureException(error);
 		log.error({ err: error }, 'stadly webhook failed');

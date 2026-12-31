@@ -2,21 +2,32 @@ import { z } from 'zod';
 import { type Result, fail, ok } from '@/lib/result';
 import type { StadlyResource } from '@/lib/stadly/stadlyCacheService';
 
-const maximumIdLength = 200;
+const maximumTextLength = 200;
+const shortTextSchema = z.string().min(1).max(maximumTextLength);
+
+const stadlyChangeTypeSchema = z.enum([
+	'seasons.changed',
+	'teams.changed',
+	'committee.changed',
+	'events.changed',
+	'closures.changed',
+	'forms.changed'
+]);
 
 const stadlyChangeSchema = z.object({
-	type: z.enum([
-		'teams.changed',
-		'committee.changed',
-		'events.changed',
-		'closures.changed',
-		'forms.changed'
-	]),
-	id: z.string().min(1).max(maximumIdLength),
+	type: stadlyChangeTypeSchema,
+	id: shortTextSchema,
 	action: z.enum(['created', 'updated', 'deleted'])
 });
 
-export type StadlyChange = z.infer<typeof stadlyChangeSchema>;
+/** A type Stadly added after this code was written. Nothing else in it is known. */
+const newerChangeSchema = z.object({
+	type: shortTextSchema.refine((type) => !stadlyChangeTypeSchema.safeParse(type).success)
+});
+
+const stadlyMessageSchema = z.union([stadlyChangeSchema, newerChangeSchema]);
+
+type StadlyMessage = z.infer<typeof stadlyMessageSchema>;
 
 export type StadlyWebhookInput = {
 	/** The club's own secret. Null or empty turns the webhook off. */
@@ -26,23 +37,23 @@ export type StadlyWebhookInput = {
 };
 
 export type AcceptedStadlyWebhook = {
-	change: StadlyChange;
-	/** The list to refresh. */
-	resource: StadlyResource;
+	change: StadlyMessage;
+	/** The list to refresh. Null for a type this site does not know. */
+	resource: StadlyResource | null;
 };
 
 export type StadlyWebhookError = 'unauthorized' | 'invalid-payload';
 
-function parseChange(rawBody: string): StadlyChange | null {
+function parseMessage(rawBody: string): StadlyMessage | null {
 	try {
-		const result = stadlyChangeSchema.safeParse(JSON.parse(rawBody));
+		const result = stadlyMessageSchema.safeParse(JSON.parse(rawBody));
 		return result.success ? result.data : null;
 	} catch {
 		return null;
 	}
 }
 
-function findChangedResource(type: StadlyChange['type']): StadlyResource {
+function findChangedResource(type: StadlyMessage['type']): StadlyResource | null {
 	switch (type) {
 		case 'events.changed':
 			return 'events';
@@ -52,8 +63,12 @@ function findChangedResource(type: StadlyChange['type']): StadlyResource {
 			return 'closures';
 		case 'committee.changed':
 			return 'committee';
+		// The season list and every season's teams share one tag, so this clears them all.
+		case 'seasons.changed':
 		case 'teams.changed':
 			return 'teams';
+		default:
+			return null;
 	}
 }
 
@@ -66,7 +81,7 @@ export function readStadlyWebhook({
 		return fail('unauthorized');
 	}
 
-	const change = parseChange(rawBody);
+	const change = parseMessage(rawBody);
 	return change
 		? ok({ change, resource: findChangedResource(change.type) })
 		: fail('invalid-payload');
