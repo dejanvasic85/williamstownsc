@@ -62,12 +62,8 @@ async function buildRow({ label, team }: SeniorTeam): Promise<MatchdayRow> {
 	};
 }
 
-/** A row for each senior and reserves team. Empty until one of them has a match, and when Stadly is
- * down. */
+/** A row for each senior and reserves team. Empty when Stadly is down. */
 export async function getMatchdayRows(tenant: Tenant): Promise<MatchdayRow[]> {
 	const current = await getCurrentSeasonTeams(tenant);
-	const seniorTeams = pickSeniorTeams(current.ok ? current.value.teams : []);
-	const rows = await Promise.all(seniorTeams.map(buildRow));
-
-	return rows.some(({ lastGame, nextMatch }) => lastGame || nextMatch) ? rows : [];
+	return Promise.all(pickSeniorTeams(current.ok ? current.value.teams : []).map(buildRow));
 }

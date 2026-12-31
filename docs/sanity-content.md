@@ -45,7 +45,7 @@ How they link:
 - **Publishing a team in Stadly only adds its players.** Coaches, the team photo and matches never wait for it. Stadly decides which players may show. The site also drops every player of an Under 14 or younger team, in case Stadly sends one.
 - **A past season needs published scores.** Without them it is not in the season picker. MiniRoos (Under 11 and below) have none.
 - **Our side is found by its Matchday team id**, not by club, because the club can have several sides in one league. When Stadly does not know the id, the site shows no results for that team and does not guess.
-- **The homepage match rows need no setup.** They show the top men's and women's teams and their reserves: in Stadly's Seniors or Reserves age group, first by name (`src/lib/teams/seniorTeamService.ts`). The rows appear once one of them has a main league in Stadly with a match.
+- **The homepage match rows need no setup.** They show the top men's and women's teams and their reserves: in Stadly's Seniors or Reserves age group, first by name (`src/lib/teams/seniorTeamService.ts`). Until one of them has a match, the homepage lists the same teams as links.
 - A Sanity description shows on the team with the same address or the same name.
 
 ## Draft previews

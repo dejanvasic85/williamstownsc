@@ -119,10 +119,13 @@ it('has no place before the first round', async () => {
 	expect(men).toMatchObject({ place: null, lastGame: null });
 });
 
-it('has no rows until a team has a match', async () => {
+it('still lists the teams before any of them has a match', async () => {
 	replyWith({});
 
-	await expect(getMatchdayRows(tenantValue)).resolves.toEqual([]);
+	await expect(getMatchdayRows(tenantValue)).resolves.toMatchObject([
+		{ teamSlug: 'men', lastGame: null, nextMatch: null },
+		{ teamSlug: 'women', lastGame: null, nextMatch: null }
+	]);
 });
 
 it('still shows the next match when results fail to load', async () => {

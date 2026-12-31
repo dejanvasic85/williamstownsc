@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
-import { ArrowRight, CalendarDays, Users } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { OutcomeBadge } from '@/components/teams/OutcomeBadge';
 import { formatOrdinal } from '@/lib/formatOrdinal';
 import type { MatchdayRow as Row, TeamPlace } from '@/lib/matches/matchdayRowsService';
@@ -9,6 +9,7 @@ import type { NextMatch } from '@/lib/matches/nextMatchMapper';
 import type { TeamResult } from '@/lib/matches/teamResultsService';
 import { routes } from '@/lib/routes';
 import { KickoffCountdown } from './KickoffCountdown';
+import { TeamLinkCard } from './TeamLinkCard';
 
 type MatchdayRowProps = { row: Row };
 type SquadLinkProps = Pick<Row, 'teamSlug' | 'people'>;
@@ -39,22 +40,7 @@ function PhoneLabel({ children }: PhoneLabelProps) {
 }
 
 function SquadLink({ teamSlug, people }: SquadLinkProps) {
-	const { title, detail } = squadTextValue[people];
-	return (
-		<Link
-			href={routes.team(teamSlug)}
-			className="bg-primary/10 hover:bg-primary/15 flex items-center gap-4 rounded-xl px-4 py-3 transition-colors"
-		>
-			<span className="bg-primary/15 text-primary grid h-10 w-10 shrink-0 place-items-center rounded-full">
-				<Users className="h-5 w-5" aria-hidden="true" />
-			</span>
-			<span className="min-w-0 flex-1">
-				<span className="block font-bold">{title}</span>
-				<span className={`block text-sm ${mutedClass}`}>{detail}</span>
-			</span>
-			<ArrowRight className="text-primary h-5 w-5 shrink-0" aria-hidden="true" />
-		</Link>
-	);
+	return <TeamLinkCard teamSlug={teamSlug} {...squadTextValue[people]} />;
 }
 
 function LastGame({ result }: LastGameProps) {
