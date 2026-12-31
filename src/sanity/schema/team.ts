@@ -7,13 +7,6 @@ export const team = defineType({
 	name: 'team',
 	title: 'Team',
 	type: 'document',
-	fieldsets: [
-		{
-			name: 'homepage',
-			title: 'Homepage',
-			options: { collapsible: true, collapsed: false }
-		}
-	],
 	fields: [
 		defineField({
 			name: 'name',
@@ -152,41 +145,6 @@ export const team = defineType({
 			type: 'number',
 			description: 'Order in which the team should appear on the website within the same age group',
 			validation: (Rule) => Rule.required()
-		}),
-		defineField({
-			name: 'showOnHomepage',
-			title: 'Show in the homepage Football section',
-			type: 'boolean',
-			description: 'Display this team in the homepage Football section',
-			initialValue: false,
-			fieldset: 'homepage'
-		}),
-		defineField({
-			name: 'showNextMatchOnHomepage',
-			title: 'Show next match on homepage',
-			type: 'boolean',
-			description:
-				'Feature this team’s next match countdown on the homepage (max 2 teams — the lowest 2 by Homepage next match order win if more are enabled)',
-			initialValue: false,
-			fieldset: 'homepage'
-		}),
-		defineField({
-			name: 'homepageDisplayName',
-			title: 'Homepage display name',
-			type: 'string',
-			description:
-				'Short label for the homepage next-match card, e.g. "Senior Men’s". Falls back to the team name if left blank.',
-			hidden: ({ document }) => !document?.showNextMatchOnHomepage,
-			fieldset: 'homepage'
-		}),
-		defineField({
-			name: 'homepageNextMatchOrder',
-			title: 'Homepage next match order',
-			type: 'number',
-			description:
-				'Left-to-right position among featured homepage next-match cards (lower first). Independent of the general Order field above, which also controls team listing order elsewhere. Falls back to Order if left blank.',
-			hidden: ({ document }) => !document?.showNextMatchOnHomepage,
-			fieldset: 'homepage'
 		}),
 		defineField({
 			name: 'description',

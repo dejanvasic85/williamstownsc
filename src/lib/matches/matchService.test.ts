@@ -47,6 +47,15 @@ it("finds this side's own next and last match", async () => {
 	});
 });
 
+it.each(['cancelled', 'postponed', 'complete'])('skips a %s match', async (status) => {
+	const skipped = { ...upcomingValue, id: 'skipped', date: '2026-05-02', status };
+	fixturesMock.mockResolvedValue([skipped, upcomingValue]);
+
+	await expect(getTeamMatches(competitionValue)).resolves.toMatchObject({
+		nextMatch: upcomingValue
+	});
+});
+
 it('does not guess which side is ours', async () => {
 	const competition = { ...competitionValue, matchdayTeamRef: null };
 

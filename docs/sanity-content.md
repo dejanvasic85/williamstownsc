@@ -20,7 +20,7 @@ How they link:
 - Ground closures are not in Sanity. The banner on every page shows the club's closures in Stadly, from 7 days before they start (`src/lib/closures`).
 - Key dates are not in Sanity. They are the club's public events in Stadly, for the past 12 months and everything ahead (`src/lib/keyDates`). The page's words are in the code. Only the switch that shows it in the menu is in Sanity.
 - The committee is not in Sanity. Names, titles, photos and order come from the club's committee list in Stadly (`src/lib/committee`). The page's heading, intro and body are still in Sanity.
-- Teams, coaches, players and team photos are not in Sanity. They come from Stadly, by season (`src/lib/teams`, see [Team pages](#team-pages)). A Sanity `team` still holds the team page's description, and everything on the homepage team cards: the name, address, photo, words and order. Its people, and `person`, are no longer read.
+- Teams, coaches, players and team photos are not in Sanity. They come from Stadly, by season (`src/lib/teams`, see [Team pages](#team-pages)). A Sanity `team` still holds the team page's description. Nothing else in it is read, and neither is `person`.
 - Fixtures, results and tables are not in Sanity. They come from the Matchday API. Stadly says which league, and which side in it, belongs to a team.
 
 `src/sanity/structure.ts` sets the Studio menu. A type that has only one document needs an entry there, and in the filter at the bottom of that file.
@@ -32,7 +32,7 @@ How they link:
 3. `nullToUndefined` turns Sanity's `null` values into optional fields.
 4. A transformer maps the result to an app type and leaves out records missing a field the page needs.
 
-`src/lib/content/homepageTeams.ts` is a good example to copy.
+`src/lib/content/teamDescription.ts` is a good example to copy.
 
 ## Team pages
 
@@ -45,7 +45,7 @@ How they link:
 - **Publishing a team in Stadly only adds its players.** Coaches, the team photo and matches never wait for it. Stadly decides which players may show. The site also drops every player of an Under 14 or younger team, in case Stadly sends one.
 - **A past season needs published scores.** Without them it is not in the season picker. MiniRoos (Under 11 and below) have none.
 - **Our side is found by its Matchday team id**, not by club, because the club can have several sides in one league. When Stadly does not know the id, the site shows no results for that team and does not guess.
-- **A homepage team keeps its old address in Sanity.** The next match card follows the squad to its team this season.
+- **The homepage match rows need no setup.** They show the top men's and women's teams and their reserves: in Stadly's Seniors or Reserves age group, first by name (`src/lib/teams/seniorTeamService.ts`). The rows appear once one of them has a main league in Stadly with a match.
 - A Sanity description shows on the team with the same address or the same name.
 
 ## Draft previews

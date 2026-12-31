@@ -1,19 +1,26 @@
 import { addMinutes, isBefore } from 'date-fns';
-import { parseFixtureDateTime } from '@/lib/matches/fixtureDateTimeService';
-import { isFixtureComplete } from '@/lib/matches/fixtureStatusService';
+import { matchDurationMinutes, parseFixtureDateTime } from '@/lib/matches/fixtureDateTimeService';
+import {
+	isFixtureCancelled,
+	isFixtureComplete,
+	isFixturePostponed
+} from '@/lib/matches/fixtureStatusService';
 import { isTeamFixture } from '@/lib/matches/teamResultsService';
 import type { EnrichedFixture } from '@/types/matches';
 
-const matchDurationMinutes = 120;
+function isMatchToPlay({ status }: EnrichedFixture): boolean {
+	return !isFixtureComplete(status) && !isFixtureCancelled(status) && !isFixturePostponed(status);
+}
 
-/** Soonest fixture for `teamRef` that hasn't finished yet (kickoff plus match duration). */
+/** Soonest fixture for `teamRef` that is still on and hasn't finished yet (kickoff plus match
+ * duration). */
 export function resolveMatchdayNextMatch(
 	fixtures: EnrichedFixture[],
 	teamRef: string
 ): EnrichedFixture | null {
 	const now = new Date();
 	const upcoming = fixtures
-		.filter((fixture) => isTeamFixture(fixture, teamRef))
+		.filter((fixture) => isMatchToPlay(fixture) && isTeamFixture(fixture, teamRef))
 		.map((fixture) => ({
 			fixture,
 			matchDateTime: parseFixtureDateTime(fixture.date, fixture.time)
