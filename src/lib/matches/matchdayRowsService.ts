@@ -1,7 +1,7 @@
-import { getTeamMatches } from '@/lib/matches/matchService';
+import { getSeasonResults, getTeamMatches } from '@/lib/matches/matchService';
 import { type NextMatch, toNextMatch } from '@/lib/matches/nextMatchMapper';
 import { getTeamTable } from '@/lib/matches/tableService';
-import { type TeamResult, toTeamResults } from '@/lib/matches/teamResultsService';
+import type { TeamResult } from '@/lib/matches/teamResultsService';
 import type { StadlyTeam } from '@/lib/stadly/stadlyTeamSchema';
 import { getCurrentSeasonTeams } from '@/lib/teams/seasonTeamsService';
 import { type SeniorTeam, pickSeniorTeams } from '@/lib/teams/seniorTeamService';
@@ -36,14 +36,20 @@ async function getPlace({ primaryCompetition }: StadlyTeam): Promise<TeamPlace |
 		: null;
 }
 
+/** The latest match with a score. Some finish without one. */
+async function getLastGame({ primaryCompetition }: StadlyTeam): Promise<TeamResult | null> {
+	const played = primaryCompetition && (await getSeasonResults(primaryCompetition));
+	return played?.ok ? (played.value.results[0] ?? null) : null;
+}
+
 async function buildRow({ label, team }: SeniorTeam): Promise<MatchdayRow> {
 	const { primaryCompetition } = team;
-	const [{ nextMatch, previousMatch }, place] = await Promise.all([
+	const [{ nextMatch }, lastGame, place] = await Promise.all([
 		getTeamMatches(primaryCompetition),
+		getLastGame(team),
 		getPlace(team)
 	]);
 	const teamRef = primaryCompetition?.matchdayTeamRef;
-	const [lastGame = null] = previousMatch && teamRef ? toTeamResults([previousMatch], teamRef) : [];
 
 	return {
 		label,

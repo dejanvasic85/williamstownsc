@@ -2,16 +2,22 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type { StadlyCompetition } from '@/lib/stadly/stadlyTeamSchema';
 import { buildSeason, buildTeam } from '@/lib/teams/teamTestData';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
+import type { EnrichedFixture } from '@/types/matches';
 import { buildFixture } from './fixtureTestData';
 import { getMatchdayRows } from './matchdayRowsService';
+import { toTeamResults } from './teamResultsService';
 
-const { matchesMock, tableMock, teamsMock } = vi.hoisted(() => ({
+const { matchesMock, resultsMock, tableMock, teamsMock } = vi.hoisted(() => ({
+	resultsMock: vi.fn(),
 	matchesMock: vi.fn(),
 	tableMock: vi.fn(),
 	teamsMock: vi.fn()
 }));
 
-vi.mock('@/lib/matches/matchService', () => ({ getTeamMatches: matchesMock }));
+vi.mock('@/lib/matches/matchService', () => ({
+	getSeasonResults: resultsMock,
+	getTeamMatches: matchesMock
+}));
 vi.mock('@/lib/matches/tableService', () => ({ getTeamTable: tableMock }));
 vi.mock('@/lib/teams/seasonTeamsService', () => ({ getCurrentSeasonTeams: teamsMock }));
 
@@ -44,14 +50,20 @@ const upcomingValue = buildFixture({
 	awayScore: undefined
 });
 
-type Matches = { nextMatch?: object | null; previousMatch?: object | null };
+const unscoredValue = buildFixture({
+	id: 'unscored',
+	date: '2026-04-18',
+	homeScore: undefined,
+	awayScore: undefined
+});
 
-function replyWith({ nextMatch = null, previousMatch = null }: Matches) {
+type Matches = { nextMatch?: EnrichedFixture; played?: EnrichedFixture[] };
+
+function replyWith({ nextMatch, played = [] }: Matches) {
 	matchesMock.mockImplementation((competition: StadlyCompetition | null) =>
-		Promise.resolve(
-			competition ? { nextMatch, previousMatch } : { nextMatch: null, previousMatch: null }
-		)
+		Promise.resolve({ nextMatch: (competition && nextMatch) ?? null })
 	);
+	resultsMock.mockResolvedValue({ ok: true, value: { results: toTeamResults(played, 'us') } });
 }
 
 function replyWithTable(played: number) {
@@ -76,7 +88,7 @@ beforeEach(() => {
 });
 
 it("shows our side's last game, next match and place", async () => {
-	replyWith({ nextMatch: upcomingValue, previousMatch: buildFixture() });
+	replyWith({ nextMatch: upcomingValue, played: [buildFixture(), unscoredValue] });
 
 	const [men, women] = await getMatchdayRows(tenantValue);
 
@@ -111,6 +123,15 @@ it('has no rows until a team has a match', async () => {
 	replyWith({});
 
 	await expect(getMatchdayRows(tenantValue)).resolves.toEqual([]);
+});
+
+it('still shows the next match when results fail to load', async () => {
+	replyWith({ nextMatch: upcomingValue });
+	resultsMock.mockResolvedValue({ ok: false, error: 'unavailable' });
+
+	const [men] = await getMatchdayRows(tenantValue);
+
+	expect(men).toMatchObject({ lastGame: null, nextMatch: { opponentName: 'Home Club' } });
 });
 
 it('has no rows when Stadly is down', async () => {

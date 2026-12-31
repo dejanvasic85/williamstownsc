@@ -29,10 +29,12 @@ function formatPlace({ position, teamCount, points }: TeamPlace): string {
 	return `${formatOrdinal(position)} of ${teamCount} · ${points} ${points === 1 ? 'point' : 'points'}`;
 }
 
-/** Stands in for the column headings, which only fit on a wide screen. */
+/** Stands in for the column headings, which only show on a wide screen. Screen readers always get it. */
 function PhoneLabel({ children }: PhoneLabelProps) {
 	return (
-		<span className={`w-9 shrink-0 text-sm font-semibold lg:hidden ${mutedClass}`}>{children}</span>
+		<span className={`w-9 shrink-0 text-sm font-semibold lg:sr-only ${mutedClass}`}>
+			{children}
+		</span>
 	);
 }
 

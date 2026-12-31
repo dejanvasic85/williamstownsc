@@ -1,6 +1,7 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useSyncExternalStore } from 'react';
 import { getKickoffCountdown } from '@/lib/matches/kickoffCountdownService';
 import type { NextMatch } from '@/lib/matches/nextMatchMapper';
 
@@ -21,6 +22,15 @@ function getCurrentMinute() {
 export function KickoffCountdown({ kickoffAt, readAt }: KickoffCountdownProps) {
 	const now = useSyncExternalStore(subscribeToClock, getCurrentMinute, () => readAt);
 	const { stage, label } = getKickoffCountdown(kickoffAt, now);
+	const router = useRouter();
+	const isFinished = stage === 'finished';
+
+	// Brings in the next match on a page left open past full time.
+	useEffect(() => {
+		if (isFinished) {
+			router.refresh();
+		}
+	}, [isFinished, router]);
 
 	switch (stage) {
 		case 'underway':
