@@ -100,11 +100,15 @@ Stadly calls the site when a club's public data changes, once per changed item.
 | `closures.changed`  | `<club>:stadly-closures`  |
 | `committee.changed` | `<club>:stadly-committee` |
 | `teams.changed`     | `<club>:stadly-teams`     |
+| `seasons.changed`   | `<club>:stadly-teams`     |
+| Any other type      | Nothing                   |
 
 - **The secret is in the URL**, because Stadly cannot send a header. Treat the whole URL as a secret and keep it out of logs.
 - **The body is only a hint.** The site clears the list, then reads it again with the club's API key.
+- **A type the site does not know gets a 200**, so a new Stadly message never fails. A known type with a bad body still gets a 400.
+- **The season list and every season's teams share one tag**, so either message reads them all again. When the club turns off a season, its pages return 404. When a newer season starts to show, the old one's team addresses redirect to its past season.
 - **Visitors may see old events and forms until the new list has loaded**, the same as Sanity content. A closure changes at once, because an old one could send someone to a closed ground. So do the committee and teams, because Stadly closes a photo's link as soon as the photo changes, and a hidden player must go at once.
-- **A timer covers a lost call**, because Stadly does not retry. Events, the committee and teams expire after 5 minutes, open forms after 1 minute and closures after 15 minutes. The first visitor after that can still see the old list while the new one loads. Stadly sends nothing when a past season changes, so only the timer covers that.
+- **A timer covers a lost call**, because Stadly does not retry. Events, the committee and teams expire after 5 minutes, open forms after 1 minute and closures after 15 minutes. The first visitor after that can still see the old list while the new one loads. Stadly sends nothing when a team in a past season changes, so only the timer covers that.
 
 ### Stadly Setup
 

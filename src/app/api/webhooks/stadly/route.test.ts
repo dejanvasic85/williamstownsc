@@ -36,13 +36,31 @@ describe('POST /api/webhooks/stadly', () => {
 		['forms.changed', 'williamstown:stadly-forms', 'max'],
 		['closures.changed', 'williamstown:stadly-closures', { expire: 0 }],
 		['committee.changed', 'williamstown:stadly-committee', { expire: 0 }],
-		['teams.changed', 'williamstown:stadly-teams', { expire: 0 }]
+		['teams.changed', 'williamstown:stadly-teams', { expire: 0 }],
+		['seasons.changed', 'williamstown:stadly-teams', { expire: 0 }]
 	])('refreshes the club list for %s', async (type, tag, profile) => {
 		const response = await sendChange({ ...eventChangeValue, type });
 
 		expect(response.status).toBe(200);
 		await expect(response.json()).resolves.toEqual({ accepted: true, revalidated: true });
 		expect(revalidateTagMock).toHaveBeenCalledExactlyOnceWith(tag, profile);
+	});
+
+	it.each([
+		{ ...eventChangeValue, type: 'sponsors.changed' },
+		{ type: 'sponsors.changed', action: 'renamed' }
+	])('accepts the unknown type in %j and refreshes nothing', async (body) => {
+		const response = await sendChange(body);
+
+		expect(response.status).toBe(200);
+		await expect(response.json()).resolves.toEqual({ accepted: true, revalidated: false });
+		expect(revalidateTagMock).not.toHaveBeenCalled();
+	});
+
+	it('rejects an unknown type without the secret', async () => {
+		const response = await POST(makeRequest('', JSON.stringify({ type: 'sponsors.changed' })));
+
+		expect(response.status).toBe(401);
 	});
 
 	it.each(['', '?secret=', '?secret=wrong-secret'])('rejects the query "%s"', async (query) => {
@@ -75,7 +93,8 @@ describe('POST /api/webhooks/stadly', () => {
 	it.each([
 		null,
 		{},
-		{ ...eventChangeValue, type: 'sponsors.changed' },
+		{ ...eventChangeValue, type: '' },
+		{ ...eventChangeValue, type: 7 },
 		{ ...eventChangeValue, action: 'renamed' },
 		{ ...eventChangeValue, id: '' }
 	])('returns 400 for the body %j', async (body) => {
