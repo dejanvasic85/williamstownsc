@@ -7,8 +7,6 @@ import {
 } from '@/lib/stadly/stadlyCommitteeSchema';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
-const committeeRevalidateSeconds = 300;
-
 /** The club's committee from Stadly, in the club's order. */
 export async function getCommittee(
 	tenant: Tenant
@@ -16,8 +14,7 @@ export async function getCommittee(
 	const result = await readFromStadly({
 		tenant,
 		resource: 'committee',
-		schema: stadlyCommitteeResponseSchema,
-		revalidateSeconds: committeeRevalidateSeconds
+		schema: stadlyCommitteeResponseSchema
 	});
 
 	return result.ok ? ok(result.value.committee) : result;
