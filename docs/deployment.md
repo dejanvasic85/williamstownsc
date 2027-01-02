@@ -76,10 +76,9 @@ To enforce the policy after a week with no real reports, change `cspHeaderName` 
 
 ## Values kept in GitHub
 
-| Name                                  | Kind     | Used for                        |
-| ------------------------------------- | -------- | ------------------------------- |
-| `VERCEL_TOKEN`                        | Secret   | Pulling env vars in CI          |
-| `SANITY_AUTH_TOKEN`                   | Secret   | Deploying the standalone Studio |
-| `SANITY_PROJECT_ID`, `SANITY_DATASET` | Variable | Building the standalone Studio  |
+| Name                | Kind   | Used for                        |
+| ------------------- | ------ | ------------------------------- |
+| `VERCEL_TOKEN`      | Secret | Pulling env vars in CI          |
+| `SANITY_AUTH_TOKEN` | Secret | Deploying the standalone Studio |
 
 To replace `SANITY_AUTH_TOKEN`, create a token with the "Deploy studio" permission in the [Sanity project settings](https://sanity.io/manage/project/1ougwkz1/api/tokens). Save it as the `SANITY_AUTH_TOKEN` repository secret in GitHub, run the deploy workflow to check it works, then delete the old token.
