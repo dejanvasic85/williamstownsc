@@ -450,9 +450,9 @@ has to be matched and rewritten.
 
 ## Sanity Studio
 
-`/studio` binds to the Sanity project of the requesting domain, so `williamstownsc.com/studio` edits
-Williamstown and `altonacity.com/studio` edits Altona City. The route reads `x-tenant` on the server
-and passes `projectId` and `dataset` into `NextStudio`, rather than reading `NEXT_PUBLIC_` variables.
+`/studio` opens the Sanity project of the domain it is on, so `williamstownsc.com/studio` edits
+Williamstown and `demo.stadly.com.au/studio` edits the demo club. The page reads `x-tenant` on the
+server and passes the club's `projectId` and `dataset` to the Studio. An unknown domain gets a 404.
 
 The schema stays one shared set of TypeScript files, bundled into this Studio, so deploying the app
 updates every club at once. See "Schema and data across projects" for what that does and does not

@@ -1,30 +1,22 @@
-'use client';
+import { notFound } from 'next/navigation';
+import { ContentStudio } from '@/components/studio/ContentStudio';
+import { getPublishedSiteSettings } from '@/lib/content';
+import { getTenantFromHeaders } from '@/tenants/request';
 
-import { visionTool } from '@sanity/vision';
-import { NextStudio } from 'next-sanity/studio';
-import { presentationTool } from 'sanity/presentation';
-import { structureTool } from 'sanity/structure';
-import { presentationOptionsValue } from '@/sanity/presentation';
-import { schemaTypes } from '@/sanity/schema/index';
-import { structure } from '@/sanity/structure';
+export default async function StudioPage() {
+	const tenant = await getTenantFromHeaders();
+	if (!tenant) {
+		notFound();
+	}
 
-export default function StudioPage() {
+	const siteSettings = await getPublishedSiteSettings(tenant);
+	const { projectId, dataset } = tenant.sanity;
+
 	return (
-		<NextStudio
-			config={{
-				title: 'Content Studio',
-				projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? '',
-				dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? '',
-				basePath: '/studio',
-				plugins: [
-					structureTool({ structure }),
-					presentationTool(presentationOptionsValue),
-					visionTool()
-				],
-				schema: {
-					types: schemaTypes
-				}
-			}}
+		<ContentStudio
+			projectId={projectId}
+			dataset={dataset}
+			title={siteSettings?.clubName ?? 'Content Studio'}
 		/>
 	);
 }
