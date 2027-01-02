@@ -91,8 +91,6 @@ function createAdditionalDetails(data: ContactFormData) {
 		.join('');
 }
 
-const bccEmail = 'dejanvasic24@gmail.com';
-
 async function sendNotificationEmail(data: ContactFormData, recipientEmail: string, from: string) {
 	const subject = `New ${typeLabels[data.contactType]} - ${data.name}`;
 	const additionalDetailsHtml = createAdditionalDetails(data);
@@ -128,8 +126,7 @@ async function sendNotificationEmail(data: ContactFormData, recipientEmail: stri
 		from,
 		to: recipientEmail,
 		subject,
-		bodyHtml,
-		bcc: bccEmail
+		bodyHtml
 	});
 }
 

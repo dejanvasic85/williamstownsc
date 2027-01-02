@@ -22,7 +22,6 @@ export interface Email {
 	bodyHtml: string;
 	subject: string;
 	cc?: string;
-	bcc?: string;
 }
 
 function htmlToPlainText(html: string): string {
@@ -58,12 +57,6 @@ export async function sendEmail(email: Email) {
 				ToAddresses: [email.to],
 				CcAddresses: email.cc
 					? email.cc
-							.split(',')
-							.map((addr) => addr.trim())
-							.filter((addr) => addr)
-					: undefined,
-				BccAddresses: email.bcc
-					? email.bcc
 							.split(',')
 							.map((addr) => addr.trim())
 							.filter((addr) => addr)
