@@ -4,9 +4,13 @@ import { z } from 'zod';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { readFromStadly } from './stadlyClient';
 
-const { getSecretMock } = vi.hoisted(() => ({ getSecretMock: vi.fn() }));
+const { getSecretMock, limitPageTimerMock } = vi.hoisted(() => ({
+	getSecretMock: vi.fn(),
+	limitPageTimerMock: vi.fn()
+}));
 
 vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
+vi.mock('@/lib/pageTimerService', () => ({ limitPageTimer: limitPageTimerMock }));
 vi.mock('@/tenants/secrets/tenantSecrets', () => ({ getOptionalTenantSecret: getSecretMock }));
 
 const requestValue = {
@@ -16,13 +20,19 @@ const requestValue = {
 	revalidateSeconds: 60
 };
 const fetchMock = vi.fn();
+const middayValue = new Date('2027-01-02T12:00:00+11:00');
+const twoAmValue = new Date('2027-01-02T02:00:00+11:00');
+const fiveHoursSeconds = 5 * 60 * 60;
+const eightHoursSeconds = 8 * 60 * 60;
 
 beforeEach(() => {
+	vi.useFakeTimers({ now: middayValue, toFake: ['Date'] });
 	getSecretMock.mockReturnValue('api-key');
 	vi.stubGlobal('fetch', fetchMock);
 });
 
 afterEach(() => {
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	vi.clearAllMocks();
 });
@@ -84,4 +94,40 @@ it('reports a failed request', async () => {
 
 	await expect(readFromStadly(requestValue)).resolves.toEqual({ ok: false, error: 'unavailable' });
 	expect(Sentry.captureException).toHaveBeenCalledWith(error);
+});
+
+it('leaves the page timer alone by day', async () => {
+	fetchMock.mockResolvedValue(Response.json({ events: [] }));
+
+	await readFromStadly(requestValue);
+
+	expect(limitPageTimerMock).not.toHaveBeenCalled();
+});
+
+it('holds every list overnight, and the page until 7 AM', async () => {
+	vi.setSystemTime(twoAmValue);
+	fetchMock.mockResolvedValue(Response.json({ events: [] }));
+
+	await readFromStadly({ ...requestValue, path: 'seasons/2026/teams' });
+
+	expect(fetchMock).toHaveBeenCalledWith(
+		'https://www.stadly.com.au/api/seasons/2026/teams',
+		expect.objectContaining({
+			next: { revalidate: eightHoursSeconds, tags: ['williamstown:stadly-events'] }
+		})
+	);
+	expect(limitPageTimerMock).toHaveBeenCalledExactlyOnceWith(fiveHoursSeconds);
+});
+
+it.each([
+	['a failed request', () => Promise.reject(new Error('network down'))],
+	['a refused request', () => Promise.resolve(new Response(null, { status: 503 }))]
+])('tries again within the daytime timer after %s overnight', async (_, respond) => {
+	vi.setSystemTime(twoAmValue);
+	fetchMock.mockImplementation(respond);
+
+	const result = await readFromStadly(requestValue);
+
+	expect(result.ok).toBe(false);
+	expect(limitPageTimerMock).toHaveBeenCalledExactlyOnceWith(requestValue.revalidateSeconds);
 });

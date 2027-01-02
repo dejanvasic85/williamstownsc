@@ -2,7 +2,9 @@ import * as Sentry from '@sentry/nextjs';
 import 'server-only';
 import type { z } from 'zod';
 import logger from '@/lib/logger';
+import { limitPageTimer } from '@/lib/pageTimerService';
 import { type Result, fail, ok } from '@/lib/result';
+import { getOvernightHold } from '@/lib/stadly/overnightHoldService';
 import { type StadlyResource, buildStadlyCacheTag } from '@/lib/stadly/stadlyCacheService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { getOptionalTenantSecret } from '@/tenants/secrets/tenantSecrets';
@@ -20,23 +22,21 @@ export type StadlyRead<TSchema extends z.ZodType> = {
 	/** Where the list lives, when that is not the resource's own name. */
 	path?: string;
 	schema: TSchema;
+	/** The timer for the day. Overnight every list is held until 7 AM. */
 	revalidateSeconds: number;
 };
 
-/** Reads one of the club's lists from Stadly. Logs every failure, so callers only choose a fallback. */
-export async function readFromStadly<TSchema extends z.ZodType>({
+type StadlyRequest<TSchema extends z.ZodType> = StadlyRead<TSchema> & { apiKey: string };
+
+async function fetchList<TSchema extends z.ZodType>({
 	tenant,
 	resource,
 	path = resource,
 	schema,
-	revalidateSeconds
-}: StadlyRead<TSchema>): Promise<Result<z.infer<TSchema>, StadlyReadError>> {
+	revalidateSeconds,
+	apiKey
+}: StadlyRequest<TSchema>): Promise<Result<z.infer<TSchema>, StadlyReadError>> {
 	const context = { tenant: tenant.slug, path };
-	const apiKey = getOptionalTenantSecret('stadlyApiKey', tenant);
-	if (!apiKey) {
-		log.warn(context, 'no stadly API key set');
-		return fail('no-api-key');
-	}
 
 	try {
 		const response = await fetch(`${apiUrl}/${path}`, {
@@ -61,4 +61,28 @@ export async function readFromStadly<TSchema extends z.ZodType>({
 		log.error({ ...context, err: error }, 'failed to read from stadly');
 		return fail('unavailable');
 	}
+}
+
+/** Reads one of the club's lists from Stadly. Logs every failure, so callers only choose a fallback. */
+export async function readFromStadly<TSchema extends z.ZodType>(
+	read: StadlyRead<TSchema>
+): Promise<Result<z.infer<TSchema>, StadlyReadError>> {
+	const { tenant, resource, path = resource, revalidateSeconds } = read;
+	const apiKey = getOptionalTenantSecret('stadlyApiKey', tenant);
+	if (!apiKey) {
+		log.warn({ tenant: tenant.slug, path }, 'no stadly API key set');
+		return fail('no-api-key');
+	}
+
+	const hold = getOvernightHold(new Date());
+	if (!hold) {
+		return fetchList({ ...read, apiKey });
+	}
+
+	const result = await fetchList({ ...read, apiKey, revalidateSeconds: hold.listSeconds });
+	// After a failure the page tries again as soon as it would by day.
+	await limitPageTimer(
+		result.ok ? hold.pageSeconds : Math.min(revalidateSeconds, hold.pageSeconds)
+	);
+	return result;
 }
