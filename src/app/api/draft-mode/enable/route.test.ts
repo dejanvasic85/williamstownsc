@@ -2,19 +2,25 @@ import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from './route';
 
-const { getTenantFromHeadersMock, getSanityPreviewClientMock, fetchMock, enableMock } = vi.hoisted(
-	() => ({
-		getTenantFromHeadersMock: vi.fn(),
-		getSanityPreviewClientMock: vi.fn(),
-		fetchMock: vi.fn(),
-		enableMock: vi.fn()
-	})
-);
+const {
+	getTenantFromHeadersMock,
+	getSanityPreviewClientMock,
+	fetchMock,
+	enableMock,
+	startClubPreviewMock
+} = vi.hoisted(() => ({
+	getTenantFromHeadersMock: vi.fn(),
+	getSanityPreviewClientMock: vi.fn(),
+	fetchMock: vi.fn(),
+	enableMock: vi.fn(),
+	startClubPreviewMock: vi.fn()
+}));
 
 vi.mock('@/tenants/request', () => ({ getTenantFromHeaders: getTenantFromHeadersMock }));
 vi.mock('@/sanity/lib/previewClient', () => ({
 	getSanityPreviewClient: getSanityPreviewClientMock
 }));
+vi.mock('@/sanity/lib/draftPreviewCookie', () => ({ startClubPreview: startClubPreviewMock }));
 vi.mock('next/headers', () => ({
 	draftMode: () => Promise.resolve({ isEnabled: false, enable: enableMock }),
 	cookies: () => Promise.resolve({ get: () => undefined, set: vi.fn(), delete: vi.fn() })
@@ -68,14 +74,23 @@ describe('GET /api/draft-mode/enable', () => {
 
 		expect((await GET(requestWithSecret(secret))).status).toBe(401);
 		expect(enableMock).not.toHaveBeenCalled();
+		expect(startClubPreviewMock).not.toHaveBeenCalled();
 	});
 
-	it('turns on draft mode and opens the page for a secret the Studio made', async () => {
+	it('does not start a preview when Sanity cannot check the secret', async () => {
+		fetchMock.mockRejectedValue(new Error('Sanity is down'));
+
+		await expect(GET(requestWithSecret('good'))).rejects.toThrow('Sanity is down');
+		expect(startClubPreviewMock).not.toHaveBeenCalled();
+	});
+
+	it('ties draft mode to the club and opens the page for a secret the Studio made', async () => {
 		fetchMock.mockResolvedValue(storedSecret('good'));
 
 		await expect(GET(requestWithSecret('good'))).rejects.toMatchObject({
 			digest: expect.stringContaining('/news/trials-open')
 		});
 		expect(enableMock).toHaveBeenCalledOnce();
+		expect(startClubPreviewMock).toHaveBeenCalledExactlyOnceWith({ slug: 'williamstown' });
 	});
 });

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { draftMode } from 'next/headers';
 import { PropsWithChildren } from 'react';
 import clsx from 'clsx';
 import { Banner, Footer, Navbar } from '@/components/layout';
@@ -13,6 +12,7 @@ import { buildFooterNavLinks, filterNavItems } from '@/lib/navigationTransformer
 import { QueryProvider } from '@/lib/providers/QueryProvider';
 import { generateOrganizationSchema } from '@/lib/structuredData';
 import { buildUrl } from '@/lib/url/buildUrl';
+import { isDraftPreview } from '@/sanity/lib/draftPreviewCookie';
 import { urlFor } from '@/sanity/lib/image';
 import { getCurrentTenant } from '@/tenants/current';
 
@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SiteLayout({ children }: PropsWithChildren) {
 	const tenant = await getCurrentTenant();
-	const { isEnabled: isPreview } = await draftMode();
+	const isPreview = await isDraftPreview(tenant);
 	const [siteSettings, closureNotices, visibility] = await Promise.all([
 		getSiteSettings(tenant),
 		getClosureNotices(tenant),
