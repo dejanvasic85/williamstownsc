@@ -16,12 +16,13 @@ vi.mock('@/tenants/secrets/tenantSecrets', () => ({ getOptionalTenantSecret: get
 const requestValue = {
 	tenant: { slug: 'williamstown' } as Tenant,
 	resource: 'events' as const,
-	schema: z.object({ events: z.array(z.string()) }),
-	revalidateSeconds: 60
+	schema: z.object({ events: z.array(z.string()) })
 };
 const fetchMock = vi.fn();
 const middayValue = new Date('2027-01-02T12:00:00+11:00');
 const twoAmValue = new Date('2027-01-02T02:00:00+11:00');
+const oneHourSeconds = 60 * 60;
+const retrySeconds = 5 * 60;
 const fiveHoursSeconds = 5 * 60 * 60;
 const eightHoursSeconds = 8 * 60 * 60;
 
@@ -48,15 +49,15 @@ it('sends the club key and returns the list', async () => {
 		'https://www.stadly.com.au/api/events',
 		expect.objectContaining({
 			headers: { authorization: 'Bearer api-key' },
-			next: { revalidate: 60, tags: ['williamstown:stadly-events'] }
+			next: { revalidate: oneHourSeconds, tags: ['williamstown:stadly-events'] }
 		})
 	);
 });
 
-it('reads a list from another path under the same tag', async () => {
+it('reads a list from another path under the same tag, on its own timer', async () => {
 	fetchMock.mockResolvedValue(Response.json({ events: [] }));
 
-	await readFromStadly({ ...requestValue, path: 'seasons/2027/events' });
+	await readFromStadly({ ...requestValue, path: 'seasons/2027/events', revalidateSeconds: 60 });
 
 	expect(fetchMock).toHaveBeenCalledWith(
 		'https://www.stadly.com.au/api/seasons/2027/events',
@@ -120,14 +121,15 @@ it('holds every list overnight, and the page until 7 AM', async () => {
 });
 
 it.each([
-	['a failed request', () => Promise.reject(new Error('network down'))],
-	['a refused request', () => Promise.resolve(new Response(null, { status: 503 }))]
-])('tries again within the daytime timer after %s overnight', async (_, respond) => {
-	vi.setSystemTime(twoAmValue);
+	['a failed request by day', middayValue, () => Promise.reject(new Error('network down'))],
+	['a failed request overnight', twoAmValue, () => Promise.reject(new Error('network down'))],
+	['a refused request', twoAmValue, () => Promise.resolve(new Response(null, { status: 503 }))]
+])('tries again within minutes after %s', async (_, now, respond) => {
+	vi.setSystemTime(now);
 	fetchMock.mockImplementation(respond);
 
 	const result = await readFromStadly(requestValue);
 
 	expect(result.ok).toBe(false);
-	expect(limitPageTimerMock).toHaveBeenCalledExactlyOnceWith(requestValue.revalidateSeconds);
+	expect(limitPageTimerMock).toHaveBeenCalledExactlyOnceWith(retrySeconds);
 });

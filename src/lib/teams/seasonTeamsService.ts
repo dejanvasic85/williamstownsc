@@ -11,7 +11,8 @@ import {
 import { mustHidePlayers } from '@/lib/teams/ageGroupService';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
-const teamsRevalidateSeconds = 300;
+// Stadly sends no message when a team in a past season changes.
+const pastTeamsRevalidateSeconds = 5 * 60;
 
 export type CurrentSeasonTeams = {
 	/** Null while the club shows no season. */
@@ -32,24 +33,23 @@ export const getSeasons = cache(async function getSeasons(
 		tenant,
 		resource: 'teams',
 		path: 'seasons',
-		schema: stadlySeasonsResponseSchema,
-		revalidateSeconds: teamsRevalidateSeconds
+		schema: stadlySeasonsResponseSchema
 	});
 
 	return result.ok ? ok(result.value.seasons) : result;
 });
 
-/** Every team in one season. Only pass a slug that came from `getSeasons`. */
+/** Every team in one season. Only pass a season that came from `getSeasons`. */
 export const getSeasonTeams = cache(async function getSeasonTeams(
 	tenant: Tenant,
-	seasonSlug: string
+	season: StadlySeason
 ): Promise<Result<StadlyTeam[], StadlyReadError>> {
 	const result = await readFromStadly({
 		tenant,
 		resource: 'teams',
-		path: `seasons/${seasonSlug}/teams`,
+		path: `seasons/${season.slug}/teams`,
 		schema: stadlySeasonTeamsResponseSchema,
-		revalidateSeconds: teamsRevalidateSeconds
+		revalidateSeconds: season.current ? undefined : pastTeamsRevalidateSeconds
 	});
 
 	return result.ok ? ok(result.value.teams.map(hideYoungPlayers)) : result;
@@ -68,6 +68,6 @@ export const getCurrentSeasonTeams = cache(async function getCurrentSeasonTeams(
 		return ok({ season, teams: [] });
 	}
 
-	const teams = await getSeasonTeams(tenant, season.slug);
+	const teams = await getSeasonTeams(tenant, season);
 	return teams.ok ? ok({ season, teams: teams.value }) : teams;
 });

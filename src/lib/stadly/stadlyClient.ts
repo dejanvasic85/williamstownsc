@@ -13,6 +13,9 @@ const log = logger.child({ module: 'stadly-client' });
 
 const apiUrl = 'https://www.stadly.com.au/api';
 const requestTimeoutMs = 5000;
+// Stadly says when a list changes, so this only covers a lost message.
+const listSeconds = 60 * 60;
+const retrySeconds = 5 * 60;
 
 export type StadlyReadError = 'no-api-key' | 'refused' | 'unknown-shape' | 'unavailable';
 
@@ -22,11 +25,14 @@ export type StadlyRead<TSchema extends z.ZodType> = {
 	/** Where the list lives, when that is not the resource's own name. */
 	path?: string;
 	schema: TSchema;
-	/** The timer for the day. Overnight every list is held until 7 AM. */
-	revalidateSeconds: number;
+	/** A shorter daytime timer, for a list Stadly does not send every change for. */
+	revalidateSeconds?: number;
 };
 
-type StadlyRequest<TSchema extends z.ZodType> = StadlyRead<TSchema> & { apiKey: string };
+type StadlyRequest<TSchema extends z.ZodType> = StadlyRead<TSchema> & {
+	apiKey: string;
+	revalidateSeconds: number;
+};
 
 async function fetchList<TSchema extends z.ZodType>({
 	tenant,
@@ -67,7 +73,7 @@ async function fetchList<TSchema extends z.ZodType>({
 export async function readFromStadly<TSchema extends z.ZodType>(
 	read: StadlyRead<TSchema>
 ): Promise<Result<z.infer<TSchema>, StadlyReadError>> {
-	const { tenant, resource, path = resource, revalidateSeconds } = read;
+	const { tenant, resource, path = resource, revalidateSeconds = listSeconds } = read;
 	const apiKey = getOptionalTenantSecret('stadlyApiKey', tenant);
 	if (!apiKey) {
 		log.warn({ tenant: tenant.slug, path }, 'no stadly API key set');
@@ -75,14 +81,16 @@ export async function readFromStadly<TSchema extends z.ZodType>(
 	}
 
 	const hold = getOvernightHold(new Date());
-	if (!hold) {
-		return fetchList({ ...read, apiKey });
-	}
+	const result = await fetchList({
+		...read,
+		apiKey,
+		revalidateSeconds: hold?.listSeconds ?? revalidateSeconds
+	});
 
-	const result = await fetchList({ ...read, apiKey, revalidateSeconds: hold.listSeconds });
-	// After a failure the page tries again as soon as it would by day.
-	await limitPageTimer(
-		result.ok ? hold.pageSeconds : Math.min(revalidateSeconds, hold.pageSeconds)
-	);
+	if (!result.ok) {
+		await limitPageTimer(retrySeconds);
+	} else if (hold) {
+		await limitPageTimer(hold.pageSeconds);
+	}
 	return result;
 }

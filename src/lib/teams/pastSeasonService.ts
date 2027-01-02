@@ -52,7 +52,7 @@ async function getPastOption(
 	season: StadlySeason,
 	teamId: string
 ): Promise<Result<SeasonOption | null, StadlyReadError>> {
-	const teams = await getSeasonTeams(tenant, season.slug);
+	const teams = await getSeasonTeams(tenant, season);
 	if (!teams.ok) {
 		return teams;
 	}
@@ -113,7 +113,7 @@ export async function getPastSeason(
 		return fail('current-season');
 	}
 
-	const teams = await getSeasonTeams(tenant, season.slug);
+	const teams = await getSeasonTeams(tenant, season);
 	if (!teams.ok) {
 		return teams;
 	}
@@ -167,7 +167,7 @@ export async function findMovedTeamHref(
 	}
 
 	for (const season of seasons.value.filter(({ current }) => !current)) {
-		const teams = await getSeasonTeams(tenant, season.slug);
+		const teams = await getSeasonTeams(tenant, season);
 		if (!teams.ok) {
 			return teams;
 		}

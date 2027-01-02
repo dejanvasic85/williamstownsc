@@ -10,14 +10,11 @@ import { type StadlyReadError, readFromStadly } from '@/lib/stadly/stadlyClient'
 import { stadlyEventsResponseSchema } from '@/lib/stadly/stadlyEventSchema';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 
-const eventsRevalidateSeconds = 300;
-
 async function getAllKeyDates(tenant: Tenant): Promise<Result<KeyDateItem[], StadlyReadError>> {
 	const result = await readFromStadly({
 		tenant,
 		resource: 'events',
-		schema: stadlyEventsResponseSchema,
-		revalidateSeconds: eventsRevalidateSeconds
+		schema: stadlyEventsResponseSchema
 	});
 
 	return result.ok ? ok(result.value.events.map(toKeyDate)) : result;

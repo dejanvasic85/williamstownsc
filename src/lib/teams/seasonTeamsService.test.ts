@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type { StadlyPlayer } from '@/lib/stadly/stadlyTeamSchema';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { getCurrentTeam, searchTeams } from './currentTeamService';
-import { getCurrentSeasonTeams } from './seasonTeamsService';
+import { getCurrentSeasonTeams, getSeasonTeams } from './seasonTeamsService';
 import { buildSeason, buildTeam } from './teamTestData';
 
 const { readMock } = vi.hoisted(() => ({ readMock: vi.fn() }));
@@ -37,6 +37,16 @@ it("reads the teams of the club's current season", async () => {
 	});
 	expect(readMock).toHaveBeenLastCalledWith(
 		expect.objectContaining({ resource: 'teams', path: 'seasons/2027/teams' })
+	);
+});
+
+it('keeps a short timer for past seasons only, because Stadly sends nothing for them', async () => {
+	await getSeasonTeams(tenantValue, buildSeason('2026'));
+	expect(readMock).toHaveBeenLastCalledWith(expect.objectContaining({ revalidateSeconds: 300 }));
+
+	await getSeasonTeams(tenantValue, seasonValue);
+	expect(readMock).toHaveBeenLastCalledWith(
+		expect.objectContaining({ revalidateSeconds: undefined })
 	);
 });
 
