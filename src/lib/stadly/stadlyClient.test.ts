@@ -80,12 +80,31 @@ it('fails when stadly refuses the key', async () => {
 	await expect(readFromStadly(requestValue)).resolves.toEqual({ ok: false, error: 'refused' });
 });
 
-it('fails on a shape it does not know', async () => {
-	fetchMock.mockResolvedValue(Response.json({ events: 'none' }));
+it.each([
+	['a shape it does not know', () => Response.json({ events: 'none' })],
+	['a body that is not JSON', () => new Response('<html>')]
+])('fails on %s, and lets that saved reply last minutes only', async (_, respond) => {
+	fetchMock.mockImplementation(() => Promise.resolve(respond()));
 
 	await expect(readFromStadly(requestValue)).resolves.toEqual({
 		ok: false,
 		error: 'unknown-shape'
+	});
+	expect(fetchMock).toHaveBeenLastCalledWith(
+		'https://www.stadly.com.au/api/events',
+		expect.objectContaining({ next: expect.objectContaining({ revalidate: retrySeconds }) })
+	);
+	expect(limitPageTimerMock).toHaveBeenCalledExactlyOnceWith(retrySeconds);
+});
+
+it('uses the good list when the second read finds one', async () => {
+	fetchMock
+		.mockResolvedValueOnce(Response.json({ events: 'none' }))
+		.mockResolvedValueOnce(Response.json({ events: ['Big Draw'] }));
+
+	await expect(readFromStadly(requestValue)).resolves.toEqual({
+		ok: true,
+		value: { events: ['Big Draw'] }
 	});
 });
 

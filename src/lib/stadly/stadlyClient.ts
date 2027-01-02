@@ -34,6 +34,15 @@ type StadlyRequest<TSchema extends z.ZodType> = StadlyRead<TSchema> & {
 	revalidateSeconds: number;
 };
 
+/** Null for a body that is not JSON, so the schema rejects it. */
+async function readJson(response: Response): Promise<unknown> {
+	try {
+		return await response.json();
+	} catch {
+		return null;
+	}
+}
+
 async function fetchList<TSchema extends z.ZodType>({
 	tenant,
 	resource,
@@ -55,7 +64,7 @@ async function fetchList<TSchema extends z.ZodType>({
 			return fail('refused');
 		}
 
-		const parsed = schema.safeParse(await response.json());
+		const parsed = schema.safeParse(await readJson(response));
 		if (!parsed.success) {
 			log.error({ ...context, err: parsed.error }, 'stadly sent an unknown shape');
 			return fail('unknown-shape');
@@ -89,7 +98,13 @@ export async function readFromStadly<TSchema extends z.ZodType>(
 
 	if (!result.ok) {
 		await limitPageTimer(retrySeconds);
-	} else if (hold) {
+		// Next.js saves every 200, even a bad one. A shorter timer makes it replace an old bad reply.
+		return result.error === 'unknown-shape'
+			? fetchList({ ...read, apiKey, revalidateSeconds: retrySeconds })
+			: result;
+	}
+
+	if (hold) {
 		await limitPageTimer(hold.pageSeconds);
 	}
 	return result;
