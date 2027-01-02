@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Tenant } from '@/tenants/schema/tenantSchema';
 import { getPageClient } from './pageClient';
 
-const draftModeMock = vi.hoisted(() => vi.fn());
+const isDraftPreviewMock = vi.hoisted(() => vi.fn());
 
 vi.mock('server-only', () => ({}));
-vi.mock('next/headers', () => ({ draftMode: draftModeMock }));
+vi.mock('./draftPreviewCookie', () => ({ isDraftPreview: isDraftPreviewMock }));
 
 const tokenKey = 'PAGE_CLIENT_TEST_VIEWER_TOKEN';
 
@@ -29,7 +29,7 @@ function makeTenant(slug: string): Tenant {
 describe('getPageClient', () => {
 	it('reads published content without a token for a visitor', async () => {
 		process.env[tokenKey] = 'viewer-token';
-		draftModeMock.mockResolvedValue({ isEnabled: false });
+		isDraftPreviewMock.mockResolvedValue(false);
 
 		const { perspective, token } = (await getPageClient(makeTenant('visitor'))).config();
 
@@ -37,9 +37,9 @@ describe('getPageClient', () => {
 		expect(token).toBeUndefined();
 	});
 
-	it('reads drafts, skipping the CDN, in draft mode', async () => {
+	it('reads drafts, skipping the CDN, for an editor', async () => {
 		process.env[tokenKey] = 'viewer-token';
-		draftModeMock.mockResolvedValue({ isEnabled: true });
+		isDraftPreviewMock.mockResolvedValue(true);
 
 		const { perspective, token, useCdn } = (await getPageClient(makeTenant('editor'))).config();
 
@@ -52,7 +52,7 @@ describe('getPageClient', () => {
 		if (tokenValue !== undefined) {
 			process.env[tokenKey] = tokenValue;
 		}
-		draftModeMock.mockResolvedValue({ isEnabled: true });
+		isDraftPreviewMock.mockResolvedValue(true);
 
 		const client = await getPageClient(makeTenant('no-token'));
 

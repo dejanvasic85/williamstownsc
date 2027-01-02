@@ -514,10 +514,10 @@ another club's data.
     Keep them in `vercel.json` while the rules stay simple, since edge redirects run before any
     function. Note that `has` conditions do not work under `vercel dev`.
 
-12. **Bind draft mode to a club before a second club goes live.** Next.js uses one draft mode cookie
-    value for the whole deployment, not one per club. With two clubs, an editor at one could copy
-    their cookie to the other club's domain and read its drafts. `getPageClient` needs to check a
-    signed cookie that names the club as well.
+12. **A draft preview belongs to one club.** Next.js uses one draft mode cookie value for the whole
+    deployment, not one per club, so an editor could copy theirs to another club's domain. Drafts
+    need a second cookie too, signed with the club's own viewer token. Check with
+    `isDraftPreview(tenant)`, never `draftMode()` on its own.
 
 ## Schema and data across projects
 

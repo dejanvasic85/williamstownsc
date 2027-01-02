@@ -1,7 +1,7 @@
-import { draftMode } from 'next/headers';
 import { defineQuery } from 'next-sanity';
 import { nullToUndefined } from '@/lib/transformers/nullToUndefined';
 import { getSanityClient } from '@/sanity/lib/client';
+import { isDraftPreview } from '@/sanity/lib/draftPreviewCookie';
 import { urlFor } from '@/sanity/lib/image';
 import { getPageClient } from '@/sanity/lib/pageClient';
 import type { NewsArticle } from '@/sanity/sanity.types';
@@ -164,7 +164,7 @@ export async function getNewsArticles(
 }
 
 export async function getArticleBySlug(tenant: Tenant, slug: string) {
-	const { isEnabled: isPreview } = await draftMode();
+	const isPreview = await isDraftPreview(tenant);
 	const client = await getPageClient(tenant);
 	const article = nullToUndefined(
 		await client.fetch(
